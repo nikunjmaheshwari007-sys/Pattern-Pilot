@@ -14,12 +14,6 @@ PatternPilot helps students and beginner developers spot, choose, and understand
 - **Patterns (`/patterns`)**: Searchable catalog of all 23 classic Gang of Four design patterns grouped by Creational (purple), Structural (blue), and Behavioral (orange).
 - **Light & Dark Mode**: Friendly light theme by default with a smooth dark mode toggle.
 
-## Get a Free Gemini API Key
-
-1. Open [Google AI Studio](https://aistudio.google.com/apikey).
-2. Sign in with your Google account.
-3. Click **Create API key** and copy your key.
-
 ## Local Setup
 
 1. Install dependencies:
