@@ -7,10 +7,30 @@
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
+:root {
+  --surface-canvas: #fafafc;
+  --surface-elevated: #ffffff;
+  --surface-subtle: #f3f4f8;
+  --ink-primary: #0e1015;
+  --ink-secondary: #4e5566;
+  --rule-hairline: rgba(14, 16, 21, 0.09);
+}
+
+.dark {
+  --surface-canvas: #090a0e;
+  --surface-elevated: #11131a;
+  --surface-subtle: #161923;
+  --ink-primary: #f2f3f7;
+  --ink-secondary: #98a0b3;
+  --rule-hairline: rgba(255, 255, 255, 0.09);
+}
+
 @layer base {
   html {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
+    background-color: var(--surface-canvas);
+    color: var(--ink-primary);
   }
 
   h1, h2, h3, .font-display {
@@ -23,21 +43,27 @@
 
   body {
     overflow-x: hidden;
+    background-color: var(--surface-canvas);
+    color: var(--ink-primary);
   }
 }
 
-/* Soft subtle hero grid backdrop */
+/* Precision architectural grid texture */
 .bg-drafting-grid {
   background-image:
-    linear-gradient(to right, rgba(100, 116, 139, 0.08) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(100, 116, 139, 0.08) 1px, transparent 1px);
-  background-size: 32px 32px;
+    linear-gradient(to right, rgba(14, 16, 21, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(14, 16, 21, 0.045) 1px, transparent 1px);
+  background-size: 44px 44px;
 }
 
 .dark .bg-drafting-grid {
   background-image:
-    linear-gradient(to right, rgba(148, 163, 184, 0.07) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(148, 163, 184, 0.07) 1px, transparent 1px);
+    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+}
+
+.hairline-rule {
+  border-color: var(--rule-hairline);
 }
 
 /* Subtle Mermaid diagram sizing */
@@ -46,4 +72,25 @@
   height: auto;
   display: block;
   margin: 0 auto;
+}
+
+/* Subtle moving gradient accent for hero keyword */
+@keyframes gradient-drift {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+.animate-gradient-drift {
+  background-size: 200% 200%;
+  animation: gradient-drift 8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-gradient-drift {
+    animation: none;
+  }
 }

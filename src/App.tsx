@@ -4,6 +4,7 @@ import { ThemeProvider } from './context/ThemeContext';
 import { ToastProvider } from './context/ToastContext';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
+import { PREMIUM_EASE, ScrollProgressBar } from './components/MotionPrimitives';
 import { HomePage } from './pages/HomePage';
 import { TryItPage } from './pages/TryItPage';
 import { DocsPage } from './pages/DocsPage';
@@ -39,17 +40,18 @@ export default function App() {
     <MotionConfig reducedMotion="user">
       <ThemeProvider>
         <ToastProvider>
-          <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900 transition-colors dark:bg-slate-950 dark:text-slate-100">
+          <div className="flex min-h-screen flex-col bg-[var(--surface-canvas)] text-[var(--ink-primary)] transition-colors duration-300">
+            <ScrollProgressBar />
             <Navbar currentPath={currentPath} onNavigate={navigate} />
 
             <main className="flex-1">
               <AnimatePresence mode="wait">
                 <motion.div
                   key={currentPath}
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+                  initial={{ opacity: 0, y: 12, filter: 'blur(3px)' }}
+                  animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                  exit={{ opacity: 0, y: -8, filter: 'blur(2px)' }}
+                  transition={{ duration: 0.28, ease: PREMIUM_EASE }}
                 >
                   {currentPath === '/' && <HomePage onNavigate={navigate} />}
                   {currentPath === '/app' && <TryItPage />}

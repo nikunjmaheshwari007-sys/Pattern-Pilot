@@ -1,11 +1,42 @@
-import { motion } from 'framer-motion';
-import { ArrowRight, Code2, Lightbulb, Wrench, Braces } from 'lucide-react';
+import { useRef } from 'react';
+import { motion, useScroll, useTransform } from 'framer-motion';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { CATEGORY_META, type PatternCategory } from '../../shared/patterns';
-import { CategoryLabel } from '../components/CategoryLabel';
+import { MaskedWord, PREMIUM_EASE, Reveal } from '../components/MotionPrimitives';
 
 interface HomePageProps {
   onNavigate: (path: string) => void;
 }
+
+const CATEGORIES: {
+  key: PatternCategory;
+  index: string;
+  count: string;
+  rule: string;
+  accent: string;
+}[] = [
+  {
+    key: 'Creational',
+    index: '01',
+    count: '05',
+    rule: 'bg-purple-600 dark:bg-purple-400',
+    accent: 'text-purple-700 dark:text-purple-300',
+  },
+  {
+    key: 'Structural',
+    index: '02',
+    count: '07',
+    rule: 'bg-blue-600 dark:bg-blue-400',
+    accent: 'text-blue-700 dark:text-blue-300',
+  },
+  {
+    key: 'Behavioral',
+    index: '03',
+    count: '11',
+    rule: 'bg-orange-500 dark:bg-orange-400',
+    accent: 'text-orange-700 dark:text-orange-300',
+  },
+];
 
 const STEPS = [
   {
@@ -25,213 +56,270 @@ const STEPS = [
   },
 ];
 
-const FEATURES = [
+const MODES = [
   {
+    index: '01',
     title: 'Identify patterns',
-    body: 'Spot the pattern in Python, Java, JavaScript, or C++.',
-    icon: Code2,
+    detail: 'Python, Java, JavaScript, or C++',
+    path: '/app?tab=identify',
   },
   {
+    index: '02',
     title: 'Get recommendations',
-    body: 'Turn plain-English problems into ready-made pattern examples.',
-    icon: Lightbulb,
+    detail: 'Plain-English problem to working code',
+    path: '/app?tab=recommend',
   },
   {
+    index: '03',
     title: 'Refactor messy code',
-    body: 'Catch bad habits and compare original vs. clean code side by side.',
-    icon: Wrench,
+    detail: 'Anti-patterns and side-by-side rewrite',
+    path: '/app?tab=antipatterns',
   },
   {
+    index: '04',
     title: 'Developer API',
-    body: 'REST API with key auth, rate limits, and OpenAPI docs.',
-    icon: Braces,
+    detail: 'Key auth, rate limits, and OpenAPI 3.1',
+    path: '/docs',
   },
 ];
 
-const CATEGORIES: PatternCategory[] = ['Creational', 'Structural', 'Behavioral'];
-
 export function HomePage({ onNavigate }: HomePageProps) {
+  const heroRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ['start start', 'end start'],
+  });
+  const imageY = useTransform(scrollYProgress, [0, 1], [0, 46]);
+  const imageScale = useTransform(scrollYProgress, [0, 1], [1, 1.05]);
+
   return (
-    <div className="bg-white dark:bg-slate-950">
-      {/* Hero Section */}
-      <section className="relative overflow-hidden border-b border-slate-200/80 bg-drafting-grid dark:border-slate-800/80">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-32 right-0 h-96 w-96 rounded-full bg-gradient-to-br from-violet-400/20 to-blue-400/20 blur-3xl dark:from-violet-600/20 dark:to-blue-600/15"
-        />
-        <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 py-16 sm:px-6 lg:grid-cols-12 lg:py-24">
-          <motion.div
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-6"
-          >
-            <h1 className="font-display text-4xl font-extrabold leading-[1.1] tracking-tight text-slate-900 [text-wrap:balance] sm:text-5xl lg:text-[3.4rem] dark:text-white">
-              Find the right{' '}
-              <span className="bg-gradient-to-r from-violet-600 to-blue-600 bg-clip-text text-transparent dark:from-violet-400 dark:to-blue-400">
-                design pattern
+    <div className="bg-[var(--surface-canvas)]">
+      {/* 1. Architectural Split Hero */}
+      <section ref={heroRef} className="relative overflow-hidden border-b hairline-rule bg-drafting-grid">
+        <div className="mx-auto grid max-w-6xl items-end gap-12 px-5 pt-16 pb-14 sm:px-6 lg:grid-cols-12 lg:gap-10 lg:pt-24 lg:pb-20">
+          <div className="lg:col-span-6 lg:pb-4">
+            <h1 className="font-display text-[clamp(2.4rem,4.4vw,3.75rem)] font-extrabold leading-[1.15] tracking-[-0.03em] text-slate-950 dark:text-white">
+              <span className="block">
+                <MaskedWord delay={0.04}>Find</MaskedWord>{' '}
+                <MaskedWord delay={0.09}>the</MaskedWord>{' '}
+                <MaskedWord delay={0.14}>right</MaskedWord>
               </span>
-              , instantly
+              <span className="block">
+                <MaskedWord
+                  delay={0.2}
+                  className="animate-gradient-drift bg-gradient-to-r from-violet-600 via-indigo-500 to-blue-600 bg-clip-text text-transparent dark:from-violet-400 dark:via-indigo-400 dark:to-blue-400"
+                >
+                  design
+                </MaskedWord>{' '}
+                <MaskedWord
+                  delay={0.25}
+                  className="animate-gradient-drift bg-gradient-to-r from-violet-600 via-indigo-500 to-blue-600 bg-clip-text text-transparent dark:from-violet-400 dark:via-indigo-400 dark:to-blue-400"
+                >
+                  pattern,
+                </MaskedWord>
+              </span>
+              <span className="block">
+                <MaskedWord delay={0.31}>instantly</MaskedWord>
+              </span>
             </h1>
-            <div className="mt-8 flex flex-wrap items-center gap-4">
+
+            <Reveal immediate delay={0.34} y={14} className="mt-10 flex flex-wrap items-center gap-5">
               <motion.button
                 type="button"
                 whileHover={{ y: -2 }}
-                whileTap={{ scale: 0.98 }}
-                transition={{ duration: 0.16 }}
+                whileTap={{ scale: 0.97 }}
+                transition={{ type: 'spring', stiffness: 420, damping: 26 }}
                 onClick={() => onNavigate('/app')}
-                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-blue-600 px-6 py-3 text-sm font-semibold text-white shadow-md shadow-violet-600/20 transition-shadow hover:shadow-lg hover:shadow-violet-600/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950 whitespace-nowrap"
+                className="group inline-flex items-center gap-2.5 rounded-xl bg-slate-950 px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-violet-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 dark:bg-white dark:text-slate-950 dark:hover:bg-violet-300 dark:focus-visible:ring-offset-[#090a0e] whitespace-nowrap"
               >
                 <span>Try it now</span>
-                <ArrowRight className="h-4 w-4" />
+                <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
               </motion.button>
+
               <a
                 href="/patterns"
                 onClick={(e) => {
                   e.preventDefault();
                   onNavigate('/patterns');
                 }}
-                className="px-2 py-2 text-sm font-semibold text-slate-700 transition-colors hover:text-violet-700 dark:text-slate-300 dark:hover:text-violet-300 whitespace-nowrap"
+                className="group relative py-2 text-sm font-semibold text-slate-700 transition-colors hover:text-slate-950 dark:text-slate-300 dark:hover:text-white whitespace-nowrap"
               >
-                All 23 patterns
+                <span>All 23 patterns</span>
+                <span className="absolute inset-x-0 bottom-1 h-px origin-left scale-x-0 bg-slate-950 transition-transform duration-200 group-hover:scale-x-100 dark:bg-white" />
               </a>
-            </div>
-          </motion.div>
+            </Reveal>
+          </div>
 
           <motion.div
-            initial={{ opacity: 0, y: 20, scale: 0.98 }}
+            initial={{ opacity: 0, y: 28, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ duration: 0.55, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.72, delay: 0.14, ease: PREMIUM_EASE }}
             className="lg:col-span-6"
           >
-            <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-gradient-to-br from-violet-50 to-blue-50 shadow-sm dark:border-slate-800 dark:from-slate-900 dark:to-slate-900">
-              <img
-                src="/src/assets/images/hero_pattern_blueprint_1797783681922.jpg"
-                alt="Isometric illustration of interlocking glass and ceramic blocks representing reusable software design patterns"
+            <div className="overflow-hidden rounded-2xl border hairline-rule bg-[var(--surface-elevated)] shadow-xl shadow-slate-900/5 dark:shadow-black/40">
+              <div className="overflow-hidden">
+                <motion.img
+                  style={{ y: imageY, scale: imageScale }}
+                  src="/src/assets/images/hero_pattern_blueprint_1797783681922.jpg"
+                  alt="Isometric illustration of interlocking geometric blocks representing reusable software design patterns"
+                  referrerPolicy="no-referrer"
+                  className="aspect-[16/10] w-full object-cover will-change-transform"
+                />
+              </div>
+              <div className="flex items-center justify-between border-t hairline-rule px-5 py-3 text-xs text-slate-500 dark:text-slate-400">
+                <span className="font-mono tabular-nums">23 GoF patterns</span>
+                <span>Python · Java · JavaScript · C++</span>
+              </div>
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* 2. Three-Column Hairline Category Strip */}
+      <section className="border-b hairline-rule bg-[var(--surface-elevated)]">
+        <div className="mx-auto grid max-w-6xl divide-y hairline-rule sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+          {CATEGORIES.map((cat, idx) => (
+            <motion.button
+              key={cat.key}
+              type="button"
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.25 }}
+              transition={{ duration: 0.45, delay: idx * 0.08, ease: PREMIUM_EASE }}
+              onClick={() => onNavigate(`/patterns?category=${cat.key}`)}
+              className="group relative flex flex-col justify-between px-6 py-8 text-left transition-colors hover:bg-slate-50/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-violet-500 dark:hover:bg-white/[0.03] sm:px-8"
+            >
+              <span
+                aria-hidden="true"
+                className={`h-[2px] w-8 origin-left transition-all duration-300 group-hover:w-full ${cat.rule}`}
+              />
+              <div className="mt-6 flex items-baseline justify-between gap-4">
+                <h2 className={`font-display text-lg font-bold ${cat.accent}`}>
+                  {cat.key}
+                </h2>
+                <span className="font-mono text-xs tabular-nums text-slate-400">
+                  {cat.count}
+                </span>
+              </div>
+              <p className="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                {CATEGORY_META[cat.key].description}
+              </p>
+              <span className="mt-5 inline-flex items-center gap-1 text-xs font-semibold text-slate-800 transition-transform duration-200 group-hover:translate-x-1 dark:text-slate-200">
+                <span>Browse</span>
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </span>
+            </motion.button>
+          ))}
+        </div>
+      </section>
+
+      {/* 3. Asymmetric Editorial Story (inverted image/text rhythm) */}
+      <section className="mx-auto max-w-6xl px-5 py-24 sm:px-6">
+        <div className="grid items-center gap-12 lg:grid-cols-12">
+          <Reveal className="lg:col-span-5">
+            <h2 className="font-display text-3xl font-extrabold leading-tight tracking-[-0.025em] text-slate-950 [text-wrap:balance] sm:text-4xl dark:text-white">
+              What is a design pattern?
+            </h2>
+            <p className="mt-5 text-lg leading-relaxed text-slate-600 dark:text-slate-300">
+              Like a <strong className="font-semibold text-slate-950 dark:text-white">reusable recipe</strong>, a design pattern is a proven blueprint programmers adapt to solve common problems cleanly.
+            </p>
+          </Reveal>
+
+          <Reveal delay={0.1} className="lg:col-span-7">
+            <div className="overflow-hidden rounded-2xl border hairline-rule bg-[var(--surface-elevated)] shadow-sm">
+              <motion.img
+                whileHover={{ scale: 1.03 }}
+                transition={{ duration: 0.5, ease: PREMIUM_EASE }}
+                src="/src/assets/images/analogy_blueprint_desk_1797783683195.jpg"
+                alt="Overhead view of reusable geometric drafting stencils arranged neatly beside a blank notebook"
                 referrerPolicy="no-referrer"
                 className="aspect-[16/10] w-full object-cover"
               />
             </div>
-          </motion.div>
+          </Reveal>
         </div>
       </section>
 
-      {/* What is a design pattern? */}
-      <section className="mx-auto max-w-6xl px-5 py-20 sm:px-6">
-        <div className="grid items-center gap-12 lg:grid-cols-12">
-          <motion.div
-            initial={{ opacity: 0, y: 18 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.25 }}
-            transition={{ duration: 0.45 }}
-            className="lg:col-span-5"
-          >
-            <div className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 dark:border-slate-800 dark:bg-slate-900">
-              <img
-                src="/src/assets/images/analogy_blueprint_desk_1797783683195.jpg"
-                alt="Overhead view of reusable geometric drafting stencils arranged neatly beside a blank notebook"
-                referrerPolicy="no-referrer"
-                className="aspect-[4/3] w-full object-cover"
-              />
-            </div>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 18 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.25 }}
-            transition={{ duration: 0.45, delay: 0.08 }}
-            className="lg:col-span-7"
-          >
-            <h2 className="font-display text-3xl font-bold tracking-tight text-slate-900 [text-wrap:balance] dark:text-white">
-              What is a design pattern?
-            </h2>
-            <p className="mt-4 text-base leading-relaxed text-slate-600 dark:text-slate-300">
-              Like a <strong>reusable recipe</strong>, a design pattern is a proven blueprint programmers adapt to solve common problems cleanly.
-            </p>
-
-            <div className="mt-7 grid gap-4 sm:grid-cols-3">
-              {CATEGORIES.map((cat) => (
-                <button
-                  key={cat}
-                  type="button"
-                  onClick={() => onNavigate(`/patterns?category=${cat}`)}
-                  className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-left transition-colors hover:border-slate-300 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 dark:border-slate-800 dark:bg-slate-900/70 dark:hover:border-slate-700 dark:hover:bg-slate-900"
-                >
-                  <CategoryLabel category={cat} />
-                  <p className="mt-2 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
-                    {CATEGORY_META[cat].description}
-                  </p>
-                </button>
-              ))}
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* How it works */}
-      <section className="border-y border-slate-200/80 bg-slate-50 dark:border-slate-800/80 dark:bg-slate-900/40">
+      {/* 4. Ruled Horizontal Steps (no generic card grid) */}
+      <section className="border-y hairline-rule bg-[var(--surface-subtle)]/70">
         <div className="mx-auto max-w-6xl px-5 py-20 sm:px-6">
-          <h2 className="font-display text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
-            How it works
-          </h2>
+          <Reveal>
+            <h2 className="font-display text-3xl font-extrabold tracking-[-0.025em] text-slate-950 dark:text-white">
+              How it works
+            </h2>
+          </Reveal>
 
-          <div className="mt-10 grid gap-6 md:grid-cols-3">
+          <div className="mt-12 grid gap-10 md:grid-cols-3 md:gap-8">
             {STEPS.map((step, index) => (
-              <motion.div
-                key={step.number}
-                initial={{ opacity: 0, y: 18 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.25 }}
-                transition={{ duration: 0.4, delay: index * 0.08 }}
-                className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900"
-              >
-                <span className="font-mono text-sm font-semibold tabular-nums text-violet-600 dark:text-violet-400">
-                  {step.number}.
-                </span>
-                <h3 className="mt-2 font-display text-lg font-bold text-slate-900 dark:text-white">
-                  {step.title}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-                  {step.body}
-                </p>
-              </motion.div>
+              <div key={step.number} className="relative pt-6">
+                <motion.div
+                  aria-hidden="true"
+                  initial={{ scaleX: 0 }}
+                  whileInView={{ scaleX: 1 }}
+                  viewport={{ once: true, amount: 0.3 }}
+                  transition={{ duration: 0.65, delay: index * 0.12, ease: PREMIUM_EASE }}
+                  className="absolute inset-x-0 top-0 h-px origin-left bg-slate-900/25 dark:bg-white/25"
+                />
+                <motion.div
+                  initial={{ opacity: 0, y: 14 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.3 }}
+                  transition={{ duration: 0.45, delay: index * 0.1 + 0.08, ease: PREMIUM_EASE }}
+                >
+                  <span className="font-mono text-xs font-semibold tabular-nums text-violet-600 dark:text-violet-400">
+                    {step.number}
+                  </span>
+                  <h3 className="mt-3 font-display text-xl font-bold tracking-tight text-slate-950 dark:text-white">
+                    {step.title}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                    {step.body}
+                  </p>
+                </motion.div>
+              </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Feature cards */}
-      <section className="mx-auto max-w-6xl px-5 py-20 sm:px-6">
-        <h2 className="font-display text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
-          Features
-        </h2>
+      {/* 5. Interactive Mode Ledger (replaces 2x2 icon card boxes) */}
+      <section className="mx-auto max-w-6xl px-5 py-24 sm:px-6">
+        <div className="grid gap-12 lg:grid-cols-12">
+          <Reveal className="lg:col-span-4">
+            <h2 className="font-display text-3xl font-extrabold tracking-[-0.025em] text-slate-950 dark:text-white">
+              Inside PatternPilot
+            </h2>
+          </Reveal>
 
-        <div className="mt-10 grid gap-6 sm:grid-cols-2">
-          {FEATURES.map((feature, index) => {
-            const Icon = feature.icon;
-            return (
-              <motion.div
-                key={feature.title}
-                initial={{ opacity: 0, y: 16 }}
+          <div className="lg:col-span-8 border-t hairline-rule">
+            {MODES.map((mode, idx) => (
+              <motion.button
+                key={mode.index}
+                type="button"
+                initial={{ opacity: 0, y: 12 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.25 }}
-                transition={{ duration: 0.38, delay: index * 0.06 }}
-                whileHover={{ y: -3 }}
-                className="rounded-2xl border border-slate-200 bg-white p-6 transition-shadow hover:shadow-md dark:border-slate-800 dark:bg-slate-900"
+                transition={{ duration: 0.4, delay: idx * 0.06, ease: PREMIUM_EASE }}
+                onClick={() => onNavigate(mode.path)}
+                className="group flex w-full items-center justify-between gap-6 border-b hairline-rule py-6 text-left transition-colors hover:bg-slate-950/[0.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-violet-500 dark:hover:bg-white/[0.025] sm:px-3"
               >
-                <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-violet-100 to-blue-100 text-violet-700 dark:from-violet-950 dark:to-blue-950 dark:text-violet-300">
-                  <Icon className="h-5 w-5" />
+                <div className="flex items-baseline gap-6 sm:gap-10">
+                  <span className="font-mono text-xs tabular-nums text-slate-400">
+                    {mode.index}
+                  </span>
+                  <div>
+                    <h3 className="font-display text-xl font-bold tracking-tight text-slate-950 transition-colors group-hover:text-violet-700 dark:text-white dark:group-hover:text-violet-300">
+                      {mode.title}
+                    </h3>
+                    <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+                      {mode.detail}
+                    </p>
+                  </div>
                 </div>
-                <h3 className="mt-4 font-display text-lg font-bold text-slate-900 dark:text-white">
-                  {feature.title}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-                  {feature.body}
-                </p>
-              </motion.div>
-            );
-          })}
+                <ArrowUpRight className="h-5 w-5 shrink-0 text-slate-400 transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-violet-600 dark:group-hover:text-violet-400" />
+              </motion.button>
+            ))}
+          </div>
         </div>
       </section>
     </div>

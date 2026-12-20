@@ -7,6 +7,7 @@ import { CategoryLabel, getCategoryColorClasses } from '../components/CategoryLa
 import { CodeBlock } from '../components/CodeBlock';
 import { HelpTooltip } from '../components/HelpTooltip';
 import { MermaidDiagram } from '../components/MermaidDiagram';
+import { AnimatedHeading, PREMIUM_EASE, Reveal } from '../components/MotionPrimitives';
 
 type TabKey = 'identify' | 'recommend' | 'antipatterns';
 
@@ -103,7 +104,12 @@ function FriendlyLoader({ message }: { message: string }) {
 }
 
 export function TryItPage() {
-  const [activeTab, setActiveTab] = useState<TabKey>('identify');
+  const [activeTab, setActiveTab] = useState<TabKey>(() => {
+    if (typeof window === 'undefined') return 'identify';
+    const tab = new URLSearchParams(window.location.search).get('tab');
+    if (tab === 'identify' || tab === 'recommend' || tab === 'antipatterns') return tab;
+    return 'identify';
+  });
   const [selectedExample, setSelectedExample] = useState('');
 
   // Tab 1 state
@@ -241,11 +247,12 @@ export function TryItPage() {
     <div className="mx-auto max-w-5xl px-5 py-12 sm:px-6">
       {/* Header + Try an example */}
       <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-        <h1 className="font-display text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-          Try PatternPilot
-        </h1>
+        <AnimatedHeading
+          text="Try PatternPilot"
+          className="font-display text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white"
+        />
 
-        <div className="shrink-0">
+        <Reveal immediate delay={0.14} y={10} className="shrink-0">
           <label
             htmlFor="example-select"
             className="mb-1 block text-xs font-medium text-slate-500 dark:text-slate-400"
@@ -265,7 +272,7 @@ export function TryItPage() {
               </option>
             ))}
           </select>
-        </div>
+        </Reveal>
       </div>
 
       {/* Sliding Underline Tabs */}
@@ -308,10 +315,10 @@ export function TryItPage() {
           {activeTab === 'identify' && (
             <motion.div
               key="identify"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.2 }}
+              initial={{ opacity: 0, y: 12, filter: 'blur(3px)' }}
+              animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+              exit={{ opacity: 0, y: -8, filter: 'blur(2px)' }}
+              transition={{ duration: 0.25, ease: PREMIUM_EASE }}
               className="space-y-6"
             >
               <div className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
@@ -465,10 +472,10 @@ export function TryItPage() {
           {activeTab === 'recommend' && (
             <motion.div
               key="recommend"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.2 }}
+              initial={{ opacity: 0, y: 12, filter: 'blur(3px)' }}
+              animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+              exit={{ opacity: 0, y: -8, filter: 'blur(2px)' }}
+              transition={{ duration: 0.25, ease: PREMIUM_EASE }}
               className="space-y-6"
             >
               <div className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
@@ -605,10 +612,10 @@ export function TryItPage() {
           {activeTab === 'antipatterns' && (
             <motion.div
               key="antipatterns"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.2 }}
+              initial={{ opacity: 0, y: 12, filter: 'blur(3px)' }}
+              animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+              exit={{ opacity: 0, y: -8, filter: 'blur(2px)' }}
+              transition={{ duration: 0.25, ease: PREMIUM_EASE }}
               className="space-y-6"
             >
               <div className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">

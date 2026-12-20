@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ExternalLink } from 'lucide-react';
 import { CodeBlock } from '../components/CodeBlock';
+import { AnimatedHeading, Reveal } from '../components/MotionPrimitives';
 
 type SnippetLang = 'curl' | 'javascript' | 'python';
 
@@ -242,10 +243,34 @@ print(res.json())`;
 
 export function DocsPage() {
   const [snippetLang, setSnippetLang] = useState<SnippetLang>('curl');
+  const [activeSection, setActiveSection] = useState<string>('auth');
   const origin = typeof window !== 'undefined' ? window.location.origin : 'https://your-app.vercel.app';
 
+  useEffect(() => {
+    const ids = ['auth', 'rate-limits', ...ENDPOINTS.map((e) => e.id)];
+    const elements = ids
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => el !== null);
+    if (elements.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible[0]?.target?.id) {
+          setActiveSection(visible[0].target.id);
+        }
+      },
+      { rootMargin: '-96px 0px -60% 0px', threshold: 0 }
+    );
+
+    elements.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <div className="mx-auto max-w-6xl px-5 py-12 sm:px-6">
+    <div className="mx-auto max-w-6xl px-5 py-12 sm:px-6 lg:py-16">
       <div className="flex flex-col gap-10 lg:flex-row">
         {/* Left Sidebar */}
         <aside className="lg:w-56 lg:shrink-0">
@@ -253,27 +278,35 @@ export function DocsPage() {
             <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               API Reference
             </p>
-            <nav aria-label="API documentation sections" className="mt-3 flex flex-row flex-wrap gap-2 lg:flex-col lg:gap-1">
+            <nav aria-label="API documentation sections" className="mt-3 flex flex-row flex-wrap gap-1.5 lg:flex-col lg:gap-0.5 lg:border-l lg:hairline-rule lg:pl-3">
               {[
                 { id: 'auth', label: 'Authentication' },
                 { id: 'rate-limits', label: 'Rate Limits' },
                 ...ENDPOINTS.map((e) => ({ id: e.id, label: e.title })),
-              ].map((link) => (
-                <a
-                  key={link.id}
-                  href={`#${link.id}`}
-                  className="rounded-lg px-3 py-1.5 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-900 dark:hover:text-white"
-                >
-                  {link.label}
-                </a>
-              ))}
+              ].map((link) => {
+                const isActive = activeSection === link.id;
+                return (
+                  <a
+                    key={link.id}
+                    href={`#${link.id}`}
+                    onClick={() => setActiveSection(link.id)}
+                    className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
+                      isActive
+                        ? 'bg-slate-950 text-white dark:bg-white dark:text-slate-950'
+                        : 'text-slate-600 hover:bg-slate-950/[0.04] hover:text-slate-950 dark:text-slate-400 dark:hover:bg-white/[0.05] dark:hover:text-white'
+                    }`}
+                  >
+                    {link.label}
+                  </a>
+                );
+              })}
             </nav>
 
             <a
               href="/api/v1/openapi.json"
               target="_blank"
               rel="noreferrer"
-              className="mt-6 inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition-colors hover:border-violet-300 hover:text-violet-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-violet-700 dark:hover:text-violet-300"
+              className="mt-6 inline-flex items-center gap-1.5 rounded-lg border hairline-rule bg-[var(--surface-elevated)] px-3 py-2 text-xs font-semibold text-slate-700 transition-colors hover:border-violet-300 hover:text-violet-700 dark:text-slate-300 dark:hover:border-violet-700 dark:hover:text-violet-300"
             >
               <span>OpenAPI JSON</span>
               <ExternalLink className="h-3.5 w-3.5" />
@@ -283,22 +316,26 @@ export function DocsPage() {
 
         {/* Main Content */}
         <div className="min-w-0 flex-1 space-y-12">
-          <h1 className="font-display text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-            API Docs
-          </h1>
+          <AnimatedHeading
+            text="API Docs"
+            className="font-display text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white"
+          />
 
           {/* Auth */}
-          <section id="auth" className="scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
+          <Reveal immediate delay={0.1}>
+            <section id="auth" className="scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
             <h2 className="font-display text-xl font-bold text-slate-900 dark:text-white">
               Authentication
             </h2>
             <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
               Pass <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-violet-700 dark:bg-slate-800 dark:text-violet-300">x-api-key</code> on <code className="font-mono text-xs">POST</code> routes. Missing returns <strong>401</strong>; invalid returns <strong>403</strong>.
             </p>
-          </section>
+            </section>
+          </Reveal>
 
           {/* Rate Limits & Error Format */}
-          <section id="rate-limits" className="scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
+          <Reveal immediate delay={0.16}>
+            <section id="rate-limits" className="scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
             <h2 className="font-display text-xl font-bold text-slate-900 dark:text-white">
               Rate Limits & Errors
             </h2>
@@ -316,7 +353,8 @@ export function DocsPage() {
 }`}
               />
             </div>
-          </section>
+            </section>
+          </Reveal>
 
           {/* Endpoints */}
           <div className="space-y-8">

@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Search, X, CheckCircle2 } from 'lucide-react';
+import { Search, X, CheckCircle2, ArrowUpRight } from 'lucide-react';
 import {
   DESIGN_PATTERNS,
   type DesignPattern,
   type PatternCategory,
 } from '../../shared/patterns';
-import { CategoryLabel } from '../components/CategoryLabel';
+import { CategoryLabel, getCategoryColorClasses } from '../components/CategoryLabel';
 import { CodeBlock } from '../components/CodeBlock';
+import { AnimatedHeading, PREMIUM_EASE, Reveal } from '../components/MotionPrimitives';
 
 const CATEGORY_ORDER: PatternCategory[] = ['Creational', 'Structural', 'Behavioral'];
 
@@ -32,6 +33,19 @@ export function PatternsPage() {
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [selected]);
 
+  const counts = useMemo(() => {
+    const map: Record<'All' | PatternCategory, number> = {
+      All: DESIGN_PATTERNS.length,
+      Creational: 0,
+      Structural: 0,
+      Behavioral: 0,
+    };
+    for (const p of DESIGN_PATTERNS) {
+      map[p.category] += 1;
+    }
+    return map;
+  }, []);
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return DESIGN_PATTERNS.filter((p) => {
@@ -54,127 +68,162 @@ export function PatternsPage() {
   }, [filtered]);
 
   return (
-    <div className="mx-auto max-w-6xl px-5 py-12 sm:px-6">
-      <h1 className="font-display text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-        Design patterns
-      </h1>
+    <div className="mx-auto max-w-6xl px-5 py-12 sm:px-6 lg:py-16">
+      <div className="grid gap-10 lg:grid-cols-12">
+        {/* Sticky Left Index */}
+        <aside className="lg:col-span-3">
+          <div className="lg:sticky lg:top-24">
+            <AnimatedHeading
+              text="Design patterns"
+              className="font-display text-3xl font-extrabold tracking-[-0.03em] text-slate-950 dark:text-white"
+            />
 
-      {/* Search & Category Filter */}
-      <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="relative w-full sm:max-w-sm">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search patterns or analogies..."
-            aria-label="Search design patterns"
-            className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500"
-          />
-        </div>
+            <Reveal immediate delay={0.12} y={10} className="mt-7">
+              <div className="relative">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <input
+                  type="search"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Search patterns..."
+                  aria-label="Search design patterns"
+                  className="w-full rounded-xl border hairline-rule bg-[var(--surface-elevated)] py-2.5 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20 dark:text-slate-100 dark:placeholder:text-slate-500"
+                />
+              </div>
 
-        <div className="flex flex-wrap items-center gap-1.5 rounded-xl bg-slate-100 p-1 dark:bg-slate-900">
-          {(['All', ...CATEGORY_ORDER] as const).map((cat) => {
-            const active = filter === cat;
-            return (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => setFilter(cat)}
-                className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
-                  active
-                    ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-800 dark:text-white'
-                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
-                }`}
+              <div
+                role="group"
+                aria-label="Filter by category"
+                className="mt-5 flex flex-row flex-wrap gap-1 lg:flex-col lg:border-t lg:hairline-rule lg:pt-3"
               >
-                {cat}
+                {(['All', ...CATEGORY_ORDER] as const).map((cat) => {
+                  const active = filter === cat;
+                  const dotClass =
+                    cat === 'All' ? 'bg-slate-400' : getCategoryColorClasses(cat).dot;
+                  return (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => setFilter(cat)}
+                      className={`group relative flex items-center justify-between gap-4 rounded-lg px-3 py-2 text-sm font-medium transition-colors whitespace-nowrap ${
+                        active
+                          ? 'bg-slate-950 text-white dark:bg-white dark:text-slate-950'
+                          : 'text-slate-600 hover:bg-slate-950/[0.04] hover:text-slate-950 dark:text-slate-400 dark:hover:bg-white/[0.05] dark:hover:text-white'
+                      }`}
+                    >
+                      <span className="inline-flex items-center gap-2">
+                        <span className={`h-2 w-2 rounded-full ${dotClass}`} aria-hidden="true" />
+                        <span>{cat}</span>
+                      </span>
+                      <span
+                        className={`font-mono text-xs tabular-nums ${
+                          active ? 'opacity-80' : 'text-slate-400'
+                        }`}
+                      >
+                        {String(counts[cat]).padStart(2, '0')}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </Reveal>
+          </div>
+        </aside>
+
+        {/* Right Architectural Ledger Grid */}
+        <div className="lg:col-span-9">
+          {grouped.length === 0 ? (
+            <div className="rounded-2xl border hairline-rule bg-[var(--surface-elevated)] px-6 py-16 text-center">
+              <p className="text-base font-semibold text-slate-900 dark:text-white">
+                No patterns matched “{query}”
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setQuery('');
+                  setFilter('All');
+                }}
+                className="mt-3 text-sm font-semibold text-violet-600 hover:underline dark:text-violet-400"
+              >
+                Reset filters
               </button>
-            );
-          })}
+            </div>
+          ) : (
+            <div className="space-y-12">
+              {grouped.map(({ category, items }) => (
+                <section key={category}>
+                  <div className="flex items-center gap-3 border-b hairline-rule pb-3">
+                    <CategoryLabel category={category} />
+                    <span className="font-mono text-xs tabular-nums text-slate-400">
+                      · {items.length}
+                    </span>
+                  </div>
+
+                  <div className="grid divide-y hairline-rule sm:grid-cols-2 sm:gap-px sm:divide-y-0 sm:bg-[var(--rule-hairline)] sm:border-b sm:hairline-rule">
+                    {items.map((pattern, idx) => (
+                      <motion.button
+                        key={pattern.id}
+                        layout
+                        type="button"
+                        initial={{ opacity: 0, y: 12 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{
+                          duration: 0.3,
+                          delay: Math.min(idx * 0.025, 0.2),
+                          ease: PREMIUM_EASE,
+                        }}
+                        onClick={() => setSelected(pattern)}
+                        className="group flex h-full flex-col justify-between bg-[var(--surface-elevated)] p-6 text-left transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-violet-500 dark:hover:bg-[#171a24]"
+                      >
+                        <div>
+                          <div className="flex items-start justify-between gap-3">
+                            <h2 className="font-display text-lg font-bold tracking-tight text-slate-950 transition-colors group-hover:text-violet-700 dark:text-white dark:group-hover:text-violet-300">
+                              {pattern.name}
+                            </h2>
+                            <ArrowUpRight className="mt-1 h-4 w-4 shrink-0 text-slate-300 transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-violet-600 dark:text-slate-600 dark:group-hover:text-violet-400" />
+                          </div>
+                          <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                            {pattern.oneLiner}
+                          </p>
+                        </div>
+                      </motion.button>
+                    ))}
+                  </div>
+                </section>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 
-      {/* Grouped Pattern Grid */}
-      <div className="mt-10 space-y-12">
-        {grouped.length === 0 ? (
-          <div className="rounded-2xl border border-slate-200 bg-white px-6 py-14 text-center dark:border-slate-800 dark:bg-slate-900">
-            <p className="text-base font-semibold text-slate-900 dark:text-white">
-              No patterns matched “{query}”
-            </p>
-            <button
-              type="button"
-              onClick={() => {
-                setQuery('');
-                setFilter('All');
-              }}
-              className="mt-3 text-sm font-semibold text-violet-600 hover:underline dark:text-violet-400"
-            >
-              Clear search and show all 23
-            </button>
-          </div>
-        ) : (
-          grouped.map(({ category, items }) => (
-            <section key={category}>
-              <div className="mb-4 flex items-center gap-3 border-b border-slate-200 pb-3 dark:border-slate-800">
-                <CategoryLabel category={category} />
-                <span className="text-xs text-slate-500 dark:text-slate-400">
-                  · {items.length}
-                </span>
-              </div>
-
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {items.map((pattern, idx) => (
-                  <motion.button
-                    key={pattern.id}
-                    type="button"
-                    initial={{ opacity: 0, y: 12 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.25, delay: Math.min(idx * 0.03, 0.24) }}
-                    whileHover={{ y: -2 }}
-                    onClick={() => setSelected(pattern)}
-                    className="flex flex-col rounded-2xl border border-slate-200 bg-white p-5 text-left transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 dark:border-slate-800 dark:bg-slate-900"
-                  >
-                    <h2 className="font-display text-lg font-bold text-slate-900 dark:text-white">
-                      {pattern.name}
-                    </h2>
-                    <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-                      {pattern.oneLiner}
-                    </p>
-                  </motion.button>
-                ))}
-              </div>
-            </section>
-          ))
-        )}
-      </div>
-
-      {/* Pattern Detail Modal */}
+      {/* Right Slide-Over Pattern Detail Drawer */}
       <AnimatePresence>
         {selected && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="fixed inset-0 z-50 flex justify-end">
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
+              transition={{ duration: 0.22 }}
               onClick={() => setSelected(null)}
-              className="absolute inset-0 bg-slate-950/50 backdrop-blur-xs"
+              className="absolute inset-0 bg-slate-950/45 backdrop-blur-xs"
             />
-            <motion.div
+            <motion.aside
               role="dialog"
               aria-modal="true"
-              aria-labelledby="pattern-modal-title"
-              initial={{ opacity: 0, scale: 0.96, y: 12 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96, y: 8 }}
-              transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-              className="relative z-10 max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl sm:p-7 dark:border-slate-700 dark:bg-slate-900"
+              aria-labelledby="pattern-drawer-title"
+              initial={{ x: '100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '100%' }}
+              transition={{ duration: 0.34, ease: PREMIUM_EASE }}
+              className="relative z-10 flex h-full w-full max-w-xl flex-col overflow-y-auto border-l hairline-rule bg-[var(--surface-elevated)] p-6 shadow-2xl sm:p-8"
             >
-              <div className="flex items-start justify-between gap-4">
+              <div className="flex items-start justify-between gap-4 border-b hairline-rule pb-5">
                 <div>
                   <CategoryLabel category={selected.category} />
                   <h2
-                    id="pattern-modal-title"
-                    className="mt-1 font-display text-2xl font-bold text-slate-900 dark:text-white"
+                    id="pattern-drawer-title"
+                    className="mt-1.5 font-display text-3xl font-extrabold tracking-tight text-slate-950 dark:text-white"
                   >
                     {selected.name}
                   </h2>
@@ -183,18 +232,18 @@ export function PatternsPage() {
                   type="button"
                   onClick={() => setSelected(null)}
                   aria-label="Close pattern details"
-                  className="rounded-lg p-2 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
+                  className="rounded-lg p-2 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-950 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
                 >
                   <X className="h-5 w-5" />
                 </button>
               </div>
 
-              <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+              <p className="mt-6 text-base leading-relaxed text-slate-700 dark:text-slate-300">
                 {selected.summary}
               </p>
 
-              <div className="mt-5 rounded-xl bg-gradient-to-br from-violet-50 to-blue-50 p-4 dark:from-violet-950/40 dark:to-blue-950/40">
-                <h3 className="text-xs font-semibold uppercase tracking-wide text-violet-700 dark:text-violet-300">
+              <div className="mt-6 rounded-xl bg-gradient-to-br from-violet-50 to-blue-50 p-5 dark:from-violet-950/35 dark:to-blue-950/35">
+                <h3 className="text-xs font-semibold text-violet-700 dark:text-violet-300">
                   Everyday analogy
                 </h3>
                 <p className="mt-1.5 text-sm leading-relaxed text-slate-800 dark:text-slate-200">
@@ -202,12 +251,12 @@ export function PatternsPage() {
                 </p>
               </div>
 
-              <div className="mt-5 grid gap-4 sm:grid-cols-2">
+              <div className="mt-6 grid gap-5 sm:grid-cols-2">
                 <div>
-                  <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                  <h3 className="text-xs font-semibold text-slate-500 dark:text-slate-400">
                     When to use it
                   </h3>
-                  <ul className="mt-2 space-y-1.5">
+                  <ul className="mt-2 space-y-2">
                     {selected.whenToUse.map((tip, i) => (
                       <li
                         key={i}
@@ -220,7 +269,7 @@ export function PatternsPage() {
                   </ul>
                 </div>
                 <div>
-                  <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                  <h3 className="text-xs font-semibold text-slate-500 dark:text-slate-400">
                     When to skip it
                   </h3>
                   <p className="mt-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
@@ -229,13 +278,13 @@ export function PatternsPage() {
                 </div>
               </div>
 
-              <div className="mt-5">
+              <div className="mt-7">
                 <CodeBlock
-                  label={`Simple ${selected.exampleLanguage} example`}
+                  label={`${selected.exampleLanguage} example`}
                   code={selected.exampleCode}
                 />
               </div>
-            </motion.div>
+            </motion.aside>
           </div>
         )}
       </AnimatePresence>

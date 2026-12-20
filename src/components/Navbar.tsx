@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Moon, Sun, Menu, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useTheme } from '../context/ThemeContext';
+import { PREMIUM_EASE } from './MotionPrimitives';
 
 interface NavbarProps {
   currentPath: string;
@@ -18,6 +19,14 @@ const NAV_ITEMS = [
 export function Navbar({ currentPath, onNavigate }: NavbarProps) {
   const { theme, toggleTheme } = useTheme();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
     e.preventDefault();
@@ -26,7 +35,13 @@ export function Navbar({ currentPath, onNavigate }: NavbarProps) {
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur-md dark:border-slate-800/80 dark:bg-slate-950/90">
+    <header
+      className={`sticky top-0 z-40 border-b hairline-rule backdrop-blur-md transition-all duration-300 ${
+        scrolled
+          ? 'bg-[var(--surface-elevated)]/95 shadow-sm shadow-slate-900/5 dark:shadow-black/30'
+          : 'bg-[var(--surface-elevated)]/80'
+      }`}
+    >
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-8 px-5 sm:px-6">
         {/* Zone 1: Brand wordmark */}
         <a
@@ -34,7 +49,9 @@ export function Navbar({ currentPath, onNavigate }: NavbarProps) {
           onClick={(e) => handleLinkClick(e, '/')}
           className="font-display inline-flex items-center gap-2.5 text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 rounded-md dark:text-white"
         >
-          <span
+          <motion.span
+            whileHover={{ rotate: 6, scale: 1.06 }}
+            transition={{ type: 'spring', stiffness: 420, damping: 22 }}
             className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-violet-600 to-blue-600 text-white shadow-sm"
             aria-hidden="true"
           >
@@ -45,7 +62,7 @@ export function Navbar({ currentPath, onNavigate }: NavbarProps) {
               <path d="M14 17.5h7" />
               <path d="M17.5 14v7" />
             </svg>
-          </span>
+          </motion.span>
           <span>PatternPilot</span>
         </a>
 
@@ -80,14 +97,26 @@ export function Navbar({ currentPath, onNavigate }: NavbarProps) {
 
         {/* Zone 3: Theme toggle (plus mobile menu trigger) */}
         <div className="flex items-center gap-2 shrink-0">
-          <button
+          <motion.button
             type="button"
+            whileTap={{ scale: 0.92 }}
             onClick={toggleTheme}
             aria-label={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+            className="relative inline-flex h-10 w-10 items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-white text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
           >
-            {theme === 'light' ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
-          </button>
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.span
+                key={theme}
+                initial={{ rotate: -45, opacity: 0, scale: 0.7 }}
+                animate={{ rotate: 0, opacity: 1, scale: 1 }}
+                exit={{ rotate: 45, opacity: 0, scale: 0.7 }}
+                transition={{ duration: 0.2, ease: PREMIUM_EASE }}
+                className="flex items-center justify-center"
+              >
+                {theme === 'light' ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
+              </motion.span>
+            </AnimatePresence>
+          </motion.button>
 
           <button
             type="button"
