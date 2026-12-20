@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
-import { Moon, Sun, Menu, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Moon, Sun, Menu, X, LogIn, LogOut, Clock, Bookmark } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useTheme } from '../context/ThemeContext';
+import { useAuth } from '../context/AuthContext';
 import { PREMIUM_EASE } from './MotionPrimitives';
 
 interface NavbarProps {
@@ -18,8 +19,11 @@ const NAV_ITEMS = [
 
 export function Navbar({ currentPath, onNavigate }: NavbarProps) {
   const { theme, toggleTheme } = useTheme();
+  const { user, profile, authReady, authBusy, signInWithGoogle, signOutUser } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -28,11 +32,37 @@ export function Navbar({ currentPath, onNavigate }: NavbarProps) {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onClickOutside = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setMenuOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMenuOpen(false);
+    };
+    document.addEventListener('mousedown', onClickOutside);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onClickOutside);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [menuOpen]);
+
   const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
     e.preventDefault();
     setMobileOpen(false);
+    setMenuOpen(false);
     onNavigate(path);
   };
+
+  const displayName = profile?.displayName || user?.displayName || user?.email?.split('@')[0] || 'Account';
+  const initials = displayName
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() || '')
+    .join('') || 'U';
 
   return (
     <header
@@ -42,7 +72,7 @@ export function Navbar({ currentPath, onNavigate }: NavbarProps) {
           : 'bg-[var(--surface-elevated)]/80'
       }`}
     >
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-8 px-5 sm:px-6">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-5 sm:px-6">
         {/* Zone 1: Brand wordmark */}
         <a
           href="/"
@@ -95,8 +125,105 @@ export function Navbar({ currentPath, onNavigate }: NavbarProps) {
           })}
         </nav>
 
-        {/* Zone 3: Theme toggle (plus mobile menu trigger) */}
+        {/* Zone 3: Theme toggle + User Account + mobile trigger */}
         <div className="flex items-center gap-2 shrink-0">
+          {authReady && (
+            <>
+              {user ? (
+                <div className="relative" ref={menuRef}>
+                  <button
+                    type="button"
+                    onClick={() => setMenuOpen((v) => !v)}
+                    aria-expanded={menuOpen}
+                    aria-label="Account menu"
+                    className="inline-flex h-10 items-center gap-2 rounded-lg border border-slate-200 bg-white pl-1.5 pr-2.5 text-sm font-medium text-slate-800 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
+                  >
+                    {user.photoURL ? (
+                      <img
+                        src={user.photoURL}
+                        alt=""
+                        referrerPolicy="no-referrer"
+                        className="h-7 w-7 rounded-md object-cover"
+                      />
+                    ) : (
+                      <span className="flex h-7 w-7 items-center justify-center rounded-md bg-gradient-to-br from-violet-600 to-blue-600 text-xs font-bold text-white">
+                        {initials}
+                      </span>
+                    )}
+                    <span className="hidden max-w-[110px] truncate sm:inline">{displayName}</span>
+                  </button>
+
+                  <AnimatePresence>
+                    {menuOpen && (
+                      <motion.div
+                        initial={{ opacity: 0, y: 6, scale: 0.98 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: 4, scale: 0.98 }}
+                        transition={{ duration: 0.16, ease: PREMIUM_EASE }}
+                        className="absolute right-0 mt-2 w-60 overflow-hidden rounded-xl border hairline-rule bg-[var(--surface-elevated)] shadow-xl"
+                      >
+                        <div className="border-b hairline-rule px-4 py-3">
+                          <p className="truncate text-sm font-semibold text-slate-950 dark:text-white">
+                            {displayName}
+                          </p>
+                          <p className="truncate text-xs text-slate-500 dark:text-slate-400">
+                            {user.email}
+                          </p>
+                        </div>
+                        <div className="p-1.5">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setMenuOpen(false);
+                              onNavigate('/app?history=1');
+                            }}
+                            className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+                          >
+                            <Clock className="h-4 w-4 text-slate-400" />
+                            <span>Saved history</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setMenuOpen(false);
+                              onNavigate('/patterns?saved=1');
+                            }}
+                            className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+                          >
+                            <Bookmark className="h-4 w-4 text-slate-400" />
+                            <span>Saved patterns</span>
+                          </button>
+                          <button
+                            type="button"
+                            disabled={authBusy}
+                            onClick={() => {
+                              setMenuOpen(false);
+                              void signOutUser();
+                            }}
+                            className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm text-rose-600 transition-colors hover:bg-rose-50 disabled:opacity-50 dark:text-rose-400 dark:hover:bg-rose-950/60"
+                          >
+                            <LogOut className="h-4 w-4" />
+                            <span>Sign out</span>
+                          </button>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  disabled={authBusy}
+                  onClick={() => void signInWithGoogle()}
+                  className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-800 transition-colors hover:border-violet-300 hover:bg-violet-50/50 disabled:opacity-60 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-violet-700 dark:hover:bg-violet-950/40"
+                >
+                  <LogIn className="h-4 w-4 text-violet-600 dark:text-violet-400" />
+                  <span className="hidden sm:inline">{authBusy ? 'Signing in...' : 'Sign in'}</span>
+                </button>
+              )}
+            </>
+          )}
+
           <motion.button
             type="button"
             whileTap={{ scale: 0.92 }}

@@ -18,7 +18,7 @@ const RATE_LIMIT_WINDOW_MS = 60_000;
 const MAX_CODE_LENGTH = 6000;
 const MAX_PROBLEM_LENGTH = 2000;
 
-const GEMINI_MODEL = 'gemini-helium';
+const GEMINI_MODEL = 'gemini-3.5-flash-lite';
 
 const ai = new GoogleGenAI({
   apiKey: process.env.GEMINI_API_KEY,
@@ -134,29 +134,63 @@ const refactorSchema = z.object({
 function extractJsonObject(raw: string): Record<string, unknown> | null {
   const trimmed = raw.trim();
   if (!trimmed) return null;
-  try {
-    const parsed = JSON.parse(trimmed);
-    return typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)
-      ? (parsed as Record<string, unknown>)
-      : null;
-  } catch {
-    // Strip markdown fences if the model included them
-    const unfenced = trimmed
-      .replace(/^```(?:json)?\s*/i, '')
-      .replace(/\s*```$/i, '')
-      .trim();
+
+  const tryParse = (text: string): Record<string, unknown> | null => {
     try {
-      const parsed = JSON.parse(unfenced);
+      const parsed = JSON.parse(text);
       return typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)
         ? (parsed as Record<string, unknown>)
         : null;
     } catch {
       return null;
     }
+  };
+
+  const direct = tryParse(trimmed);
+  if (direct) return direct;
+
+  // Strip markdown fences if the model included them
+  const unfenced = trimmed
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/\s*```$/i, '')
+    .trim();
+  const fromFenced = tryParse(unfenced);
+  if (fromFenced) return fromFenced;
+
+  // Extract outermost JSON object if extra prose surrounded it
+  const start = unfenced.indexOf('{');
+  const end = unfenced.lastIndexOf('}');
+  if (start !== -1 && end > start) {
+    return tryParse(unfenced.slice(start, end + 1));
   }
+
+  return null;
 }
 
-// Call Gemini Interactions API expecting strict JSON, retrying once if JSON is invalid
+function normalizePercentage(value: unknown): number {
+  const num = Number(value);
+  if (!Number.isFinite(num) || num <= 0) return 0;
+  const scaled = num <= 1 ? num * 100 : num;
+  return Math.max(0, Math.min(100, Math.round(scaled)));
+}
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function isTransientUpstreamError(err: unknown): boolean {
+  const msg = err instanceof Error ? err.message : String(err);
+  const status =
+    typeof err === 'object' && err && 'status' in err
+      ? Number((err as { status: unknown }).status)
+      : NaN;
+  if (status === 429 && /per day/i.test(msg)) return false;
+  if (status === 500 || status === 502 || status === 503 || status === 504) return true;
+  if (/ECONNRESET|ETIMEDOUT|fetch failed|UNAVAILABLE|temporarily unavailable/i.test(msg)) return true;
+  return false;
+}
+
+// Call Gemini Interactions API expecting strict JSON, retrying once on invalid JSON or transient errors
 async function callGeminiJson(params: {
   systemInstruction: string;
   prompt: string;
@@ -171,24 +205,32 @@ async function callGeminiJson(params: {
     const inputPrompt =
       attempt === 0
         ? params.prompt
-        : `${params.prompt}\n\nIMPORTANT: Your previous response could not be parsed as valid JSON. Return ONLY a single valid JSON object matching the schema with no markdown fences or extra text.`;
+        : `${params.prompt}\n\nIMPORTANT: Return ONLY a single valid JSON object matching the schema with no markdown fences or extra text.`;
 
-    const interaction = await ai.interactions.create({
-      model: GEMINI_MODEL,
-      system_instruction: params.systemInstruction,
-      input: inputPrompt,
-      generation_config: { thinking_level: 'low' },
-      response_format: {
-        type: 'text',
-        mime_type: 'application/json',
-        schema: params.schema,
-      },
-      store: false,
-    });
+    try {
+      const interaction = await ai.interactions.create({
+        model: GEMINI_MODEL,
+        system_instruction: params.systemInstruction,
+        input: inputPrompt,
+        generation_config: { thinking_level: 'low' },
+        response_format: {
+          type: 'text',
+          mime_type: 'application/json',
+          schema: params.schema,
+        },
+        store: false,
+      });
 
-    lastRaw = interaction.output_text || '';
-    const parsed = extractJsonObject(lastRaw);
-    if (parsed) return parsed;
+      lastRaw = interaction.output_text || '';
+      const parsed = extractJsonObject(lastRaw);
+      if (parsed) return parsed;
+    } catch (err) {
+      if (attempt === 0 && isTransientUpstreamError(err)) {
+        await sleep(700);
+        continue;
+      }
+      throw err;
+    }
   }
 
   throw new Error(`INVALID_AI_JSON:${lastRaw.slice(0, 120)}`);
@@ -207,7 +249,7 @@ async function handleIdentify(body: unknown, res: Response) {
     properties: {
       pattern: { type: 'string' },
       category: { type: 'string', enum: ['Creational', 'Structural', 'Behavioral', 'None'] },
-      confidence: { type: 'number' },
+      confidence: { type: 'integer', description: 'Percentage from 0 to 100 (for example 95, not 0.95).' },
       summary: { type: 'string' },
       why: { type: 'string' },
       keyClues: { type: 'array', items: { type: 'string' } },
@@ -223,8 +265,20 @@ async function handleIdentify(body: unknown, res: Response) {
     schema,
   });
 
-  const confidence = Math.max(0, Math.min(100, Math.round(Number(result.confidence) || 0)));
-  return res.status(200).json({ ...result, confidence, language });
+  const confidence = normalizePercentage(result.confidence);
+  const keyClues = Array.isArray(result.keyClues)
+    ? result.keyClues.map((c) => String(c))
+    : [];
+  return res.status(200).json({
+    pattern: String(result.pattern || 'No clear pattern'),
+    category: String(result.category || 'None'),
+    confidence,
+    summary: String(result.summary || ''),
+    why: String(result.why || ''),
+    keyClues,
+    mermaid: typeof result.mermaid === 'string' ? result.mermaid : '',
+    language,
+  });
 }
 
 async function handleRecommend(body: unknown, res: Response) {
@@ -244,7 +298,7 @@ async function handleRecommend(body: unknown, res: Response) {
           properties: {
             pattern: { type: 'string' },
             category: { type: 'string', enum: ['Creational', 'Structural', 'Behavioral'] },
-            fitScore: { type: 'number' },
+            fitScore: { type: 'integer', description: 'Fit percentage from 0 to 100 (for example 95, not 0.95 or 9.5).' },
             whyItFits: { type: 'string' },
             whenNotToUse: { type: 'string' },
             exampleCode: { type: 'string' },
@@ -260,12 +314,30 @@ async function handleRecommend(body: unknown, res: Response) {
 
   const result = await callGeminiJson({
     systemInstruction:
-      'You are PatternPilot, a friendly tutor helping beginners pick the right software design pattern. Recommend 1 to 2 best-fitting Gang of Four patterns. Use simple everyday English. Format exampleCode with proper indentation and newlines (\\n) so it reads like real well-formatted source code, never on one single line. For "mermaid", return a simple valid multi-line Mermaid classDiagram (each class, member, and arrow on its own line separated by \\n), under 12 lines, no backticks.',
+      'You are PatternPilot, a friendly tutor helping beginners pick the right software design pattern. Recommend 1 to 2 best-fitting Gang of Four patterns. Use simple everyday English. For "fitScore", always return an integer percentage from 0 to 100 (such as 95). Format exampleCode with proper indentation and newlines (\\n) so it reads like real well-formatted source code, never on one single line. For "mermaid", return a simple valid multi-line Mermaid classDiagram (each class, member, and arrow on its own line separated by \\n), under 12 lines, no backticks.',
     prompt: `A student described this problem:\n"${problem}"\n\nPlease recommend the best design pattern(s) and write example code in ${language}.`,
     schema,
   });
 
-  return res.status(200).json({ ...result, language });
+  const rawRecs = Array.isArray(result.recommendations) ? result.recommendations : [];
+  const recommendations = rawRecs.map((rec) => {
+    const r = typeof rec === 'object' && rec !== null ? (rec as Record<string, unknown>) : {};
+    return {
+      pattern: String(r.pattern || ''),
+      category: String(r.category || 'Behavioral'),
+      fitScore: normalizePercentage(r.fitScore),
+      whyItFits: String(r.whyItFits || ''),
+      whenNotToUse: String(r.whenNotToUse || ''),
+      exampleCode: String(r.exampleCode || ''),
+    };
+  });
+
+  return res.status(200).json({
+    recommendations,
+    mermaid: typeof result.mermaid === 'string' ? result.mermaid : '',
+    beginnerTip: typeof result.beginnerTip === 'string' ? result.beginnerTip : '',
+    language,
+  });
 }
 
 async function handleAntipatterns(body: unknown, res: Response) {
@@ -305,7 +377,25 @@ async function handleAntipatterns(body: unknown, res: Response) {
     schema,
   });
 
-  return res.status(200).json({ ...result, language });
+  const rawIssues = Array.isArray(result.issues) ? result.issues : [];
+  const issues = rawIssues.map((issue) => {
+    const i = typeof issue === 'object' && issue !== null ? (issue as Record<string, unknown>) : {};
+    const sev = String(i.severity || 'medium').toLowerCase();
+    return {
+      name: String(i.name || 'Code smell'),
+      severity: sev === 'low' || sev === 'high' ? sev : 'medium',
+      explanation: String(i.explanation || ''),
+      fixHint: String(i.fixHint || ''),
+    };
+  });
+
+  return res.status(200).json({
+    summary: String(result.summary || ''),
+    issues,
+    suggestedPattern: String(result.suggestedPattern || ''),
+    suggestedCategory: String(result.suggestedCategory || 'None'),
+    language,
+  });
 }
 
 async function handleRefactor(body: unknown, res: Response) {
@@ -332,7 +422,17 @@ async function handleRefactor(body: unknown, res: Response) {
     schema,
   });
 
-  return res.status(200).json({ ...result, language, pattern });
+  const changesSummary = Array.isArray(result.changesSummary)
+    ? result.changesSummary.map((c) => String(c))
+    : [];
+
+  return res.status(200).json({
+    refactoredCode: String(result.refactoredCode || ''),
+    changesSummary,
+    mermaid: typeof result.mermaid === 'string' ? result.mermaid : '',
+    language,
+    pattern,
+  });
 }
 
 function handleGeminiRouteError(err: unknown, res: Response) {
@@ -342,15 +442,34 @@ function handleGeminiRouteError(err: unknown, res: Response) {
       res,
       500,
       'AI_NOT_CONFIGURED',
-      'The AI service is not set up yet. Please add GEMINI_API_KEY on the server.'
+      'The AI service is not set up yet. Please add GEMINI_API_KEY in Settings > Secrets.'
     );
   }
-  if (msg.includes('RESOURCE_EXHAUSTED') || msg.includes('429')) {
+  if (/API_KEY_INVALID|PERMISSION_DENIED|\b403\b/i.test(msg)) {
+    return sendError(
+      res,
+      500,
+      'AI_KEY_INVALID',
+      'The AI API key could not be verified. Please check GEMINI_API_KEY in Settings > Secrets.'
+    );
+  }
+  if (/RESOURCE_EXHAUSTED|429|Rate limit/i.test(msg)) {
+    const dailyCap = /per day/i.test(msg);
     return sendError(
       res,
       429,
       'AI_QUOTA_REACHED',
-      'The AI service is busy right now. Please wait a moment and try again.'
+      dailyCap
+        ? 'The free daily AI quota has been reached. Please try again later or attach a billing-enabled API key in Settings > Secrets.'
+        : 'The AI service is busy right now. Please wait a few seconds and try again.'
+    );
+  }
+  if (/NOT_FOUND|\b404\b/i.test(msg)) {
+    return sendError(
+      res,
+      500,
+      'AI_MODEL_ERROR',
+      'The selected AI model is currently unavailable. Please try again shortly.'
     );
   }
   console.error('[PatternPilot API Error]', msg);
@@ -358,7 +477,7 @@ function handleGeminiRouteError(err: unknown, res: Response) {
     res,
     500,
     'AI_ERROR',
-    'Something went wrong while analyzing your request. Please try again.'
+    'Could not finish analyzing that code right now. Please try again in a moment.'
   );
 }
 

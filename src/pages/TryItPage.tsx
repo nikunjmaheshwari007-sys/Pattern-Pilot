@@ -1,11 +1,28 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { AlertCircle, AlertTriangle, CheckCircle2, Info, Sparkles, ArrowRight } from 'lucide-react';
+import {
+  AlertCircle,
+  AlertTriangle,
+  CheckCircle2,
+  Clock,
+  Info,
+  Sparkles,
+  ArrowRight,
+} from 'lucide-react';
 import { ALLOWED_LANGUAGES, type SupportedLanguage } from '../../shared/patterns';
 import { SAMPLE_EXAMPLES } from '../../shared/examples';
+import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
+import {
+  deleteUserAnalysis,
+  listUserAnalyses,
+  saveAnalysisRecord,
+  type AnalysisRecord,
+} from '../lib/userData';
 import { CategoryLabel, getCategoryColorClasses } from '../components/CategoryLabel';
 import { CodeBlock } from '../components/CodeBlock';
 import { HelpTooltip } from '../components/HelpTooltip';
+import { HistoryDrawer } from '../components/HistoryDrawer';
 import { MermaidDiagram } from '../components/MermaidDiagram';
 import { AnimatedHeading, PREMIUM_EASE, Reveal } from '../components/MotionPrimitives';
 
@@ -104,6 +121,11 @@ function FriendlyLoader({ message }: { message: string }) {
 }
 
 export function TryItPage() {
+  const { user, profile, authReady, profileReady, authBusy, signInWithGoogle, savePreferredLanguage } =
+    useAuth();
+  const { showToast } = useToast();
+  const uid = user?.uid ?? null;
+
   const [activeTab, setActiveTab] = useState<TabKey>(() => {
     if (typeof window === 'undefined') return 'identify';
     const tab = new URLSearchParams(window.location.search).get('tab');
@@ -111,6 +133,13 @@ export function TryItPage() {
     return 'identify';
   });
   const [selectedExample, setSelectedExample] = useState('');
+  const [historyOpen, setHistoryOpen] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    return new URLSearchParams(window.location.search).get('history') === '1';
+  });
+  const [historyItems, setHistoryItems] = useState<AnalysisRecord[]>([]);
+  const [historyLoading, setHistoryLoading] = useState(false);
+  const [deletingHistoryId, setDeletingHistoryId] = useState<string | null>(null);
 
   // Tab 1 state
   const [identifyCode, setIdentifyCode] = useState('');
@@ -134,6 +163,133 @@ export function TryItPage() {
   const [messyResult, setMessyResult] = useState<AntiPatternsResult | null>(null);
   const [refactorLoading, setRefactorLoading] = useState(false);
   const [refactorResult, setRefactorResult] = useState<RefactorResult | null>(null);
+
+  // Reset user-scoped state cleanly on sign-out or account switch
+  useEffect(() => {
+    if (!authReady) return;
+    if (!uid) {
+      setHistoryItems([]);
+      setHistoryLoading(false);
+      setIdentifyResult(null);
+      setRecommendResult(null);
+      setMessyResult(null);
+      setRefactorResult(null);
+      return;
+    }
+
+    if (!profileReady) return;
+
+    let cancelled = false;
+    setHistoryLoading(true);
+    listUserAnalyses(uid)
+      .then((items) => {
+        if (!cancelled) setHistoryItems(items);
+      })
+      .catch(() => {
+        if (!cancelled) {
+          showToast('Could not load your saved history.', 'error');
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setHistoryLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [authReady, profileReady, uid, showToast]);
+
+  // Apply user's saved preferred language on sign-in
+  useEffect(() => {
+    if (!profileReady || !profile?.preferredLanguage) return;
+    setIdentifyLang(profile.preferredLanguage);
+    setRecommendLang(profile.preferredLanguage);
+    setMessyLang(profile.preferredLanguage);
+  }, [profileReady, profile?.preferredLanguage, uid]);
+
+  const handleLanguageChange = (
+    setter: (lang: SupportedLanguage) => void,
+    lang: SupportedLanguage
+  ) => {
+    setter(lang);
+    if (uid && profileReady) {
+      void savePreferredLanguage(lang);
+    }
+  };
+
+  const handleDeleteHistory = useCallback(
+    async (id: string) => {
+      if (!uid) return;
+      setDeletingHistoryId(id);
+      try {
+        await deleteUserAnalysis(uid, id);
+        setHistoryItems((prev) => prev.filter((item) => item.id !== id));
+        showToast('Removed from your history.');
+      } catch {
+        showToast('Could not delete that item. Please try again.', 'error');
+      } finally {
+        setDeletingHistoryId(null);
+      }
+    },
+    [uid, showToast]
+  );
+
+  const handleRestoreHistory = useCallback((record: AnalysisRecord) => {
+    if (record.kind === 'identify') {
+      setActiveTab('identify');
+      setIdentifyCode(record.inputText);
+      setIdentifyLang(record.language);
+      setIdentifyError(null);
+      setIdentifyResult({
+        pattern: record.resultPattern || record.title,
+        category: record.resultCategory || 'Behavioral',
+        confidence: record.confidence ?? 0,
+        summary: record.resultSummary,
+        why: record.why || '',
+        keyClues: record.keyClues || [],
+        mermaid: record.mermaid,
+      });
+    } else if (record.kind === 'recommend') {
+      setActiveTab('recommend');
+      setProblemText(record.inputText);
+      setRecommendLang(record.language);
+      setRecommendError(null);
+      setRecommendResult({
+        recommendations: record.recommendations || [],
+        beginnerTip: record.beginnerTip,
+        mermaid: record.mermaid,
+      });
+    } else if (record.kind === 'antipatterns') {
+      setActiveTab('antipatterns');
+      setMessyCode(record.inputText);
+      setMessyLang(record.language);
+      setMessyError(null);
+      setRefactorResult(null);
+      setMessyResult({
+        summary: record.resultSummary,
+        issues: record.issues || [],
+        suggestedPattern: record.resultPattern || '',
+        suggestedCategory: record.resultCategory || '',
+      });
+    } else if (record.kind === 'refactor') {
+      setActiveTab('antipatterns');
+      setMessyCode(record.inputText);
+      setMessyLang(record.language);
+      setMessyError(null);
+      setMessyResult({
+        summary: record.resultSummary,
+        issues: record.issues || [],
+        suggestedPattern: record.resultPattern || '',
+        suggestedCategory: record.resultCategory || '',
+      });
+      setRefactorResult({
+        pattern: record.resultPattern || record.title,
+        refactoredCode: record.outputCode || '',
+        changesSummary: record.keyClues || [],
+        mermaid: record.mermaid,
+      });
+    }
+  }, []);
 
   const handleLoadExample = (exampleId: string) => {
     setSelectedExample(exampleId);
@@ -179,6 +335,23 @@ export function TryItPage() {
         language: identifyLang,
       });
       setIdentifyResult(data);
+      if (uid && profileReady) {
+        saveAnalysisRecord(uid, {
+          kind: 'identify',
+          title: data.pattern || 'Identified pattern',
+          language: identifyLang,
+          inputText: identifyCode,
+          resultSummary: data.summary,
+          resultPattern: data.pattern,
+          resultCategory: data.category,
+          confidence: data.confidence,
+          why: data.why,
+          keyClues: data.keyClues,
+          mermaid: data.mermaid,
+        })
+          .then((saved) => setHistoryItems((prev) => [saved, ...prev].slice(0, 50)))
+          .catch(() => showToast('Could not save this result to your account.', 'error'));
+      }
     } catch (err) {
       setIdentifyError(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
     } finally {
@@ -196,6 +369,24 @@ export function TryItPage() {
         language: recommendLang,
       });
       setRecommendResult(data);
+      if (uid && profileReady) {
+        const top = data.recommendations?.[0];
+        saveAnalysisRecord(uid, {
+          kind: 'recommend',
+          title: top?.pattern || 'Pattern recommendation',
+          language: recommendLang,
+          inputText: problemText,
+          resultSummary: top?.whyItFits || data.beginnerTip || 'Recommended patterns saved.',
+          resultPattern: top?.pattern,
+          resultCategory: top?.category,
+          confidence: top?.fitScore,
+          beginnerTip: data.beginnerTip,
+          recommendations: data.recommendations,
+          mermaid: data.mermaid,
+        })
+          .then((saved) => setHistoryItems((prev) => [saved, ...prev].slice(0, 50)))
+          .catch(() => showToast('Could not save this result to your account.', 'error'));
+      }
     } catch (err) {
       setRecommendError(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
     } finally {
@@ -214,6 +405,22 @@ export function TryItPage() {
         language: messyLang,
       });
       setMessyResult(data);
+      if (uid && profileReady) {
+        saveAnalysisRecord(uid, {
+          kind: 'antipatterns',
+          title: data.suggestedPattern
+            ? `Review → ${data.suggestedPattern}`
+            : 'Anti-pattern check',
+          language: messyLang,
+          inputText: messyCode,
+          resultSummary: data.summary,
+          resultPattern: data.suggestedPattern,
+          resultCategory: data.suggestedCategory,
+          issues: data.issues,
+        })
+          .then((saved) => setHistoryItems((prev) => [saved, ...prev].slice(0, 50)))
+          .catch(() => showToast('Could not save this result to your account.', 'error'));
+      }
     } catch (err) {
       setMessyError(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
     } finally {
@@ -236,6 +443,23 @@ export function TryItPage() {
         pattern: patternName,
       });
       setRefactorResult(data);
+      if (uid && profileReady) {
+        saveAnalysisRecord(uid, {
+          kind: 'refactor',
+          title: `Refactored with ${data.pattern || patternName}`,
+          language: messyLang,
+          inputText: messyCode,
+          resultSummary: messyResult.summary,
+          resultPattern: data.pattern || patternName,
+          resultCategory: messyResult.suggestedCategory,
+          outputCode: data.refactoredCode,
+          keyClues: data.changesSummary,
+          issues: messyResult.issues,
+          mermaid: data.mermaid,
+        })
+          .then((saved) => setHistoryItems((prev) => [saved, ...prev].slice(0, 50)))
+          .catch(() => showToast('Could not save this refactor to your account.', 'error'));
+      }
     } catch (err) {
       setMessyError(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
     } finally {
@@ -252,26 +476,42 @@ export function TryItPage() {
           className="font-display text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white"
         />
 
-        <Reveal immediate delay={0.14} y={10} className="shrink-0">
-          <label
-            htmlFor="example-select"
-            className="mb-1 block text-xs font-medium text-slate-500 dark:text-slate-400"
+        <Reveal immediate delay={0.14} y={10} className="flex flex-wrap items-end gap-3 shrink-0">
+          <div>
+            <label
+              htmlFor="example-select"
+              className="mb-1 block text-xs font-medium text-slate-500 dark:text-slate-400"
+            >
+              Try an example
+            </label>
+            <select
+              id="example-select"
+              value={selectedExample}
+              onChange={(e) => handleLoadExample(e.target.value)}
+              className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-800 shadow-sm transition-colors hover:border-violet-300 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20 sm:w-56 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+            >
+              <option value="">Choose sample code...</option>
+              {SAMPLE_EXAMPLES.map((sample) => (
+                <option key={sample.id} value={sample.id}>
+                  {sample.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setHistoryOpen(true)}
+            className="inline-flex h-[42px] items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 text-sm font-semibold text-slate-800 shadow-sm transition-colors hover:border-violet-300 hover:bg-violet-50/50 whitespace-nowrap shrink-0 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-violet-700 dark:hover:bg-violet-950/40"
           >
-            Try an example
-          </label>
-          <select
-            id="example-select"
-            value={selectedExample}
-            onChange={(e) => handleLoadExample(e.target.value)}
-            className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-800 shadow-sm transition-colors hover:border-violet-300 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20 sm:w-56 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
-          >
-            <option value="">Choose sample code...</option>
-            {SAMPLE_EXAMPLES.map((sample) => (
-              <option key={sample.id} value={sample.id}>
-                {sample.label}
-              </option>
-            ))}
-          </select>
+            <Clock className="h-4 w-4 text-violet-600 dark:text-violet-400" />
+            <span>History</span>
+            {uid && historyItems.length > 0 && (
+              <span className="font-mono text-xs tabular-nums text-slate-400">
+                {historyItems.length}
+              </span>
+            )}
+          </button>
         </Reveal>
       </div>
 
@@ -336,7 +576,9 @@ export function TryItPage() {
                     <select
                       id="identify-lang"
                       value={identifyLang}
-                      onChange={(e) => setIdentifyLang(e.target.value as SupportedLanguage)}
+                      onChange={(e) =>
+                        handleLanguageChange(setIdentifyLang, e.target.value as SupportedLanguage)
+                      }
                       className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-sm font-medium text-slate-800 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
                     >
                       {ALLOWED_LANGUAGES.map((lang) => (
@@ -489,7 +731,9 @@ export function TryItPage() {
                   <select
                     id="recommend-lang"
                     value={recommendLang}
-                    onChange={(e) => setRecommendLang(e.target.value as SupportedLanguage)}
+                    onChange={(e) =>
+                      handleLanguageChange(setRecommendLang, e.target.value as SupportedLanguage)
+                    }
                     aria-label="Preferred language for example code"
                     className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-sm font-medium text-slate-800 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
                   >
@@ -635,7 +879,9 @@ export function TryItPage() {
                   <select
                     id="messy-lang"
                     value={messyLang}
-                    onChange={(e) => setMessyLang(e.target.value as SupportedLanguage)}
+                    onChange={(e) =>
+                      handleLanguageChange(setMessyLang, e.target.value as SupportedLanguage)
+                    }
                     aria-label="Programming language"
                     className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-sm font-medium text-slate-800 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
                   >
@@ -804,6 +1050,19 @@ export function TryItPage() {
           )}
         </AnimatePresence>
       </div>
+
+      <HistoryDrawer
+        open={historyOpen}
+        onClose={() => setHistoryOpen(false)}
+        signedIn={Boolean(uid)}
+        authBusy={authBusy}
+        onSignIn={() => void signInWithGoogle()}
+        items={historyItems}
+        loading={historyLoading}
+        onSelect={handleRestoreHistory}
+        onDelete={(id) => void handleDeleteHistory(id)}
+        deletingId={deletingHistoryId}
+      />
     </div>
   );
 }

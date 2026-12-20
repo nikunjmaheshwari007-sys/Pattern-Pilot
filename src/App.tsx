@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { ThemeProvider } from './context/ThemeContext';
 import { ToastProvider } from './context/ToastContext';
+import { AuthProvider } from './context/AuthContext';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { PREMIUM_EASE, ScrollProgressBar } from './components/MotionPrimitives';
@@ -37,34 +39,38 @@ export default function App() {
   };
 
   return (
-    <MotionConfig reducedMotion="user">
-      <ThemeProvider>
-        <ToastProvider>
-          <div className="flex min-h-screen flex-col bg-[var(--surface-canvas)] text-[var(--ink-primary)] transition-colors duration-300">
-            <ScrollProgressBar />
-            <Navbar currentPath={currentPath} onNavigate={navigate} />
+    <ErrorBoundary>
+      <MotionConfig reducedMotion="user">
+        <ThemeProvider>
+          <ToastProvider>
+            <AuthProvider>
+              <div className="flex min-h-screen flex-col bg-[var(--surface-canvas)] text-[var(--ink-primary)] transition-colors duration-300">
+                <ScrollProgressBar />
+                <Navbar currentPath={currentPath} onNavigate={navigate} />
 
-            <main className="flex-1">
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={currentPath}
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -8 }}
-                  transition={{ duration: 0.28, ease: PREMIUM_EASE }}
-                >
-                  {currentPath === '/' && <HomePage onNavigate={navigate} />}
-                  {currentPath === '/app' && <TryItPage />}
-                  {currentPath === '/docs' && <DocsPage />}
-                  {currentPath === '/patterns' && <PatternsPage />}
-                </motion.div>
-              </AnimatePresence>
-            </main>
+                <main className="flex-1">
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={currentPath}
+                      initial={{ opacity: 0, y: 12 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -8 }}
+                      transition={{ duration: 0.28, ease: PREMIUM_EASE }}
+                    >
+                      {currentPath === '/' && <HomePage onNavigate={navigate} />}
+                      {currentPath === '/app' && <TryItPage />}
+                      {currentPath === '/docs' && <DocsPage />}
+                      {currentPath === '/patterns' && <PatternsPage />}
+                    </motion.div>
+                  </AnimatePresence>
+                </main>
 
-            <Footer onNavigate={navigate} />
-          </div>
-        </ToastProvider>
-      </ThemeProvider>
-    </MotionConfig>
+                <Footer onNavigate={navigate} />
+              </div>
+            </AuthProvider>
+          </ToastProvider>
+        </ThemeProvider>
+      </MotionConfig>
+    </ErrorBoundary>
   );
 }
