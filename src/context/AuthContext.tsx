@@ -94,6 +94,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         showToast('Popup was blocked. Please allow popups and try again.', 'error');
         return;
       }
+      if (code === 'auth/unauthorized-domain') {
+        showToast(
+          `Add ${window.location.hostname} to Firebase Authorized Domains to enable sign-in here.`,
+          'error'
+        );
+        return;
+      }
       showToast('Could not sign in right now. Please try again.', 'error');
     } finally {
       setAuthBusy(false);
