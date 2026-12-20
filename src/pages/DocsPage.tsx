@@ -1,0 +1,431 @@
+import { useState } from 'react';
+import { motion } from 'framer-motion';
+import { ExternalLink } from 'lucide-react';
+import { CodeBlock } from '../components/CodeBlock';
+
+type SnippetLang = 'curl' | 'javascript' | 'python';
+
+interface EndpointDoc {
+  id: string;
+  method: 'GET' | 'POST';
+  path: string;
+  title: string;
+  description: string;
+  authRequired: boolean;
+  headers: string[];
+  bodyExample?: string;
+  responseExample: string;
+  errors: { status: number; code: string; meaning: string }[];
+}
+
+const ENDPOINTS: EndpointDoc[] = [
+  {
+    id: 'health',
+    method: 'GET',
+    path: '/api/v1/health',
+    title: 'Health Check',
+    description: 'Confirms that the PatternPilot API server is up and responding.',
+    authRequired: false,
+    headers: ['None required'],
+    responseExample: `{
+  "status": "ok",
+  "service": "PatternPilot API",
+  "version": "1.0.0"
+}`,
+    errors: [],
+  },
+  {
+    id: 'patterns',
+    method: 'GET',
+    path: '/api/v1/patterns',
+    title: 'List Patterns',
+    description: 'Returns all 23 classic Gang of Four design patterns with plain-English explanations and analogies.',
+    authRequired: false,
+    headers: ['None required'],
+    responseExample: `{
+  "count": 23,
+  "patterns": [
+    {
+      "id": "singleton",
+      "name": "Singleton",
+      "category": "Creational",
+      "oneLiner": "Makes sure a class only ever has one shared instance."
+    }
+  ]
+}`,
+    errors: [],
+  },
+  {
+    id: 'identify',
+    method: 'POST',
+    path: '/api/v1/identify',
+    title: 'Identify Pattern',
+    description: 'Analyzes a code snippet (up to 6,000 characters) and returns the matching design pattern, confidence score, explanation, and Mermaid diagram.',
+    authRequired: true,
+    headers: ['Content-Type: application/json', 'x-api-key: YOUR_API_KEY'],
+    bodyExample: JSON.stringify(
+      {
+        code: 'class Config:\n    _inst = None\n    def __new__(cls):\n        if not cls._inst:\n            cls._inst = super().__new__(cls)\n        return cls._inst',
+        language: 'Python',
+      },
+      null,
+      2
+    ),
+    responseExample: `{
+  "pattern": "Singleton",
+  "category": "Creational",
+  "confidence": 96,
+  "summary": "This class always returns the exact same object.",
+  "why": "It saves the first created instance in _inst and reuses it on future calls.",
+  "keyClues": ["Stores a shared _inst class variable", "Overrides __new__ to reuse it"],
+  "mermaid": "classDiagram\\n  class Config { -_inst +__new__() }",
+  "language": "Python"
+}`,
+    errors: [
+      { status: 400, code: 'INVALID_INPUT', meaning: 'Code is missing, too long (> 6000 chars), or language is unsupported.' },
+      { status: 401, code: 'MISSING_API_KEY', meaning: 'The x-api-key header was not sent.' },
+      { status: 403, code: 'INVALID_API_KEY', meaning: 'The provided x-api-key does not match API_KEYS.' },
+      { status: 429, code: 'RATE_LIMIT_EXCEEDED', meaning: 'More than 20 requests sent in one minute for this key.' },
+      { status: 500, code: 'AI_ERROR', meaning: 'The AI call failed or returned invalid JSON after retrying.' },
+    ],
+  },
+  {
+    id: 'recommend',
+    method: 'POST',
+    path: '/api/v1/recommend',
+    title: 'Recommend Pattern',
+    description: 'Takes a plain-English problem description and returns 1–2 fitting patterns with example code and when NOT to use them.',
+    authRequired: true,
+    headers: ['Content-Type: application/json', 'x-api-key: YOUR_API_KEY'],
+    bodyExample: JSON.stringify(
+      {
+        problem: 'Notify email, SMS, and push services whenever a new order arrives.',
+        language: 'JavaScript',
+      },
+      null,
+      2
+    ),
+    responseExample: `{
+  "recommendations": [
+    {
+      "pattern": "Observer",
+      "category": "Behavioral",
+      "fitScore": 95,
+      "whyItFits": "Each alert channel can subscribe and react automatically.",
+      "whenNotToUse": "Avoid when there is only one fixed listener.",
+      "exampleCode": "class OrderFeed { ... }"
+    }
+  ],
+  "beginnerTip": "Remember to let listeners unsubscribe when done.",
+  "language": "JavaScript"
+}`,
+    errors: [
+      { status: 400, code: 'INVALID_INPUT', meaning: 'Problem text is too short or language is unsupported.' },
+      { status: 401, code: 'MISSING_API_KEY', meaning: 'Missing x-api-key header.' },
+      { status: 403, code: 'INVALID_API_KEY', meaning: 'Invalid x-api-key header.' },
+      { status: 429, code: 'RATE_LIMIT_EXCEEDED', meaning: 'Rate limit reached (20 req/min).' },
+    ],
+  },
+  {
+    id: 'antipatterns',
+    method: 'POST',
+    path: '/api/v1/antipatterns',
+    title: 'Detect Anti-Patterns',
+    description: 'Reviews code for bad habits and returns severity levels (low, medium, high) plus a suggested pattern for cleanup.',
+    authRequired: true,
+    headers: ['Content-Type: application/json', 'x-api-key: YOUR_API_KEY'],
+    bodyExample: JSON.stringify(
+      {
+        code: 'function handle(a,b,c){ if(a){ if(b){ if(c){ return 1; } } } return 0; }',
+        language: 'JavaScript',
+      },
+      null,
+      2
+    ),
+    responseExample: `{
+  "summary": "Deeply nested if statements make the function harder to follow.",
+  "issues": [
+    {
+      "name": "Arrow Anti-Pattern",
+      "severity": "medium",
+      "explanation": "Nested conditions push logic far to the right.",
+      "fixHint": "Use early returns to keep logic flat."
+    }
+  ],
+  "suggestedPattern": "Chain of Responsibility",
+  "suggestedCategory": "Behavioral"
+}`,
+    errors: [
+      { status: 400, code: 'INVALID_INPUT', meaning: 'Code or language failed validation.' },
+      { status: 401, code: 'MISSING_API_KEY', meaning: 'Missing x-api-key header.' },
+      { status: 403, code: 'INVALID_API_KEY', meaning: 'Invalid x-api-key header.' },
+      { status: 429, code: 'RATE_LIMIT_EXCEEDED', meaning: 'Rate limit reached (20 req/min).' },
+    ],
+  },
+  {
+    id: 'refactor',
+    method: 'POST',
+    path: '/api/v1/refactor',
+    title: 'Refactor Code',
+    description: 'Rewrites messy code using the pattern you choose and explains the improvements made.',
+    authRequired: true,
+    headers: ['Content-Type: application/json', 'x-api-key: YOUR_API_KEY'],
+    bodyExample: JSON.stringify(
+      {
+        code: 'function calc(type, price) { if (type === "vip") return price * 0.8; return price; }',
+        language: 'JavaScript',
+        pattern: 'Strategy',
+      },
+      null,
+      2
+    ),
+    responseExample: `{
+  "refactoredCode": "const strategies = { vip: (p) => p * 0.8, regular: (p) => p };",
+  "changesSummary": ["Replaced branching logic with a lookup map of pricing strategies."],
+  "mermaid": "classDiagram\\n  class PricingContext",
+  "language": "JavaScript",
+  "pattern": "Strategy"
+}`,
+    errors: [
+      { status: 400, code: 'INVALID_INPUT', meaning: 'Code, language, or pattern name is invalid.' },
+      { status: 401, code: 'MISSING_API_KEY', meaning: 'Missing x-api-key header.' },
+      { status: 403, code: 'INVALID_API_KEY', meaning: 'Invalid x-api-key header.' },
+      { status: 429, code: 'RATE_LIMIT_EXCEEDED', meaning: 'Rate limit reached (20 req/min).' },
+    ],
+  },
+];
+
+function buildRequestSnippet(endpoint: EndpointDoc, lang: SnippetLang, origin: string): string {
+  const url = `${origin}${endpoint.path}`;
+  if (lang === 'curl') {
+    const lines = [`curl -X ${endpoint.method} "${url}"`];
+    if (endpoint.authRequired) {
+      lines.push(`  -H "x-api-key: pp_key_1"`);
+    }
+    if (endpoint.method === 'POST' && endpoint.bodyExample) {
+      lines.push(`  -H "Content-Type: application/json"`);
+      lines.push(`  -d '${endpoint.bodyExample.replace(/\n\s*/g, ' ')}'`);
+    }
+    return lines.join(' \\\n');
+  }
+
+  if (lang === 'javascript') {
+    if (endpoint.method === 'GET') {
+      return `const res = await fetch("${url}");\nconst data = await res.json();\nconsole.log(data);`;
+    }
+    return `const res = await fetch("${url}", {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
+    "x-api-key": "pp_key_1",
+  },
+  body: JSON.stringify(${endpoint.bodyExample}),
+});
+
+const data = await res.json();
+console.log(data);`;
+  }
+
+  // python
+  if (endpoint.method === 'GET') {
+    return `import requests\n\nres = requests.get("${url}")\nprint(res.json())`;
+  }
+  return `import requests
+
+res = requests.post(
+    "${url}",
+    headers={"x-api-key": "pp_key_1"},
+    json=${endpoint.bodyExample},
+)
+print(res.json())`;
+}
+
+export function DocsPage() {
+  const [snippetLang, setSnippetLang] = useState<SnippetLang>('curl');
+  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://your-app.vercel.app';
+
+  return (
+    <div className="mx-auto max-w-6xl px-5 py-12 sm:px-6">
+      <div className="flex flex-col gap-10 lg:flex-row">
+        {/* Left Sidebar */}
+        <aside className="lg:w-56 lg:shrink-0">
+          <div className="lg:sticky lg:top-24">
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              API Reference
+            </p>
+            <nav aria-label="API documentation sections" className="mt-3 flex flex-row flex-wrap gap-2 lg:flex-col lg:gap-1">
+              {[
+                { id: 'auth', label: 'Authentication' },
+                { id: 'rate-limits', label: 'Rate Limits' },
+                ...ENDPOINTS.map((e) => ({ id: e.id, label: e.title })),
+              ].map((link) => (
+                <a
+                  key={link.id}
+                  href={`#${link.id}`}
+                  className="rounded-lg px-3 py-1.5 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-900 dark:hover:text-white"
+                >
+                  {link.label}
+                </a>
+              ))}
+            </nav>
+
+            <a
+              href="/api/v1/openapi.json"
+              target="_blank"
+              rel="noreferrer"
+              className="mt-6 inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition-colors hover:border-violet-300 hover:text-violet-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-violet-700 dark:hover:text-violet-300"
+            >
+              <span>OpenAPI JSON</span>
+              <ExternalLink className="h-3.5 w-3.5" />
+            </a>
+          </div>
+        </aside>
+
+        {/* Main Content */}
+        <div className="min-w-0 flex-1 space-y-12">
+          <h1 className="font-display text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+            API Docs
+          </h1>
+
+          {/* Auth */}
+          <section id="auth" className="scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
+            <h2 className="font-display text-xl font-bold text-slate-900 dark:text-white">
+              Authentication
+            </h2>
+            <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
+              Pass <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-violet-700 dark:bg-slate-800 dark:text-violet-300">x-api-key</code> on <code className="font-mono text-xs">POST</code> routes. Missing returns <strong>401</strong>; invalid returns <strong>403</strong>.
+            </p>
+          </section>
+
+          {/* Rate Limits & Error Format */}
+          <section id="rate-limits" className="scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
+            <h2 className="font-display text-xl font-bold text-slate-900 dark:text-white">
+              Rate Limits & Errors
+            </h2>
+            <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
+              <strong>20 requests/minute</strong> per key (returns <strong>429</strong> with <code className="font-mono text-xs">Retry-After</code>).
+            </p>
+            <div className="mt-4">
+              <CodeBlock
+                label="Standard error format"
+                code={`{
+  "error": {
+    "code": "INVALID_INPUT",
+    "message": "Code must be 6000 characters or fewer."
+  }
+}`}
+              />
+            </div>
+          </section>
+
+          {/* Endpoints */}
+          <div className="space-y-8">
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-3 dark:border-slate-800">
+              <h2 className="font-display text-2xl font-bold text-slate-900 dark:text-white">
+                Endpoints
+              </h2>
+              <div className="inline-flex rounded-lg bg-slate-100 p-1 dark:bg-slate-900">
+                {(['curl', 'javascript', 'python'] as SnippetLang[]).map((lang) => (
+                  <button
+                    key={lang}
+                    type="button"
+                    onClick={() => setSnippetLang(lang)}
+                    className={`relative rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
+                      snippetLang === lang
+                        ? 'text-slate-900 dark:text-white'
+                        : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                    }`}
+                  >
+                    {snippetLang === lang && (
+                      <motion.span
+                        layoutId="docs-lang-pill"
+                        transition={{ type: 'spring', stiffness: 450, damping: 32 }}
+                        className="absolute inset-0 rounded-md bg-white shadow-sm dark:bg-slate-800"
+                      />
+                    )}
+                    <span className="relative z-10">
+                      {lang === 'curl' ? 'cURL' : lang === 'javascript' ? 'JavaScript' : 'Python'}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {ENDPOINTS.map((ep) => (
+              <section
+                key={ep.id}
+                id={ep.id}
+                className="scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900"
+              >
+                <div className="flex flex-wrap items-center gap-3">
+                  <span
+                    className={`rounded-md px-2 py-0.5 font-mono text-xs font-semibold ${
+                      ep.method === 'GET'
+                        ? 'bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300'
+                        : 'bg-violet-50 text-violet-700 dark:bg-violet-950/60 dark:text-violet-300'
+                    }`}
+                  >
+                    {ep.method}
+                  </span>
+                  <code className="font-mono text-sm font-semibold text-slate-900 dark:text-white">
+                    {ep.path}
+                  </code>
+                  <span className="text-xs text-slate-500 dark:text-slate-400">
+                    · {ep.authRequired ? 'API key required' : 'Public'}
+                  </span>
+                </div>
+
+                <h3 className="mt-3 font-display text-lg font-bold text-slate-900 dark:text-white">
+                  {ep.title}
+                </h3>
+                <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">{ep.description}</p>
+
+                <div className="mt-4 text-xs text-slate-600 dark:text-slate-400">
+                  <span className="font-semibold text-slate-800 dark:text-slate-200">Headers: </span>
+                  {ep.headers.join(' · ')}
+                </div>
+
+                <div className="mt-4 grid gap-4 xl:grid-cols-2">
+                  <CodeBlock
+                    label={`Example request (${snippetLang === 'curl' ? 'cURL' : snippetLang === 'javascript' ? 'JavaScript' : 'Python'})`}
+                    code={buildRequestSnippet(ep, snippetLang, origin)}
+                  />
+                  <CodeBlock label="Example response (200 OK)" code={ep.responseExample} />
+                </div>
+
+                {ep.errors.length > 0 && (
+                  <div className="mt-5 overflow-x-auto">
+                    <table className="w-full text-left text-xs">
+                      <thead>
+                        <tr className="border-b border-slate-200 text-slate-500 dark:border-slate-800 dark:text-slate-400">
+                          <th className="py-2 pr-4 font-semibold">Status</th>
+                          <th className="py-2 pr-4 font-semibold">Code</th>
+                          <th className="py-2 font-semibold">Meaning</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                        {ep.errors.map((err) => (
+                          <tr key={err.status}>
+                            <td className="py-2 pr-4 font-mono font-semibold tabular-nums text-slate-900 dark:text-white">
+                              {err.status}
+                            </td>
+                            <td className="py-2 pr-4 font-mono text-slate-700 dark:text-slate-300">
+                              {err.code}
+                            </td>
+                            <td className="py-2 text-slate-600 dark:text-slate-400">
+                              {err.meaning}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </section>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

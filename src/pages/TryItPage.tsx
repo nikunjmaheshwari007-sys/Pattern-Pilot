@@ -1,0 +1,802 @@
+import { useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { AlertCircle, AlertTriangle, CheckCircle2, Info, Sparkles, ArrowRight } from 'lucide-react';
+import { ALLOWED_LANGUAGES, type SupportedLanguage } from '../../shared/patterns';
+import { SAMPLE_EXAMPLES } from '../../shared/examples';
+import { CategoryLabel, getCategoryColorClasses } from '../components/CategoryLabel';
+import { CodeBlock } from '../components/CodeBlock';
+import { HelpTooltip } from '../components/HelpTooltip';
+import { MermaidDiagram } from '../components/MermaidDiagram';
+
+type TabKey = 'identify' | 'recommend' | 'antipatterns';
+
+interface IdentifyResult {
+  pattern: string;
+  category: string;
+  confidence: number;
+  summary: string;
+  why: string;
+  keyClues: string[];
+  mermaid?: string;
+}
+
+interface RecommendationItem {
+  pattern: string;
+  category: string;
+  fitScore: number;
+  whyItFits: string;
+  whenNotToUse: string;
+  exampleCode: string;
+}
+
+interface RecommendResult {
+  recommendations: RecommendationItem[];
+  mermaid?: string;
+  beginnerTip?: string;
+}
+
+interface AntiPatternIssue {
+  name: string;
+  severity: 'low' | 'medium' | 'high';
+  explanation: string;
+  fixHint: string;
+}
+
+interface AntiPatternsResult {
+  summary: string;
+  issues: AntiPatternIssue[];
+  suggestedPattern: string;
+  suggestedCategory: string;
+}
+
+interface RefactorResult {
+  refactoredCode: string;
+  changesSummary: string[];
+  mermaid?: string;
+  pattern: string;
+}
+
+const TABS: { key: TabKey; label: string }[] = [
+  { key: 'identify', label: 'I have code' },
+  { key: 'recommend', label: 'I have a problem' },
+  { key: 'antipatterns', label: 'Messy code' },
+];
+
+const SEVERITY_META = {
+  low: {
+    label: 'Low',
+    icon: Info,
+    classes: 'text-sky-700 bg-sky-50 border-sky-200 dark:text-sky-300 dark:bg-sky-950/60 dark:border-sky-800/70',
+  },
+  medium: {
+    label: 'Medium',
+    icon: AlertTriangle,
+    classes: 'text-amber-700 bg-amber-50 border-amber-200 dark:text-amber-300 dark:bg-amber-950/60 dark:border-amber-800/70',
+  },
+  high: {
+    label: 'High',
+    icon: AlertCircle,
+    classes: 'text-rose-700 bg-rose-50 border-rose-200 dark:text-rose-300 dark:bg-rose-950/60 dark:border-rose-800/70',
+  },
+};
+
+function FriendlyLoader({ message }: { message: string }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0 }}
+      className="flex flex-col items-center justify-center rounded-2xl border border-violet-200/80 bg-gradient-to-br from-violet-50/70 to-blue-50/70 px-6 py-12 text-center dark:border-violet-900/60 dark:from-violet-950/30 dark:to-blue-950/30"
+    >
+      <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-white shadow-sm dark:bg-slate-900">
+        <motion.div
+          animate={{ rotate: 360 }}
+          transition={{ repeat: Infinity, duration: 1.6, ease: 'linear' }}
+          className="h-6 w-6 rounded-full border-2 border-violet-200 border-t-violet-600 dark:border-violet-800 dark:border-t-violet-400"
+        />
+      </div>
+      <p className="font-display text-base font-semibold text-slate-900 dark:text-white">
+        {message}
+      </p>
+    </motion.div>
+  );
+}
+
+export function TryItPage() {
+  const [activeTab, setActiveTab] = useState<TabKey>('identify');
+  const [selectedExample, setSelectedExample] = useState('');
+
+  // Tab 1 state
+  const [identifyCode, setIdentifyCode] = useState('');
+  const [identifyLang, setIdentifyLang] = useState<SupportedLanguage>('Python');
+  const [identifyLoading, setIdentifyLoading] = useState(false);
+  const [identifyError, setIdentifyError] = useState<string | null>(null);
+  const [identifyResult, setIdentifyResult] = useState<IdentifyResult | null>(null);
+
+  // Tab 2 state
+  const [problemText, setProblemText] = useState('');
+  const [recommendLang, setRecommendLang] = useState<SupportedLanguage>('Python');
+  const [recommendLoading, setRecommendLoading] = useState(false);
+  const [recommendError, setRecommendError] = useState<string | null>(null);
+  const [recommendResult, setRecommendResult] = useState<RecommendResult | null>(null);
+
+  // Tab 3 state
+  const [messyCode, setMessyCode] = useState('');
+  const [messyLang, setMessyLang] = useState<SupportedLanguage>('JavaScript');
+  const [messyLoading, setMessyLoading] = useState(false);
+  const [messyError, setMessyError] = useState<string | null>(null);
+  const [messyResult, setMessyResult] = useState<AntiPatternsResult | null>(null);
+  const [refactorLoading, setRefactorLoading] = useState(false);
+  const [refactorResult, setRefactorResult] = useState<RefactorResult | null>(null);
+
+  const handleLoadExample = (exampleId: string) => {
+    setSelectedExample(exampleId);
+    const sample = SAMPLE_EXAMPLES.find((s) => s.id === exampleId);
+    if (!sample) return;
+
+    setActiveTab(sample.recommendedTab);
+    if (sample.recommendedTab === 'identify') {
+      setIdentifyCode(sample.code);
+      setIdentifyLang(sample.language);
+      setIdentifyError(null);
+      setIdentifyResult(null);
+    } else {
+      setMessyCode(sample.code);
+      setMessyLang(sample.language);
+      setMessyError(null);
+      setMessyResult(null);
+      setRefactorResult(null);
+    }
+  };
+
+  async function postJson<T>(endpoint: string, payload: Record<string, unknown>): Promise<T> {
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json().catch(() => null);
+    if (!res.ok) {
+      const msg = data?.error?.message || 'Something went wrong. Please try again.';
+      throw new Error(msg);
+    }
+    return data as T;
+  }
+
+  const runIdentify = async () => {
+    setIdentifyError(null);
+    setIdentifyResult(null);
+    setIdentifyLoading(true);
+    try {
+      const data = await postJson<IdentifyResult>('/api/internal/identify', {
+        code: identifyCode,
+        language: identifyLang,
+      });
+      setIdentifyResult(data);
+    } catch (err) {
+      setIdentifyError(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
+    } finally {
+      setIdentifyLoading(false);
+    }
+  };
+
+  const runRecommend = async () => {
+    setRecommendError(null);
+    setRecommendResult(null);
+    setRecommendLoading(true);
+    try {
+      const data = await postJson<RecommendResult>('/api/internal/recommend', {
+        problem: problemText,
+        language: recommendLang,
+      });
+      setRecommendResult(data);
+    } catch (err) {
+      setRecommendError(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
+    } finally {
+      setRecommendLoading(false);
+    }
+  };
+
+  const runAntiPatterns = async () => {
+    setMessyError(null);
+    setMessyResult(null);
+    setRefactorResult(null);
+    setMessyLoading(true);
+    try {
+      const data = await postJson<AntiPatternsResult>('/api/internal/antipatterns', {
+        code: messyCode,
+        language: messyLang,
+      });
+      setMessyResult(data);
+    } catch (err) {
+      setMessyError(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
+    } finally {
+      setMessyLoading(false);
+    }
+  };
+
+  const runRefactor = async () => {
+    if (!messyResult) return;
+    setMessyError(null);
+    setRefactorLoading(true);
+    try {
+      const patternName =
+        messyResult.suggestedPattern && messyResult.suggestedPattern !== 'None'
+          ? messyResult.suggestedPattern
+          : 'Clean Modular Functions';
+      const data = await postJson<RefactorResult>('/api/internal/refactor', {
+        code: messyCode,
+        language: messyLang,
+        pattern: patternName,
+      });
+      setRefactorResult(data);
+    } catch (err) {
+      setMessyError(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
+    } finally {
+      setRefactorLoading(false);
+    }
+  };
+
+  return (
+    <div className="mx-auto max-w-5xl px-5 py-12 sm:px-6">
+      {/* Header + Try an example */}
+      <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+        <h1 className="font-display text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+          Try PatternPilot
+        </h1>
+
+        <div className="shrink-0">
+          <label
+            htmlFor="example-select"
+            className="mb-1 block text-xs font-medium text-slate-500 dark:text-slate-400"
+          >
+            Try an example
+          </label>
+          <select
+            id="example-select"
+            value={selectedExample}
+            onChange={(e) => handleLoadExample(e.target.value)}
+            className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-800 shadow-sm transition-colors hover:border-violet-300 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20 sm:w-56 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+          >
+            <option value="">Choose sample code...</option>
+            {SAMPLE_EXAMPLES.map((sample) => (
+              <option key={sample.id} value={sample.id}>
+                {sample.label}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      {/* Sliding Underline Tabs */}
+      <div
+        role="tablist"
+        aria-label="Analysis modes"
+        className="mt-8 flex gap-2 border-b border-slate-200 overflow-x-auto dark:border-slate-800"
+      >
+        {TABS.map((tab) => {
+          const active = activeTab === tab.key;
+          return (
+            <button
+              key={tab.key}
+              role="tab"
+              type="button"
+              aria-selected={active}
+              onClick={() => setActiveTab(tab.key)}
+              className={`relative px-4 py-3 text-sm font-semibold transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 rounded-t-lg ${
+                active
+                  ? 'text-violet-700 dark:text-violet-300'
+                  : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+              }`}
+            >
+              {tab.label}
+              {active && (
+                <motion.span
+                  layoutId="try-it-tab-underline"
+                  transition={{ type: 'spring', stiffness: 450, damping: 34 }}
+                  className="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-gradient-to-r from-violet-600 to-blue-600"
+                />
+              )}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Tab Content */}
+      <div className="mt-8">
+        <AnimatePresence mode="wait">
+          {activeTab === 'identify' && (
+            <motion.div
+              key="identify"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.2 }}
+              className="space-y-6"
+            >
+              <div className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
+                <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <label
+                    htmlFor="identify-code"
+                    className="text-sm font-semibold text-slate-900 dark:text-white"
+                  >
+                    Paste your code
+                  </label>
+                  <div className="flex items-center gap-3">
+                    <label htmlFor="identify-lang" className="sr-only">
+                      Programming language
+                    </label>
+                    <select
+                      id="identify-lang"
+                      value={identifyLang}
+                      onChange={(e) => setIdentifyLang(e.target.value as SupportedLanguage)}
+                      className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-sm font-medium text-slate-800 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                    >
+                      {ALLOWED_LANGUAGES.map((lang) => (
+                        <option key={lang} value={lang}>
+                          {lang}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <textarea
+                  id="identify-code"
+                  value={identifyCode}
+                  onChange={(e) => setIdentifyCode(e.target.value)}
+                  maxLength={6000}
+                  rows={10}
+                  placeholder={`class Logger:\n    _instance = None\n    ...`}
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 p-4 font-mono text-[13px] leading-relaxed text-slate-900 placeholder:text-slate-400 focus:border-violet-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:bg-slate-950"
+                />
+
+                <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    Paste any class or function here.
+                  </p>
+                  <span className="font-mono text-xs tabular-nums text-slate-400">
+                    {identifyCode.length} / 6000
+                  </span>
+                </div>
+
+                <div className="mt-5 flex justify-end">
+                  <button
+                    type="button"
+                    disabled={identifyLoading || identifyCode.trim().length < 5}
+                    onClick={runIdentify}
+                    className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-blue-600 px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition-opacity hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
+                  >
+                    <Sparkles className="h-4 w-4" />
+                    <span>{identifyLoading ? 'Analyzing...' : 'Analyze code'}</span>
+                  </button>
+                </div>
+              </div>
+
+              {identifyError && (
+                <div
+                  role="alert"
+                  className="flex items-start gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800 dark:border-rose-900 dark:bg-rose-950/60 dark:text-rose-200"
+                >
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                  <span>{identifyError}</span>
+                </div>
+              )}
+
+              {identifyLoading && <FriendlyLoader message="Thinking about your code..." />}
+
+              {identifyResult && !identifyLoading && (
+                <motion.div
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="space-y-6"
+                >
+                  <div className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
+                    <div className="flex flex-wrap items-start justify-between gap-4">
+                      <div>
+                        <CategoryLabel category={identifyResult.category} />
+                        <h2 className="mt-1 font-display text-2xl font-bold text-slate-900 dark:text-white">
+                          {identifyResult.pattern}
+                        </h2>
+                        <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+                          {identifyResult.summary}
+                        </p>
+                      </div>
+
+                      <div className="w-full sm:w-52">
+                        <div className="mb-1.5 flex items-center justify-between text-xs font-medium text-slate-600 dark:text-slate-400">
+                          <span className="inline-flex items-center">
+                            Confidence
+                            <HelpTooltip
+                              label="Confidence"
+                              explanation="How sure the AI is that your code matches this pattern, from 0% to 100%."
+                            />
+                          </span>
+                          <span className="font-mono font-semibold tabular-nums text-slate-900 dark:text-white">
+                            {identifyResult.confidence}%
+                          </span>
+                        </div>
+                        <div className="h-2.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+                          <motion.div
+                            initial={{ width: 0 }}
+                            animate={{ width: `${identifyResult.confidence}%` }}
+                            transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+                            className={`h-full rounded-full ${getCategoryColorClasses(identifyResult.category).bar}`}
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="mt-6 border-t border-slate-100 pt-5 dark:border-slate-800">
+                      <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+                        Why?
+                      </h3>
+                      <p className="mt-1.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                        {identifyResult.why}
+                      </p>
+                    </div>
+
+                    {identifyResult.keyClues?.length > 0 && (
+                      <div className="mt-5">
+                        <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+                          Clues we spotted
+                        </h3>
+                        <ul className="mt-2 space-y-1.5">
+                          {identifyResult.keyClues.map((clue, idx) => (
+                            <li
+                              key={idx}
+                              className="flex items-start gap-2 text-sm text-slate-600 dark:text-slate-300"
+                            >
+                              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-violet-600 dark:text-violet-400" />
+                              <span>{clue}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+
+                  <MermaidDiagram chart={identifyResult.mermaid} />
+                </motion.div>
+              )}
+            </motion.div>
+          )}
+
+          {activeTab === 'recommend' && (
+            <motion.div
+              key="recommend"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.2 }}
+              className="space-y-6"
+            >
+              <div className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
+                <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <label
+                    htmlFor="problem-input"
+                    className="text-sm font-semibold text-slate-900 dark:text-white"
+                  >
+                    Describe your problem in plain English
+                  </label>
+                  <select
+                    id="recommend-lang"
+                    value={recommendLang}
+                    onChange={(e) => setRecommendLang(e.target.value as SupportedLanguage)}
+                    aria-label="Preferred language for example code"
+                    className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-sm font-medium text-slate-800 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                  >
+                    {ALLOWED_LANGUAGES.map((lang) => (
+                      <option key={lang} value={lang}>
+                        {lang}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <textarea
+                  id="problem-input"
+                  value={problemText}
+                  onChange={(e) => setProblemText(e.target.value)}
+                  maxLength={2000}
+                  rows={5}
+                  placeholder="Example: I am building a weather app and want the phone screen, website, and email alerts to update automatically whenever new temperature data arrives."
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm leading-relaxed text-slate-900 placeholder:text-slate-400 focus:border-violet-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500"
+                />
+
+                <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    Describe it in plain English.
+                  </p>
+                  <span className="font-mono text-xs tabular-nums text-slate-400">
+                    {problemText.length} / 2000
+                  </span>
+                </div>
+
+                <div className="mt-5 flex justify-end">
+                  <button
+                    type="button"
+                    disabled={recommendLoading || problemText.trim().length < 10}
+                    onClick={runRecommend}
+                    className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-blue-600 px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition-opacity hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
+                  >
+                    <Sparkles className="h-4 w-4" />
+                    <span>{recommendLoading ? 'Searching patterns...' : 'Find best pattern'}</span>
+                  </button>
+                </div>
+              </div>
+
+              {recommendError && (
+                <div
+                  role="alert"
+                  className="flex items-start gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800 dark:border-rose-900 dark:bg-rose-950/60 dark:text-rose-200"
+                >
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                  <span>{recommendError}</span>
+                </div>
+              )}
+
+              {recommendLoading && <FriendlyLoader message="Matching your problem to the best patterns..." />}
+
+              {recommendResult && !recommendLoading && (
+                <motion.div
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="space-y-6"
+                >
+                  {recommendResult.recommendations.map((rec, idx) => (
+                    <div
+                      key={rec.pattern + idx}
+                      className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <CategoryLabel category={rec.category} />
+                          <h2 className="mt-1 font-display text-2xl font-bold text-slate-900 dark:text-white">
+                            {rec.pattern}
+                          </h2>
+                        </div>
+                        <span className="font-mono text-sm font-semibold tabular-nums text-violet-700 dark:text-violet-300">
+                          {Math.round(rec.fitScore)}% fit
+                        </span>
+                      </div>
+
+                      <div className="mt-5 grid gap-4 md:grid-cols-2">
+                        <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-950/70">
+                          <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                            Why it fits
+                          </h3>
+                          <p className="mt-1.5 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+                            {rec.whyItFits}
+                          </p>
+                        </div>
+                        <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-950/70">
+                          <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                            When NOT to use it
+                          </h3>
+                          <p className="mt-1.5 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+                            {rec.whenNotToUse}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="mt-5">
+                        <CodeBlock
+                          code={rec.exampleCode}
+                          label={`${rec.pattern} example (${recommendLang})`}
+                        />
+                      </div>
+                    </div>
+                  ))}
+
+                  {recommendResult.beginnerTip && (
+                    <div className="rounded-xl border border-blue-200 bg-blue-50/70 px-5 py-4 text-sm text-blue-900 dark:border-blue-900/70 dark:bg-blue-950/40 dark:text-blue-200">
+                      <strong className="font-semibold">Friendly tip: </strong>
+                      {recommendResult.beginnerTip}
+                    </div>
+                  )}
+
+                  <MermaidDiagram chart={recommendResult.mermaid} />
+                </motion.div>
+              )}
+            </motion.div>
+          )}
+
+          {activeTab === 'antipatterns' && (
+            <motion.div
+              key="antipatterns"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.2 }}
+              className="space-y-6"
+            >
+              <div className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
+                <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex items-center">
+                    <label
+                      htmlFor="messy-code"
+                      className="text-sm font-semibold text-slate-900 dark:text-white"
+                    >
+                      Paste messy code to review
+                    </label>
+                    <HelpTooltip
+                      label="Anti-pattern"
+                      explanation="A common coding habit that looks quick at first, but makes code hard to read or change later."
+                    />
+                  </div>
+                  <select
+                    id="messy-lang"
+                    value={messyLang}
+                    onChange={(e) => setMessyLang(e.target.value as SupportedLanguage)}
+                    aria-label="Programming language"
+                    className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-sm font-medium text-slate-800 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                  >
+                    {ALLOWED_LANGUAGES.map((lang) => (
+                      <option key={lang} value={lang}>
+                        {lang}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <textarea
+                  id="messy-code"
+                  value={messyCode}
+                  onChange={(e) => setMessyCode(e.target.value)}
+                  maxLength={6000}
+                  rows={10}
+                  placeholder="Paste long functions, deeply nested if/else blocks, or hard-to-read code here..."
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 p-4 font-mono text-[13px] leading-relaxed text-slate-900 placeholder:text-slate-400 focus:border-violet-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500"
+                />
+
+                <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    Try “Messy code” in the dropdown above.
+                  </p>
+                  <span className="font-mono text-xs tabular-nums text-slate-400">
+                    {messyCode.length} / 6000
+                  </span>
+                </div>
+
+                <div className="mt-5 flex justify-end">
+                  <button
+                    type="button"
+                    disabled={messyLoading || messyCode.trim().length < 5}
+                    onClick={runAntiPatterns}
+                    className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-blue-600 px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition-opacity hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
+                  >
+                    <Sparkles className="h-4 w-4" />
+                    <span>{messyLoading ? 'Checking code...' : 'Spot bad habits'}</span>
+                  </button>
+                </div>
+              </div>
+
+              {messyError && (
+                <div
+                  role="alert"
+                  className="flex items-start gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800 dark:border-rose-900 dark:bg-rose-950/60 dark:text-rose-200"
+                >
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                  <span>{messyError}</span>
+                </div>
+              )}
+
+              {messyLoading && <FriendlyLoader message="Looking for ways to make your code cleaner..." />}
+
+              {messyResult && !messyLoading && (
+                <motion.div
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="space-y-6"
+                >
+                  <div className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
+                    <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                      <div>
+                        <h2 className="font-display text-xl font-bold text-slate-900 dark:text-white">
+                          What we found
+                        </h2>
+                        <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+                          {messyResult.summary}
+                        </p>
+                      </div>
+
+                      <button
+                        type="button"
+                        disabled={refactorLoading}
+                        onClick={runRefactor}
+                        className="inline-flex items-center gap-2 rounded-xl border border-violet-300 bg-violet-50 px-4 py-2 text-sm font-semibold text-violet-700 transition-colors hover:bg-violet-100 disabled:opacity-50 whitespace-nowrap shrink-0 dark:border-violet-800 dark:bg-violet-950/60 dark:text-violet-300 dark:hover:bg-violet-900/60"
+                      >
+                        <span>
+                          {refactorLoading
+                            ? 'Rewriting...'
+                            : `Refactor with ${messyResult.suggestedPattern || 'clean code'}`}
+                        </span>
+                        <ArrowRight className="h-4 w-4" />
+                      </button>
+                    </div>
+
+                    <div className="mt-5 divide-y divide-slate-100 dark:divide-slate-800">
+                      {messyResult.issues.map((issue, idx) => {
+                        const meta = SEVERITY_META[issue.severity] || SEVERITY_META.medium;
+                        const SevIcon = meta.icon;
+                        return (
+                          <div key={issue.name + idx} className="py-4 first:pt-2 last:pb-0">
+                            <div className="flex flex-wrap items-center gap-2.5">
+                              <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+                                {issue.name}
+                              </h3>
+                              <span
+                                className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-semibold ${meta.classes}`}
+                              >
+                                <SevIcon className="h-3 w-3" />
+                                {meta.label} severity
+                              </span>
+                            </div>
+                            <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-300">
+                              {issue.explanation}
+                            </p>
+                            <p className="mt-1 text-xs font-medium text-violet-700 dark:text-violet-300">
+                              Fix idea: {issue.fixHint}
+                            </p>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {refactorLoading && (
+                    <FriendlyLoader message="Writing a cleaner side-by-side version..." />
+                  )}
+
+                  {refactorResult && !refactorLoading && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 12 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      className="space-y-6"
+                    >
+                      <div className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
+                        <h2 className="font-display text-xl font-bold text-slate-900 dark:text-white">
+                          Before & After ({refactorResult.pattern})
+                        </h2>
+
+                        {refactorResult.changesSummary?.length > 0 && (
+                          <ul className="mt-3 mb-5 space-y-1.5">
+                            {refactorResult.changesSummary.map((item, idx) => (
+                              <li
+                                key={idx}
+                                className="flex items-start gap-2 text-sm text-slate-600 dark:text-slate-300"
+                              >
+                                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                                <span>{item}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+
+                        <div className="grid gap-4 lg:grid-cols-2">
+                          <CodeBlock
+                            code={messyCode}
+                            label={`Original (${messyLang})`}
+                            maxHeightClass="max-h-[460px]"
+                          />
+                          <CodeBlock
+                            code={refactorResult.refactoredCode}
+                            label={`Cleaner version (${messyLang})`}
+                            maxHeightClass="max-h-[460px]"
+                          />
+                        </div>
+                      </div>
+
+                      <MermaidDiagram chart={refactorResult.mermaid} />
+                    </motion.div>
+                  )}
+                </motion.div>
+              )}
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </div>
+  );
+}
