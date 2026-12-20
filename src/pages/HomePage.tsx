@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { CATEGORY_META, type PatternCategory } from '../../shared/patterns';
@@ -10,33 +10,94 @@ interface HomePageProps {
 
 const CATEGORIES: {
   key: PatternCategory;
-  index: string;
   count: string;
-  rule: string;
-  accent: string;
+  numericCount: number;
+  examples: string;
+  accentText: string;
+  softSurface: string;
+  activeBorder: string;
+  dotColor: string;
 }[] = [
   {
     key: 'Creational',
-    index: '01',
     count: '05',
-    rule: 'bg-purple-600 dark:bg-purple-400',
-    accent: 'text-purple-700 dark:text-purple-300',
+    numericCount: 5,
+    examples: 'Singleton · Factory · Builder',
+    accentText: 'text-purple-700 dark:text-purple-300',
+    softSurface:
+      'from-purple-50 via-white to-violet-50/70 dark:from-purple-950/40 dark:via-[#11131a] dark:to-violet-950/25',
+    activeBorder: 'border-purple-300/80 dark:border-purple-700/60',
+    dotColor: 'text-purple-500/80 dark:text-purple-400/70',
   },
   {
     key: 'Structural',
-    index: '02',
     count: '07',
-    rule: 'bg-blue-600 dark:bg-blue-400',
-    accent: 'text-blue-700 dark:text-blue-300',
+    numericCount: 7,
+    examples: 'Adapter · Decorator · Facade',
+    accentText: 'text-blue-700 dark:text-blue-300',
+    softSurface:
+      'from-blue-50 via-white to-sky-50/70 dark:from-blue-950/40 dark:via-[#11131a] dark:to-sky-950/25',
+    activeBorder: 'border-blue-300/80 dark:border-blue-700/60',
+    dotColor: 'text-blue-500/80 dark:text-blue-400/70',
   },
   {
     key: 'Behavioral',
-    index: '03',
     count: '11',
-    rule: 'bg-orange-500 dark:bg-orange-400',
-    accent: 'text-orange-700 dark:text-orange-300',
+    numericCount: 11,
+    examples: 'Observer · Strategy · Command',
+    accentText: 'text-orange-700 dark:text-orange-300',
+    softSurface:
+      'from-orange-50 via-white to-amber-50/70 dark:from-orange-950/35 dark:via-[#11131a] dark:to-amber-950/20',
+    activeBorder: 'border-orange-300/80 dark:border-orange-700/60',
+    dotColor: 'text-orange-500/80 dark:text-orange-400/70',
   },
 ];
+
+function CategoryMotif({ category, active }: { category: PatternCategory; active: boolean }) {
+  if (category === 'Creational') {
+    return (
+      <svg
+        viewBox="0 0 120 120"
+        fill="none"
+        aria-hidden="true"
+        className={`h-24 w-24 transition-all duration-500 ${active ? 'scale-105 opacity-95' : 'scale-95 opacity-55'}`}
+      >
+        <rect x="18" y="54" width="38" height="38" rx="8" stroke="currentColor" strokeWidth="2" />
+        <rect x="42" y="34" width="38" height="38" rx="8" fill="currentColor" fillOpacity="0.1" stroke="currentColor" strokeWidth="2" />
+        <rect x="64" y="18" width="38" height="38" rx="8" fill="currentColor" fillOpacity="0.18" stroke="currentColor" strokeWidth="2" />
+      </svg>
+    );
+  }
+  if (category === 'Structural') {
+    return (
+      <svg
+        viewBox="0 0 120 120"
+        fill="none"
+        aria-hidden="true"
+        className={`h-24 w-24 transition-all duration-500 ${active ? 'scale-105 opacity-95' : 'scale-95 opacity-55'}`}
+      >
+        <circle cx="32" cy="36" r="14" fill="currentColor" fillOpacity="0.14" stroke="currentColor" strokeWidth="2" />
+        <circle cx="88" cy="36" r="14" fill="currentColor" fillOpacity="0.1" stroke="currentColor" strokeWidth="2" />
+        <circle cx="60" cy="86" r="16" fill="currentColor" fillOpacity="0.18" stroke="currentColor" strokeWidth="2" />
+        <path d="M46 36h28M40 48l12 24M80 48L68 72" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+      </svg>
+    );
+  }
+  return (
+    <svg
+      viewBox="0 0 120 120"
+      fill="none"
+      aria-hidden="true"
+      className={`h-24 w-24 transition-all duration-500 ${active ? 'scale-105 opacity-95' : 'scale-95 opacity-55'}`}
+    >
+      <circle cx="24" cy="60" r="10" fill="currentColor" fillOpacity="0.2" stroke="currentColor" strokeWidth="2" />
+      <circle cx="94" cy="30" r="9" fill="currentColor" fillOpacity="0.12" stroke="currentColor" strokeWidth="2" />
+      <circle cx="94" cy="60" r="9" fill="currentColor" fillOpacity="0.12" stroke="currentColor" strokeWidth="2" />
+      <circle cx="94" cy="90" r="9" fill="currentColor" fillOpacity="0.12" stroke="currentColor" strokeWidth="2" />
+      <path d="M34 57L84 32M34 60h50M34 63l50 25" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  );
+}
 
 const STEPS = [
   {
@@ -85,6 +146,7 @@ const MODES = [
 
 export function HomePage({ onNavigate }: HomePageProps) {
   const heroRef = useRef<HTMLElement>(null);
+  const [activeFamily, setActiveFamily] = useState<PatternCategory | null>(null);
   const { scrollYProgress } = useScroll({
     target: heroRef,
     offset: ['start start', 'end start'],
@@ -175,41 +237,82 @@ export function HomePage({ onNavigate }: HomePageProps) {
         </div>
       </section>
 
-      {/* 2. Three-Column Hairline Category Strip */}
-      <section className="border-b hairline-rule bg-[var(--surface-elevated)]">
-        <div className="mx-auto grid max-w-6xl divide-y hairline-rule sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-          {CATEGORIES.map((cat, idx) => (
-            <motion.button
-              key={cat.key}
-              type="button"
-              initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.25 }}
-              transition={{ duration: 0.45, delay: idx * 0.08, ease: PREMIUM_EASE }}
-              onClick={() => onNavigate(`/patterns?category=${cat.key}`)}
-              className="group relative flex flex-col justify-between px-6 py-8 text-left transition-colors hover:bg-slate-50/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-violet-500 dark:hover:bg-white/[0.03] sm:px-8"
-            >
-              <span
-                aria-hidden="true"
-                className={`h-[2px] w-8 origin-left transition-all duration-300 group-hover:w-full ${cat.rule}`}
-              />
-              <div className="mt-6 flex items-baseline justify-between gap-4">
-                <h2 className={`font-display text-lg font-bold ${cat.accent}`}>
-                  {cat.key}
-                </h2>
-                <span className="font-mono text-xs tabular-nums text-slate-400">
-                  {cat.count}
-                </span>
-              </div>
-              <p className="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-                {CATEGORY_META[cat.key].description}
-              </p>
-              <span className="mt-5 inline-flex items-center gap-1 text-xs font-semibold text-slate-800 transition-transform duration-200 group-hover:translate-x-1 dark:text-slate-200">
-                <span>Browse</span>
-                <ArrowUpRight className="h-3.5 w-3.5" />
-              </span>
-            </motion.button>
-          ))}
+      {/* 2. Interactive Expanding Pattern Families */}
+      <section className="mx-auto max-w-6xl px-5 py-16 sm:px-6 lg:py-20">
+        <div
+          onMouseLeave={() => setActiveFamily(null)}
+          className="flex flex-col gap-4 lg:flex-row lg:items-stretch"
+        >
+          {CATEGORIES.map((cat) => {
+            const isActive = activeFamily === cat.key;
+            const hasSelection = activeFamily !== null;
+            return (
+              <button
+                key={cat.key}
+                type="button"
+                onMouseEnter={() => setActiveFamily(cat.key)}
+                onFocus={() => setActiveFamily(cat.key)}
+                onBlur={() => setActiveFamily(null)}
+                onClick={() => onNavigate(`/patterns?category=${cat.key}`)}
+                className={`group relative flex min-h-[250px] flex-col justify-between overflow-hidden rounded-2xl border bg-gradient-to-br p-7 text-left transition-[flex-grow,border-color,box-shadow,background-color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 lg:min-h-[272px] lg:min-w-0 lg:basis-0 ${
+                  isActive
+                    ? `lg:grow-[1.75] ${cat.softSurface} ${cat.activeBorder} shadow-lg shadow-slate-900/5 dark:shadow-black/30`
+                    : 'lg:grow border-[var(--rule-hairline)] bg-[var(--surface-elevated)] hover:border-slate-300 dark:hover:border-slate-700'
+                }`}
+              >
+                <div className="flex items-start justify-between gap-4">
+                  <span
+                    className={`font-mono text-3xl font-semibold tracking-tight tabular-nums transition-colors duration-300 ${
+                      isActive || !hasSelection
+                        ? cat.accentText
+                        : 'text-slate-400/70 dark:text-slate-600'
+                    }`}
+                  >
+                    {cat.count}
+                  </span>
+                  <div className={`pointer-events-none shrink-0 ${cat.dotColor}`}>
+                    <CategoryMotif category={cat.key} active={isActive || !hasSelection} />
+                  </div>
+                </div>
+
+                <div className="mt-6 flex flex-1 flex-col justify-end">
+                  <div className="flex items-center justify-between gap-3">
+                    <h2
+                      className={`font-display text-2xl font-extrabold tracking-tight transition-colors duration-300 ${
+                        isActive ? cat.accentText : 'text-slate-900 dark:text-white'
+                      }`}
+                    >
+                      {cat.key}
+                    </h2>
+                    <ArrowUpRight
+                      className={`h-5 w-5 shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                        isActive
+                          ? `${cat.accentText} translate-x-0.5 -translate-y-0.5`
+                          : 'text-slate-400'
+                      }`}
+                    />
+                  </div>
+
+                  <p className="mt-2 min-h-[44px] text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                    {CATEGORY_META[cat.key].description}
+                  </p>
+
+                  <div
+                    className={`mt-4 flex items-center justify-between gap-3 border-t hairline-rule pt-3 text-xs transition-opacity duration-300 ${
+                      isActive || !hasSelection ? 'opacity-100' : 'opacity-65'
+                    }`}
+                  >
+                    <span className="truncate font-mono text-slate-500 dark:text-slate-400">
+                      {cat.examples}
+                    </span>
+                    <span className={`shrink-0 font-semibold whitespace-nowrap ${cat.accentText}`}>
+                      Explore {cat.numericCount}
+                    </span>
+                  </div>
+                </div>
+              </button>
+            );
+          })}
         </div>
       </section>
 
