@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Search, X, CheckCircle2, ArrowUpRight } from 'lucide-react';
 import {
@@ -29,8 +30,21 @@ export function PatternsPage() {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setSelected(null);
     };
+    const prevOverflow = document.body.style.overflow;
+    const prevPaddingRight = document.body.style.paddingRight;
+    const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
+
+    document.body.style.overflow = 'hidden';
+    if (scrollbarWidth > 0) {
+      document.body.style.paddingRight = `${scrollbarWidth}px`;
+    }
     document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.body.style.paddingRight = prevPaddingRight;
+      document.removeEventListener('keydown', onKeyDown);
+    };
   }, [selected]);
 
   const counts = useMemo(() => {
@@ -188,6 +202,9 @@ export function PatternsPage() {
                         </div>
                       </motion.button>
                     ))}
+                    {items.length % 2 === 1 && (
+                      <div aria-hidden="true" className="hidden bg-[var(--surface-canvas)] sm:block" />
+                    )}
                   </div>
                 </section>
               ))}
@@ -196,98 +213,105 @@ export function PatternsPage() {
         </div>
       </div>
 
-      {/* Right Slide-Over Pattern Detail Drawer */}
-      <AnimatePresence>
-        {selected && (
-          <div className="fixed inset-0 z-50 flex justify-end">
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.22 }}
-              onClick={() => setSelected(null)}
-              className="absolute inset-0 bg-slate-950/45 backdrop-blur-xs"
-            />
-            <motion.aside
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="pattern-drawer-title"
-              initial={{ x: '100%' }}
-              animate={{ x: 0 }}
-              exit={{ x: '100%' }}
-              transition={{ duration: 0.34, ease: PREMIUM_EASE }}
-              className="relative z-10 flex h-full w-full max-w-xl flex-col overflow-y-auto border-l hairline-rule bg-[var(--surface-elevated)] p-6 shadow-2xl sm:p-8"
-            >
-              <div className="flex items-start justify-between gap-4 border-b hairline-rule pb-5">
-                <div>
-                  <CategoryLabel category={selected.category} />
-                  <h2
-                    id="pattern-drawer-title"
-                    className="mt-1.5 font-display text-3xl font-extrabold tracking-tight text-slate-950 dark:text-white"
-                  >
-                    {selected.name}
-                  </h2>
-                </div>
-                <button
-                  type="button"
+      {/* Right Slide-Over Pattern Detail Drawer (portaled to body so it always fills the viewport) */}
+      {typeof document !== 'undefined' &&
+        createPortal(
+          <AnimatePresence>
+            {selected && (
+              <div className="fixed inset-0 z-50 flex h-dvh w-full justify-end">
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.22 }}
                   onClick={() => setSelected(null)}
-                  aria-label="Close pattern details"
-                  className="rounded-lg p-2 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-950 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
-                >
-                  <X className="h-5 w-5" />
-                </button>
-              </div>
-
-              <p className="mt-6 text-base leading-relaxed text-slate-700 dark:text-slate-300">
-                {selected.summary}
-              </p>
-
-              <div className="mt-6 rounded-xl bg-gradient-to-br from-violet-50 to-blue-50 p-5 dark:from-violet-950/35 dark:to-blue-950/35">
-                <h3 className="text-xs font-semibold text-violet-700 dark:text-violet-300">
-                  Everyday analogy
-                </h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-slate-800 dark:text-slate-200">
-                  {selected.analogy}
-                </p>
-              </div>
-
-              <div className="mt-6 grid gap-5 sm:grid-cols-2">
-                <div>
-                  <h3 className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                    When to use it
-                  </h3>
-                  <ul className="mt-2 space-y-2">
-                    {selected.whenToUse.map((tip, i) => (
-                      <li
-                        key={i}
-                        className="flex items-start gap-2 text-sm text-slate-700 dark:text-slate-300"
-                      >
-                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
-                        <span>{tip}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-                <div>
-                  <h3 className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                    When to skip it
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
-                    {selected.whenNotToUse}
-                  </p>
-                </div>
-              </div>
-
-              <div className="mt-7">
-                <CodeBlock
-                  label={`${selected.exampleLanguage} example`}
-                  code={selected.exampleCode}
+                  className="absolute inset-0 bg-slate-950/45 backdrop-blur-xs"
                 />
+                <motion.aside
+                  role="dialog"
+                  aria-modal="true"
+                  aria-labelledby="pattern-drawer-title"
+                  initial={{ x: '100%' }}
+                  animate={{ x: 0 }}
+                  exit={{ x: '100%' }}
+                  transition={{ duration: 0.34, ease: PREMIUM_EASE }}
+                  className="relative z-10 h-full w-full max-w-xl overflow-y-auto overscroll-contain border-l hairline-rule bg-[var(--surface-elevated)] shadow-2xl"
+                >
+                  <div className="min-h-full p-6 sm:p-8">
+                    <div className="flex items-start justify-between gap-4 border-b hairline-rule pb-5">
+                      <div>
+                        <CategoryLabel category={selected.category} />
+                        <h2
+                          id="pattern-drawer-title"
+                          className="mt-1.5 font-display text-3xl font-extrabold tracking-tight text-slate-950 dark:text-white"
+                        >
+                          {selected.name}
+                        </h2>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setSelected(null)}
+                        aria-label="Close pattern details"
+                        className="rounded-lg p-2 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-950 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
+                      >
+                        <X className="h-5 w-5" />
+                      </button>
+                    </div>
+
+                    <p className="mt-6 text-base leading-relaxed text-slate-700 dark:text-slate-300">
+                      {selected.summary}
+                    </p>
+
+                    <div className="mt-6 rounded-xl bg-gradient-to-br from-violet-50 to-blue-50 p-5 dark:from-violet-950/35 dark:to-blue-950/35">
+                      <h3 className="text-xs font-semibold text-violet-700 dark:text-violet-300">
+                        Everyday analogy
+                      </h3>
+                      <p className="mt-1.5 text-sm leading-relaxed text-slate-800 dark:text-slate-200">
+                        {selected.analogy}
+                      </p>
+                    </div>
+
+                    <div className="mt-6 grid gap-5 sm:grid-cols-2">
+                      <div>
+                        <h3 className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                          When to use it
+                        </h3>
+                        <ul className="mt-2 space-y-2">
+                          {selected.whenToUse.map((tip, i) => (
+                            <li
+                              key={i}
+                              className="flex items-start gap-2 text-sm text-slate-700 dark:text-slate-300"
+                            >
+                              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                              <span>{tip}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                      <div>
+                        <h3 className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                          When to skip it
+                        </h3>
+                        <p className="mt-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+                          {selected.whenNotToUse}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="mt-7">
+                      <CodeBlock
+                        label={`${selected.exampleLanguage} example`}
+                        code={selected.exampleCode}
+                        maxHeightClass="max-h-none"
+                      />
+                    </div>
+                  </div>
+                </motion.aside>
               </div>
-            </motion.aside>
-          </div>
+            )}
+          </AnimatePresence>,
+          document.body
         )}
-      </AnimatePresence>
     </div>
   );
 }
