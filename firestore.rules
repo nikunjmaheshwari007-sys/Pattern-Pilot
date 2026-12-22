@@ -21,10 +21,6 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    function isVerifiedEmail() {
-      return isSignedIn() && request.auth.token.email_verified == true;
-    }
-
     function isOwner(userId) {
       return isSignedIn() && request.auth.uid == userId;
     }
@@ -122,18 +118,16 @@ service cloud.firestore {
 
     // --- Collection Rules ---
 
-    // Private per-user profile (contains PII: email).
+    // Private per-user profile (Google and Email/Password owners only).
     match /users/{userId} {
-      allow get: if isVerifiedEmail() && isOwner(userId) && isValidId(userId);
+      allow get: if isOwner(userId) && isValidId(userId);
       allow list: if false;
-      allow create: if isVerifiedEmail() &&
-        isValidId(userId) &&
+      allow create: if isValidId(userId) &&
         isOwner(userId) &&
         isValidUserProfile(incoming(), userId) &&
         incoming().createdAt == request.time &&
         incoming().updatedAt == request.time;
-      allow update: if isVerifiedEmail() &&
-        isValidId(userId) &&
+      allow update: if isValidId(userId) &&
         isOwner(userId) &&
         isValidUserProfile(incoming(), userId) &&
         incoming().uid == existing().uid &&
@@ -144,32 +138,30 @@ service cloud.firestore {
 
       // Saved analysis history snapshots (immutable after creation).
       match /analyses/{analysisId} {
-        allow get: if isVerifiedEmail() && isOwner(userId) && isValidId(analysisId);
-        allow list: if isVerifiedEmail() && isOwner(userId) && existing().ownerId == request.auth.uid;
-        allow create: if isVerifiedEmail() &&
-          isValidId(userId) &&
+        allow get: if isOwner(userId) && isValidId(analysisId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId) &&
           isValidId(analysisId) &&
           isOwner(userId) &&
           isValidAnalysis(incoming(), userId) &&
           incoming().createdAt == request.time &&
           isParentUserValid(userId);
         allow update: if false;
-        allow delete: if isVerifiedEmail() && isOwner(userId) && isValidId(analysisId);
+        allow delete: if isOwner(userId) && isValidId(analysisId);
       }
 
       // Bookmarked design patterns (toggle via create/delete).
       match /bookmarks/{patternId} {
-        allow get: if isVerifiedEmail() && isOwner(userId) && isValidBookmarkId(patternId);
-        allow list: if isVerifiedEmail() && isOwner(userId) && existing().ownerId == request.auth.uid;
-        allow create: if isVerifiedEmail() &&
-          isValidId(userId) &&
+        allow get: if isOwner(userId) && isValidBookmarkId(patternId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId) &&
           isValidBookmarkId(patternId) &&
           isOwner(userId) &&
           isValidBookmark(incoming(), userId, patternId) &&
           incoming().createdAt == request.time &&
           isParentUserValid(userId);
         allow update: if false;
-        allow delete: if isVerifiedEmail() && isOwner(userId) && isValidBookmarkId(patternId);
+        allow delete: if isOwner(userId) && isValidBookmarkId(patternId);
       }
     }
   }

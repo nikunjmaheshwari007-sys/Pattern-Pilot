@@ -15,15 +15,6 @@ import {
   where,
 } from 'firebase/firestore';
 import { ALLOWED_LANGUAGES, type DesignPattern, type SupportedLanguage } from '../../shared/patterns';
-import {
-  apiDeleteAnalysis,
-  apiListAnalyses,
-  apiListBookmarks,
-  apiSaveAnalysis,
-  apiSetBookmark,
-  apiUpdatePhoneLanguage,
-  getPhoneAuthToken,
-} from './authApi';
 import { db, handleFirestoreError, OperationType } from './firebase';
 
 // Limits synced verbatim with firebase-blueprint.json and firestore.rules
@@ -145,10 +136,15 @@ function timestampToMillis(ts?: Timestamp): number {
   return 0;
 }
 
-export async function ensureUserProfile(user: User): Promise<UserProfile> {
+export async function ensureUserProfile(
+  user: User,
+  preferredDisplayName?: string
+): Promise<UserProfile> {
   const path = `users/${user.uid}`;
   const ref = doc(db, 'users', user.uid);
-  const displayName = clampStr(user.displayName || user.email?.split('@')[0] || 'Student', BLUEPRINT_LIMITS.DISPLAY_NAME);
+  const explicitName = preferredDisplayName?.trim() || user.displayName?.trim() || '';
+  const fallbackName = explicitName || user.email?.split('@')[0] || 'Student';
+  const clampedDisplayName = clampStr(fallbackName, BLUEPRINT_LIMITS.DISPLAY_NAME);
   const email = clampStr(user.email || '', BLUEPRINT_LIMITS.EMAIL);
   const photoURL = user.photoURL ? clampStr(user.photoURL, BLUEPRINT_LIMITS.PHOTO_URL) : undefined;
 
@@ -157,7 +153,7 @@ export async function ensureUserProfile(user: User): Promise<UserProfile> {
     if (!snap.exists()) {
       const payload: Record<string, unknown> = {
         uid: user.uid,
-        displayName,
+        displayName: clampedDisplayName,
         email,
         preferredLanguage: 'Python',
         createdAt: serverTimestamp(),
@@ -169,7 +165,7 @@ export async function ensureUserProfile(user: User): Promise<UserProfile> {
       await setDoc(ref, payload);
       return {
         uid: user.uid,
-        displayName,
+        displayName: clampedDisplayName,
         email,
         photoURL,
         preferredLanguage: 'Python',
@@ -178,8 +174,12 @@ export async function ensureUserProfile(user: User): Promise<UserProfile> {
 
     const existing = snap.data() as Partial<UserProfile>;
     const preferredLanguage = normalizeLanguage(existing.preferredLanguage);
+    const resolvedDisplayName = clampStr(
+      explicitName || existing.displayName || fallbackName,
+      BLUEPRINT_LIMITS.DISPLAY_NAME
+    );
     const updatePayload: Record<string, unknown> = {
-      displayName,
+      displayName: resolvedDisplayName,
       email,
       preferredLanguage,
       updatedAt: serverTimestamp(),
@@ -189,7 +189,7 @@ export async function ensureUserProfile(user: User): Promise<UserProfile> {
     }
 
     const needsSync =
-      existing.displayName !== displayName ||
+      existing.displayName !== resolvedDisplayName ||
       existing.email !== email ||
       (photoURL && existing.photoURL !== photoURL);
 
@@ -199,7 +199,7 @@ export async function ensureUserProfile(user: User): Promise<UserProfile> {
 
     return {
       uid: user.uid,
-      displayName,
+      displayName: resolvedDisplayName,
       email,
       photoURL: photoURL ?? existing.photoURL,
       preferredLanguage,
@@ -215,10 +215,6 @@ export async function updateUserPreferredLanguage(
   uid: string,
   language: SupportedLanguage
 ): Promise<void> {
-  if (getPhoneAuthToken()) {
-    await apiUpdatePhoneLanguage(normalizeLanguage(language));
-    return;
-  }
   const path = `users/${uid}`;
   const ref = doc(db, 'users', uid);
   try {
@@ -297,18 +293,6 @@ export async function saveAnalysisRecord(
     }));
   }
 
-  if (getPhoneAuthToken()) {
-    const serverPayload = { ...payload };
-    delete serverPayload.ownerId;
-    delete serverPayload.createdAt;
-    const { analysis } = await apiSaveAnalysis(serverPayload);
-    const createdAtMs = typeof analysis.createdAtMs === 'number' ? analysis.createdAtMs : Date.now();
-    return {
-      ...(analysis as unknown as AnalysisRecord),
-      createdAt: Timestamp.fromMillis(createdAtMs),
-    };
-  }
-
   try {
     const colRef = collection(db, 'users', uid, 'analyses');
     const docRef = await addDoc(colRef, payload);
@@ -338,19 +322,6 @@ export async function saveAnalysisRecord(
 }
 
 export async function listUserAnalyses(uid: string): Promise<AnalysisRecord[]> {
-  if (getPhoneAuthToken()) {
-    const { analyses } = await apiListAnalyses();
-    const items = analyses.map((a) => {
-      const createdAtMs = typeof a.createdAtMs === 'number' ? a.createdAtMs : 0;
-      return {
-        ...(a as unknown as AnalysisRecord),
-        createdAt: Timestamp.fromMillis(createdAtMs),
-      };
-    });
-    items.sort((a, b) => timestampToMillis(b.createdAt) - timestampToMillis(a.createdAt));
-    return items;
-  }
-
   const path = `users/${uid}/analyses`;
   try {
     const q = query(
@@ -371,11 +342,6 @@ export async function listUserAnalyses(uid: string): Promise<AnalysisRecord[]> {
 }
 
 export async function deleteUserAnalysis(uid: string, analysisId: string): Promise<void> {
-  if (getPhoneAuthToken()) {
-    await apiDeleteAnalysis(analysisId);
-    return;
-  }
-
   const path = `users/${uid}/analyses/${analysisId}`;
   try {
     await deleteDoc(doc(db, 'users', uid, 'analyses', analysisId));
@@ -385,17 +351,6 @@ export async function deleteUserAnalysis(uid: string, analysisId: string): Promi
 }
 
 export async function listUserBookmarks(uid: string): Promise<PatternBookmark[]> {
-  if (getPhoneAuthToken()) {
-    const { bookmarks } = await apiListBookmarks();
-    return bookmarks.map((b) => {
-      const createdAtMs = typeof b.createdAtMs === 'number' ? b.createdAtMs : 0;
-      return {
-        ...(b as unknown as PatternBookmark),
-        createdAt: Timestamp.fromMillis(createdAtMs),
-      };
-    });
-  }
-
   const path = `users/${uid}/bookmarks`;
   try {
     const q = query(
@@ -415,18 +370,6 @@ export async function setPatternBookmark(
   pattern: Pick<DesignPattern, 'id' | 'name' | 'category'>,
   bookmarked: boolean
 ): Promise<void> {
-  if (getPhoneAuthToken()) {
-    await apiSetBookmark(
-      pattern.id,
-      {
-        patternName: clampStr(pattern.name, BLUEPRINT_LIMITS.BOOKMARK_NAME),
-        category: pattern.category,
-      },
-      bookmarked
-    );
-    return;
-  }
-
   const path = `users/${uid}/bookmarks/${pattern.id}`;
   const ref = doc(db, 'users', uid, 'bookmarks', pattern.id);
   try {

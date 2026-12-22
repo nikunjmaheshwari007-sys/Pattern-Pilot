@@ -1,9 +1,9 @@
 // server/createApiApp.ts
-import crypto3 from "crypto";
+import crypto from "crypto";
 import dotenv from "dotenv";
-import express2 from "express";
+import express from "express";
 import { GoogleGenAI } from "@google/genai";
-import { z as z2 } from "zod";
+import { z } from "zod";
 
 // shared/patterns.ts
 var ALLOWED_LANGUAGES = ["Python", "Java", "JavaScript", "C++"];
@@ -699,409 +699,6 @@ function buildOpenApiSpec(serverUrl) {
   };
 }
 
-// server/authRouter.ts
-import crypto2 from "crypto";
-import express from "express";
-import { z } from "zod";
-
-// server/authStore.ts
-import crypto from "crypto";
-import fs from "fs";
-import path from "path";
-var DATA_DIR = path.resolve(process.cwd(), ".data");
-var DATA_FILE = path.join(DATA_DIR, "app-store.json");
-var SESSION_SECRET = process.env.AUTH_SESSION_SECRET?.trim() || crypto.randomBytes(32).toString("hex");
-var SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1e3;
-function emptyStore() {
-  return {
-    users: [],
-    revokedJtis: {},
-    analyses: [],
-    bookmarks: []
-  };
-}
-var memoryStore = null;
-var diskWritable = true;
-function loadStore() {
-  if (memoryStore) return memoryStore;
-  try {
-    if (fs.existsSync(DATA_FILE)) {
-      const raw = fs.readFileSync(DATA_FILE, "utf8");
-      const parsed = JSON.parse(raw);
-      memoryStore = {
-        users: Array.isArray(parsed.users) ? parsed.users : [],
-        revokedJtis: parsed.revokedJtis && typeof parsed.revokedJtis === "object" ? parsed.revokedJtis : {},
-        analyses: Array.isArray(parsed.analyses) ? parsed.analyses : [],
-        bookmarks: Array.isArray(parsed.bookmarks) ? parsed.bookmarks : []
-      };
-      return memoryStore;
-    }
-  } catch {
-    diskWritable = false;
-  }
-  memoryStore = emptyStore();
-  return memoryStore;
-}
-function pruneStore(store) {
-  const now = Date.now();
-  for (const [jti, exp] of Object.entries(store.revokedJtis)) {
-    if (exp < now) delete store.revokedJtis[jti];
-  }
-}
-function saveStore() {
-  const store = loadStore();
-  pruneStore(store);
-  if (!diskWritable) return;
-  try {
-    if (!fs.existsSync(DATA_DIR)) {
-      fs.mkdirSync(DATA_DIR, { recursive: true, mode: 448 });
-    }
-    const tmp = `${DATA_FILE}.tmp`;
-    fs.writeFileSync(tmp, JSON.stringify(store), { encoding: "utf8", mode: 384 });
-    fs.renameSync(tmp, DATA_FILE);
-  } catch {
-    diskWritable = false;
-  }
-}
-function getStore() {
-  return loadStore();
-}
-function normalizeEmail(raw) {
-  const email = raw.trim().toLowerCase();
-  if (email.length < 3 || email.length > 254) return null;
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return null;
-  return email;
-}
-function hashPassword(password) {
-  const salt = crypto.randomBytes(16).toString("hex");
-  const derived = crypto.scryptSync(password, salt, 64).toString("hex");
-  return `${salt}:${derived}`;
-}
-function verifyPassword(password, storedHash) {
-  const parts = storedHash.split(":");
-  if (parts.length !== 2) return false;
-  const [salt, keyHex] = parts;
-  if (!salt || !keyHex) return false;
-  try {
-    const keyBuf = Buffer.from(keyHex, "hex");
-    const derived = crypto.scryptSync(password, salt, 64);
-    if (keyBuf.length !== derived.length) return false;
-    return crypto.timingSafeEqual(keyBuf, derived);
-  } catch {
-    return false;
-  }
-}
-function safeEquals(a, b) {
-  const bufA = Buffer.from(a, "utf8");
-  const bufB = Buffer.from(b, "utf8");
-  if (bufA.length !== bufB.length) return false;
-  return crypto.timingSafeEqual(bufA, bufB);
-}
-function issueSessionToken(user) {
-  const now = Date.now();
-  const payload = {
-    sub: user.id,
-    email: user.email,
-    jti: crypto.randomUUID(),
-    iat: now,
-    exp: now + SESSION_TTL_MS
-  };
-  const encoded = Buffer.from(JSON.stringify(payload), "utf8").toString("base64url");
-  const sig = crypto.createHmac("sha256", SESSION_SECRET).update(encoded).digest("base64url");
-  return `${encoded}.${sig}`;
-}
-function verifySessionToken(token) {
-  const parts = token.split(".");
-  if (parts.length !== 2) return null;
-  const [encoded, sig] = parts;
-  if (!encoded || !sig) return null;
-  const expected = crypto.createHmac("sha256", SESSION_SECRET).update(encoded).digest("base64url");
-  if (!safeEquals(sig, expected)) return null;
-  try {
-    const parsed = JSON.parse(Buffer.from(encoded, "base64url").toString("utf8"));
-    if (!parsed || typeof parsed.exp !== "number" || Date.now() > parsed.exp) return null;
-    if (!parsed.sub || !parsed.email || !parsed.jti) return null;
-    const store = getStore();
-    if (store.revokedJtis[parsed.jti]) return null;
-    const user = store.users.find((u) => u.id === parsed.sub);
-    if (!user) return null;
-    return { user, jti: parsed.jti, exp: parsed.exp };
-  } catch {
-    return null;
-  }
-}
-function revokeSessionToken(jti, exp) {
-  const store = getStore();
-  store.revokedJtis[jti] = exp;
-  saveStore();
-}
-function toPublicUser(user) {
-  return {
-    uid: user.id,
-    displayName: user.name,
-    email: user.email,
-    phoneNumber: null,
-    photoURL: null,
-    preferredLanguage: user.preferredLanguage,
-    provider: "email"
-  };
-}
-
-// server/authRouter.ts
-function sendError(res, status, code, message) {
-  return res.status(status).json({
-    error: { code, message }
-  });
-}
-var authRateBuckets = /* @__PURE__ */ new Map();
-function authRateLimit(max, windowMs) {
-  return (req, res, next) => {
-    const ip = req.ip || req.socket.remoteAddress || "unknown";
-    const key = `${req.path}:${ip}`;
-    const now = Date.now();
-    const list = (authRateBuckets.get(key) || []).filter((t) => t > now - windowMs);
-    if (list.length >= max) {
-      return sendError(
-        res,
-        429,
-        "RATE_LIMIT_EXCEEDED",
-        "Too many attempts. Please wait a minute and try again."
-      );
-    }
-    list.push(now);
-    authRateBuckets.set(key, list);
-    return next();
-  };
-}
-function requireAuth(req, res, next) {
-  const header = req.header("authorization") || "";
-  const match = header.match(/^Bearer\s+(.+)$/i);
-  if (!match) {
-    return sendError(res, 401, "UNAUTHORIZED", "Please sign in to continue.");
-  }
-  const verified = verifySessionToken(match[1].trim());
-  if (!verified) {
-    return sendError(res, 401, "INVALID_SESSION", "Your session has expired. Please sign in again.");
-  }
-  req.authUser = verified.user;
-  req.authJti = verified.jti;
-  req.authExp = verified.exp;
-  return next();
-}
-var registerSchema = z.object({
-  name: z.string().trim().min(1, "Enter your full name.").max(80, "Name is too long."),
-  email: z.string().trim().min(3, "Enter a valid email address.").max(254),
-  password: z.string().min(6, "Password must be at least 6 characters.").max(128, "Password is too long.")
-});
-var loginSchema = z.object({
-  email: z.string().trim().min(3, "Enter a valid email address.").max(254),
-  password: z.string().min(1, "Enter your password.").max(128)
-});
-var languageSchema = z.enum(ALLOWED_LANGUAGES);
-var recommendationSchema = z.object({
-  pattern: z.string().max(100),
-  category: z.string().max(40),
-  fitScore: z.number().min(0).max(100),
-  whyItFits: z.string().max(3e3),
-  whenNotToUse: z.string().max(3e3),
-  exampleCode: z.string().max(12e3)
-});
-var issueSchema = z.object({
-  name: z.string().max(120),
-  severity: z.enum(["low", "medium", "high"]),
-  explanation: z.string().max(1500),
-  fixHint: z.string().max(600)
-});
-var analysisSchema = z.object({
-  kind: z.enum(["identify", "recommend", "antipatterns", "refactor"]),
-  title: z.string().min(1).max(120),
-  language: languageSchema,
-  inputText: z.string().min(1).max(6e3),
-  resultSummary: z.string().min(1).max(1500),
-  resultPattern: z.string().max(100).optional(),
-  resultCategory: z.string().max(40).optional(),
-  confidence: z.number().min(0).max(100).optional(),
-  why: z.string().max(3e3).optional(),
-  beginnerTip: z.string().max(600).optional(),
-  outputCode: z.string().max(12e3).optional(),
-  mermaid: z.string().max(4e3).optional(),
-  keyClues: z.array(z.string().max(300)).max(12).optional(),
-  recommendations: z.array(recommendationSchema).max(5).optional(),
-  issues: z.array(issueSchema).max(12).optional()
-});
-var bookmarkSchema = z.object({
-  patternName: z.string().min(1).max(80),
-  category: z.enum(["Creational", "Structural", "Behavioral"])
-});
-function createAuthRouter() {
-  const router = express.Router();
-  router.post("/register", authRateLimit(20, 6e4), (req, res) => {
-    const parsed = registerSchema.safeParse(req.body);
-    if (!parsed.success) {
-      return sendError(
-        res,
-        400,
-        "INVALID_INPUT",
-        parsed.error.issues[0]?.message || "Invalid registration details."
-      );
-    }
-    const email = normalizeEmail(parsed.data.email);
-    if (!email) {
-      return sendError(res, 400, "INVALID_EMAIL", "Enter a valid email address.");
-    }
-    const store = getStore();
-    if (store.users.some((u) => u.email === email)) {
-      return sendError(res, 409, "EMAIL_EXISTS", "An account with this email already exists.");
-    }
-    const nowIso = (/* @__PURE__ */ new Date()).toISOString();
-    const user = {
-      id: `em_${crypto2.randomBytes(12).toString("hex")}`,
-      email,
-      name: parsed.data.name,
-      passwordHash: hashPassword(parsed.data.password),
-      preferredLanguage: "Python",
-      createdAt: nowIso,
-      updatedAt: nowIso
-    };
-    store.users.push(user);
-    saveStore();
-    const token = issueSessionToken(user);
-    return res.status(201).json({
-      token,
-      user: toPublicUser(user)
-    });
-  });
-  router.post("/login", authRateLimit(25, 6e4), (req, res) => {
-    const parsed = loginSchema.safeParse(req.body);
-    if (!parsed.success) {
-      return sendError(
-        res,
-        400,
-        "INVALID_INPUT",
-        parsed.error.issues[0]?.message || "Invalid sign-in details."
-      );
-    }
-    const email = normalizeEmail(parsed.data.email);
-    if (!email) {
-      return sendError(res, 400, "INVALID_EMAIL", "Enter a valid email address.");
-    }
-    const store = getStore();
-    const user = store.users.find((u) => u.email === email);
-    if (!user || !verifyPassword(parsed.data.password, user.passwordHash)) {
-      return sendError(res, 401, "INVALID_CREDENTIALS", "Incorrect email or password.");
-    }
-    const token = issueSessionToken(user);
-    return res.status(200).json({
-      token,
-      user: toPublicUser(user)
-    });
-  });
-  router.get("/me", requireAuth, (req, res) => {
-    return res.status(200).json({
-      user: toPublicUser(req.authUser)
-    });
-  });
-  router.post("/logout", requireAuth, (req, res) => {
-    if (req.authJti && req.authExp) {
-      revokeSessionToken(req.authJti, req.authExp);
-    }
-    return res.status(200).json({ ok: true });
-  });
-  return router;
-}
-function createUserDataRouter() {
-  const router = express.Router();
-  router.use(requireAuth);
-  router.get("/profile", (req, res) => {
-    return res.status(200).json({ profile: toPublicUser(req.authUser) });
-  });
-  router.patch("/language", (req, res) => {
-    const parsed = z.object({ language: languageSchema }).safeParse(req.body);
-    if (!parsed.success) {
-      return sendError(res, 400, "INVALID_LANGUAGE", "Unsupported language.");
-    }
-    req.authUser.preferredLanguage = parsed.data.language;
-    req.authUser.updatedAt = (/* @__PURE__ */ new Date()).toISOString();
-    saveStore();
-    return res.status(200).json({ preferredLanguage: req.authUser.preferredLanguage });
-  });
-  router.get("/analyses", (req, res) => {
-    const store = getStore();
-    const items = store.analyses.filter((a) => a.ownerId === req.authUser.id).sort((a, b) => b.createdAtMs - a.createdAtMs).slice(0, 50);
-    return res.status(200).json({ analyses: items });
-  });
-  router.post("/analyses", (req, res) => {
-    const parsed = analysisSchema.safeParse(req.body);
-    if (!parsed.success) {
-      return sendError(res, 400, "INVALID_INPUT", "Could not save analysis.");
-    }
-    const store = getStore();
-    const record = {
-      id: `an_${crypto2.randomBytes(10).toString("hex")}`,
-      ownerId: req.authUser.id,
-      ...parsed.data,
-      createdAtMs: Date.now()
-    };
-    store.analyses.push(record);
-    saveStore();
-    return res.status(201).json({ analysis: record });
-  });
-  router.delete("/analyses/:id", (req, res) => {
-    const store = getStore();
-    const id = req.params.id;
-    const idx = store.analyses.findIndex((a) => a.id === id && a.ownerId === req.authUser.id);
-    if (idx === -1) {
-      return sendError(res, 404, "NOT_FOUND", "Analysis not found.");
-    }
-    store.analyses.splice(idx, 1);
-    saveStore();
-    return res.status(200).json({ ok: true });
-  });
-  router.get("/bookmarks", (req, res) => {
-    const store = getStore();
-    const bookmarks = store.bookmarks.filter((b) => b.ownerId === req.authUser.id);
-    return res.status(200).json({ bookmarks });
-  });
-  router.put("/bookmarks/:patternId", (req, res) => {
-    const patternId = req.params.patternId;
-    if (!/^[a-z0-9-]{1,64}$/.test(patternId)) {
-      return sendError(res, 400, "INVALID_PATTERN_ID", "Invalid pattern ID.");
-    }
-    const parsed = bookmarkSchema.safeParse(req.body);
-    if (!parsed.success) {
-      return sendError(res, 400, "INVALID_INPUT", "Invalid bookmark data.");
-    }
-    const store = getStore();
-    const existing = store.bookmarks.find(
-      (b) => b.ownerId === req.authUser.id && b.patternId === patternId
-    );
-    if (!existing) {
-      store.bookmarks.push({
-        ownerId: req.authUser.id,
-        patternId,
-        patternName: parsed.data.patternName,
-        category: parsed.data.category,
-        createdAtMs: Date.now()
-      });
-      saveStore();
-    }
-    return res.status(200).json({ ok: true });
-  });
-  router.delete("/bookmarks/:patternId", (req, res) => {
-    const patternId = req.params.patternId;
-    const store = getStore();
-    const idx = store.bookmarks.findIndex(
-      (b) => b.ownerId === req.authUser.id && b.patternId === patternId
-    );
-    if (idx !== -1) {
-      store.bookmarks.splice(idx, 1);
-      saveStore();
-    }
-    return res.status(200).json({ ok: true });
-  });
-  return router;
-}
-
 // server/createApiApp.ts
 dotenv.config({ path: ".env.local" });
 dotenv.config();
@@ -1120,7 +717,7 @@ function getAiClient() {
     httpOptions: { headers: { "User-Agent": "aistudio-build" } }
   });
 }
-function sendError2(res, status, code, message) {
+function sendError(res, status, code, message) {
   return res.status(status).json({
     error: { code, message }
   });
@@ -1133,7 +730,7 @@ function secureEquals(a, b) {
   const bufA = Buffer.from(a);
   const bufB = Buffer.from(b);
   if (bufA.length !== bufB.length) return false;
-  return crypto3.timingSafeEqual(bufA, bufB);
+  return crypto.timingSafeEqual(bufA, bufB);
 }
 function isValidApiKey(candidate) {
   const keys = getValidApiKeys();
@@ -1166,23 +763,23 @@ function checkRateLimit(bucketKey) {
     remaining: Math.max(0, RATE_LIMIT_MAX - timestamps.length)
   };
 }
-var languageSchema2 = z2.enum(ALLOWED_LANGUAGES);
-var identifySchema = z2.object({
-  code: z2.string().trim().min(5, "Please paste a little more code so we can analyze it.").max(MAX_CODE_LENGTH, `Code must be ${MAX_CODE_LENGTH} characters or fewer.`),
-  language: languageSchema2
+var languageSchema = z.enum(ALLOWED_LANGUAGES);
+var identifySchema = z.object({
+  code: z.string().trim().min(5, "Please paste a little more code so we can analyze it.").max(MAX_CODE_LENGTH, `Code must be ${MAX_CODE_LENGTH} characters or fewer.`),
+  language: languageSchema
 });
-var recommendSchema = z2.object({
-  problem: z2.string().trim().min(10, "Please describe your problem in a short sentence or two.").max(MAX_PROBLEM_LENGTH, `Problem description must be ${MAX_PROBLEM_LENGTH} characters or fewer.`),
-  language: languageSchema2.optional().default("Python")
+var recommendSchema = z.object({
+  problem: z.string().trim().min(10, "Please describe your problem in a short sentence or two.").max(MAX_PROBLEM_LENGTH, `Problem description must be ${MAX_PROBLEM_LENGTH} characters or fewer.`),
+  language: languageSchema.optional().default("Python")
 });
-var antipatternSchema = z2.object({
-  code: z2.string().trim().min(5, "Please paste a little more code so we can inspect it.").max(MAX_CODE_LENGTH, `Code must be ${MAX_CODE_LENGTH} characters or fewer.`),
-  language: languageSchema2
+var antipatternSchema = z.object({
+  code: z.string().trim().min(5, "Please paste a little more code so we can inspect it.").max(MAX_CODE_LENGTH, `Code must be ${MAX_CODE_LENGTH} characters or fewer.`),
+  language: languageSchema
 });
-var refactorSchema = z2.object({
-  code: z2.string().trim().min(5, "Please paste a little more code to refactor.").max(MAX_CODE_LENGTH, `Code must be ${MAX_CODE_LENGTH} characters or fewer.`),
-  language: languageSchema2,
-  pattern: z2.string().trim().min(2, "Please provide the design pattern name.").max(100, "Pattern name is too long.")
+var refactorSchema = z.object({
+  code: z.string().trim().min(5, "Please paste a little more code to refactor.").max(MAX_CODE_LENGTH, `Code must be ${MAX_CODE_LENGTH} characters or fewer.`),
+  language: languageSchema,
+  pattern: z.string().trim().min(2, "Please provide the design pattern name.").max(100, "Pattern name is too long.")
 });
 function extractJsonObject(raw) {
   const trimmed = raw.trim();
@@ -1260,7 +857,7 @@ IMPORTANT: Return ONLY a single valid JSON object matching the schema with no ma
 async function handleIdentify(body, res) {
   const parsed = identifySchema.safeParse(body);
   if (!parsed.success) {
-    return sendError2(
+    return sendError(
       res,
       400,
       "INVALID_INPUT",
@@ -1307,7 +904,7 @@ ${code}`,
 async function handleRecommend(body, res) {
   const parsed = recommendSchema.safeParse(body);
   if (!parsed.success) {
-    return sendError2(
+    return sendError(
       res,
       400,
       "INVALID_INPUT",
@@ -1371,7 +968,7 @@ Please recommend the best design pattern(s) and write example code in ${language
 async function handleAntipatterns(body, res) {
   const parsed = antipatternSchema.safeParse(body);
   if (!parsed.success) {
-    return sendError2(
+    return sendError(
       res,
       400,
       "INVALID_INPUT",
@@ -1430,7 +1027,7 @@ ${code}`,
 async function handleRefactor(body, res) {
   const parsed = refactorSchema.safeParse(body);
   if (!parsed.success) {
-    return sendError2(
+    return sendError(
       res,
       400,
       "INVALID_INPUT",
@@ -1466,7 +1063,7 @@ ${code}`,
 function handleGeminiRouteError(err, res) {
   const msg = err instanceof Error ? err.message : String(err);
   if (msg === "GEMINI_API_KEY_MISSING") {
-    return sendError2(
+    return sendError(
       res,
       500,
       "AI_NOT_CONFIGURED",
@@ -1474,7 +1071,7 @@ function handleGeminiRouteError(err, res) {
     );
   }
   if (/API_KEY_INVALID|PERMISSION_DENIED|\b403\b/i.test(msg)) {
-    return sendError2(
+    return sendError(
       res,
       500,
       "AI_KEY_INVALID",
@@ -1483,7 +1080,7 @@ function handleGeminiRouteError(err, res) {
   }
   if (/RESOURCE_EXHAUSTED|429|Rate limit/i.test(msg)) {
     const dailyCap = /per day/i.test(msg);
-    return sendError2(
+    return sendError(
       res,
       429,
       "AI_QUOTA_REACHED",
@@ -1491,7 +1088,7 @@ function handleGeminiRouteError(err, res) {
     );
   }
   if (/NOT_FOUND|\b404\b/i.test(msg)) {
-    return sendError2(
+    return sendError(
       res,
       500,
       "AI_MODEL_ERROR",
@@ -1499,7 +1096,7 @@ function handleGeminiRouteError(err, res) {
     );
   }
   console.error("[PatternPilot API Error]", msg);
-  return sendError2(
+  return sendError(
     res,
     500,
     "AI_ERROR",
@@ -1518,7 +1115,7 @@ function publicCors(req, res, next) {
 function requireApiKey(req, res, next) {
   const apiKey = req.header("x-api-key")?.trim();
   if (!apiKey) {
-    return sendError2(
+    return sendError(
       res,
       401,
       "MISSING_API_KEY",
@@ -1526,7 +1123,7 @@ function requireApiKey(req, res, next) {
     );
   }
   if (!isValidApiKey(apiKey)) {
-    return sendError2(
+    return sendError(
       res,
       403,
       "INVALID_API_KEY",
@@ -1538,7 +1135,7 @@ function requireApiKey(req, res, next) {
   res.setHeader("X-RateLimit-Remaining", String(limit.remaining));
   if (!limit.allowed) {
     res.setHeader("Retry-After", String(limit.retryAfterSeconds));
-    return sendError2(
+    return sendError(
       res,
       429,
       "RATE_LIMIT_EXCEEDED",
@@ -1552,7 +1149,7 @@ function internalRateLimit(req, res, next) {
   const limit = checkRateLimit(`web:${ip}`);
   if (!limit.allowed) {
     res.setHeader("Retry-After", String(limit.retryAfterSeconds));
-    return sendError2(
+    return sendError(
       res,
       429,
       "RATE_LIMIT_EXCEEDED",
@@ -1562,16 +1159,16 @@ function internalRateLimit(req, res, next) {
   return next();
 }
 function createApiApp() {
-  const app2 = express2();
+  const app2 = express();
   app2.set("trust proxy", 1);
-  app2.use(express2.json({ limit: "64kb" }));
+  app2.use(express.json({ limit: "64kb" }));
   app2.use((err, _req, res, next) => {
     if (err instanceof SyntaxError && err.status === 400) {
-      return sendError2(res, 400, "INVALID_JSON", "Request body must be valid JSON.");
+      return sendError(res, 400, "INVALID_JSON", "Request body must be valid JSON.");
     }
     return next(err);
   });
-  const v1 = express2.Router();
+  const v1 = express.Router();
   v1.use(publicCors);
   v1.get("/health", (_req, res) => {
     res.json({ status: "ok", service: "PatternPilot API", version: "1.0.0" });
@@ -1612,7 +1209,7 @@ function createApiApp() {
     }
   });
   app2.use("/api/v1", v1);
-  const internal = express2.Router();
+  const internal = express.Router();
   internal.use(internalRateLimit);
   internal.post("/identify", async (req, res) => {
     try {
@@ -1643,10 +1240,8 @@ function createApiApp() {
     }
   });
   app2.use("/api/internal", internal);
-  app2.use("/api/auth", createAuthRouter());
-  app2.use("/api/user", createUserDataRouter());
   app2.use("/api", (_req, res) => {
-    sendError2(res, 404, "NOT_FOUND", "That API endpoint does not exist.");
+    sendError(res, 404, "NOT_FOUND", "That API endpoint does not exist.");
   });
   return app2;
 }

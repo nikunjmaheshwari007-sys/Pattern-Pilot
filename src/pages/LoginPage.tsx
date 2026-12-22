@@ -18,7 +18,7 @@ import {
   User as UserIcon,
   X,
 } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
+import { AuthActionError, useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { PREMIUM_EASE } from '../components/MotionPrimitives';
 
@@ -369,6 +369,9 @@ export function LoginPage() {
   const [confirmPasswordInput, setConfirmPasswordInput] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+  const [formErrorAction, setFormErrorAction] = useState<'register' | 'login' | null>(null);
+  const nameInputRef = useRef<HTMLInputElement>(null);
+  const passwordInputRef = useRef<HTMLInputElement>(null);
 
   const mouseX = useMotionValue(420);
   const mouseY = useMotionValue(320);
@@ -390,17 +393,27 @@ export function LoginPage() {
     mouseY.set(e.clientY - rect.top);
   };
 
-  const switchMode = (next: AuthMode) => {
+  const clearError = () => {
     setFormError(null);
+    setFormErrorAction(null);
+  };
+
+  const switchMode = (next: AuthMode, focusField?: 'name' | 'password') => {
+    clearError();
     setShowPassword(false);
     setConfirmPasswordInput('');
     setMode(next);
+    if (focusField === 'name') {
+      window.setTimeout(() => nameInputRef.current?.focus(), 60);
+    } else if (focusField === 'password') {
+      window.setTimeout(() => passwordInputRef.current?.focus(), 60);
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (authBusy) return;
-    setFormError(null);
+    clearError();
 
     const email = emailInput.trim();
 
@@ -424,7 +437,11 @@ export function LoginPage() {
       try {
         await registerWithEmail(nameInput.trim(), email, passwordInput);
       } catch (err) {
+        const code = err instanceof AuthActionError ? err.code : '';
         setFormError(err instanceof Error ? err.message : 'Could not create account.');
+        if (code === 'auth/email-already-in-use') {
+          setFormErrorAction('login');
+        }
       }
       return;
     }
@@ -440,7 +457,11 @@ export function LoginPage() {
     try {
       await signInWithEmailPassword(email, passwordInput);
     } catch (err) {
+      const code = err instanceof AuthActionError ? err.code : '';
       setFormError(err instanceof Error ? err.message : 'Incorrect email or password.');
+      if (code === 'auth/user-not-found' || code === 'auth/invalid-credential') {
+        setFormErrorAction('register');
+      }
     }
   };
 
@@ -816,13 +837,14 @@ export function LoginPage() {
                         <div className="relative">
                           <UserIcon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                           <input
+                            ref={nameInputRef}
                             id="auth-name"
                             type="text"
                             autoComplete="name"
                             placeholder="Alex Rivera"
                             value={nameInput}
                             onChange={(e) => {
-                              setFormError(null);
+                              clearError();
                               setNameInput(e.target.value);
                             }}
                             className="h-11 w-full rounded-lg border border-slate-200 bg-[var(--surface-canvas)] pl-9 pr-3 text-sm text-slate-950 placeholder:text-slate-400 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20 dark:border-slate-800 dark:bg-slate-900/70 dark:text-white"
@@ -848,7 +870,7 @@ export function LoginPage() {
                         placeholder="you@example.com"
                         value={emailInput}
                         onChange={(e) => {
-                          setFormError(null);
+                          clearError();
                           setEmailInput(e.target.value);
                         }}
                         className="h-11 w-full rounded-lg border border-slate-200 bg-[var(--surface-canvas)] pl-9 pr-3 text-sm text-slate-950 placeholder:text-slate-400 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20 dark:border-slate-800 dark:bg-slate-900/70 dark:text-white"
@@ -866,13 +888,14 @@ export function LoginPage() {
                     <div className="relative">
                       <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                       <input
+                        ref={passwordInputRef}
                         id="auth-password"
                         type={showPassword ? 'text' : 'password'}
                         autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
                         placeholder={mode === 'login' ? '••••••••' : 'At least 6 characters'}
                         value={passwordInput}
                         onChange={(e) => {
-                          setFormError(null);
+                          clearError();
                           setPasswordInput(e.target.value);
                         }}
                         className="h-11 w-full rounded-lg border border-slate-200 bg-[var(--surface-canvas)] pl-9 pr-10 text-sm text-slate-950 placeholder:text-slate-400 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20 dark:border-slate-800 dark:bg-slate-900/70 dark:text-white"
@@ -931,7 +954,7 @@ export function LoginPage() {
                             placeholder="Repeat password"
                             value={confirmPasswordInput}
                             onChange={(e) => {
-                              setFormError(null);
+                              clearError();
                               setConfirmPasswordInput(e.target.value);
                             }}
                             className="h-11 w-full rounded-lg border border-slate-200 bg-[var(--surface-canvas)] pl-9 pr-3 text-sm text-slate-950 placeholder:text-slate-400 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20 dark:border-slate-800 dark:bg-slate-900/70 dark:text-white"
@@ -942,9 +965,34 @@ export function LoginPage() {
                   </AnimatePresence>
 
                   {formError && (
-                    <p role="alert" className="text-xs font-medium text-rose-600 dark:text-rose-400">
-                      {formError}
-                    </p>
+                    <div
+                      role="alert"
+                      className="rounded-lg border border-rose-200 bg-rose-50/80 px-3 py-2.5 text-xs dark:border-rose-900/60 dark:bg-rose-950/35"
+                    >
+                      <p className="font-medium leading-relaxed text-rose-700 dark:text-rose-300">
+                        {formError}
+                      </p>
+                      {formErrorAction === 'register' && (
+                        <button
+                          type="button"
+                          onClick={() => switchMode('register', 'name')}
+                          className="mt-1.5 inline-flex items-center gap-1 font-semibold text-violet-700 underline underline-offset-2 transition-colors hover:text-violet-900 dark:text-violet-300 dark:hover:text-violet-100"
+                        >
+                          <span>Create account with this email</span>
+                          <ArrowRight className="h-3 w-3" />
+                        </button>
+                      )}
+                      {formErrorAction === 'login' && (
+                        <button
+                          type="button"
+                          onClick={() => switchMode('login', 'password')}
+                          className="mt-1.5 inline-flex items-center gap-1 font-semibold text-violet-700 underline underline-offset-2 transition-colors hover:text-violet-900 dark:text-violet-300 dark:hover:text-violet-100"
+                        >
+                          <span>Sign in instead</span>
+                          <ArrowRight className="h-3 w-3" />
+                        </button>
+                      )}
+                    </div>
                   )}
 
                   <motion.button

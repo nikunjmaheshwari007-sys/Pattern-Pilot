@@ -4,18 +4,20 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
-import { onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth';
-import type { SupportedLanguage } from '../../shared/patterns';
 import {
-  apiLoginEmailPassword,
-  apiLogoutEmail,
-  apiRegisterEmail,
-  setPhoneAuthToken,
-  type EmailAuthUser,
-} from '../lib/authApi';
+  createUserWithEmailAndPassword,
+  onAuthStateChanged,
+  signInWithEmailAndPassword,
+  signInWithPopup,
+  signOut,
+  updateProfile,
+  type User,
+} from 'firebase/auth';
+import type { SupportedLanguage } from '../../shared/patterns';
 import { auth, googleProvider, testConnection } from '../lib/firebase';
 import {
   ensureUserProfile,
@@ -48,6 +50,64 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
+export class AuthActionError extends Error {
+  code: string;
+  constructor(code: string, message: string) {
+    super(message);
+    this.name = 'AuthActionError';
+    this.code = code;
+  }
+}
+
+function getFirebaseAuthErrorCode(error: unknown): string {
+  if (typeof error === 'object' && error && 'code' in error) {
+    return String((error as { code: unknown }).code);
+  }
+  return '';
+}
+
+function mapFirebaseAuthError(error: unknown): string {
+  const code = getFirebaseAuthErrorCode(error);
+  switch (code) {
+    case 'auth/user-not-found':
+      return 'No account found for this email. Create an account first.';
+    case 'auth/invalid-credential':
+      return "Incorrect email or password. If you don't have an account yet, create one first.";
+    case 'auth/wrong-password':
+      return 'Incorrect password. Please try again.';
+    case 'auth/invalid-email':
+      return 'Please enter a valid email address.';
+    case 'auth/email-already-in-use':
+      return 'An account with this email already exists.';
+    case 'auth/weak-password':
+      return 'Password must be at least 6 characters long.';
+    case 'auth/too-many-requests':
+      return 'Too many attempts. Please wait a moment and try again.';
+    case 'auth/user-disabled':
+      return 'This account has been disabled.';
+    case 'auth/operation-not-allowed':
+      return 'Email/password sign-in is not enabled in Firebase Console yet.';
+    case 'auth/unauthorized-domain':
+      return `Add ${window.location.hostname} to Firebase Authorized Domains to enable sign-in here.`;
+    case 'auth/network-request-failed':
+      return 'Network error. Please check your connection and try again.';
+    default:
+      return 'Could not complete that request. Please try again.';
+  }
+}
+
+function toAppUser(firebaseUser: User, overrideDisplayName?: string): AppUser {
+  const isGoogle = firebaseUser.providerData.some((p) => p.providerId === 'google.com');
+  return {
+    uid: firebaseUser.uid,
+    displayName: overrideDisplayName || firebaseUser.displayName,
+    email: firebaseUser.email,
+    phoneNumber: firebaseUser.phoneNumber,
+    photoURL: firebaseUser.photoURL,
+    provider: isGoogle ? 'google' : 'email',
+  };
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const { showToast } = useToast();
   const [user, setUser] = useState<AppUser | null>(null);
@@ -55,26 +115,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [authReady, setAuthReady] = useState(false);
   const [profileReady, setProfileReady] = useState(false);
   const [authBusy, setAuthBusy] = useState(false);
-
-  const applyEmailSession = useCallback((token: string, emailUser: EmailAuthUser) => {
-    setPhoneAuthToken(token);
-    setUser({
-      uid: emailUser.uid,
-      displayName: emailUser.displayName,
-      email: emailUser.email,
-      phoneNumber: null,
-      photoURL: null,
-      provider: 'email',
-    });
-    setProfile({
-      uid: emailUser.uid,
-      displayName: emailUser.displayName,
-      email: emailUser.email,
-      preferredLanguage: emailUser.preferredLanguage,
-    });
-    setProfileReady(true);
-    setAuthReady(true);
-  }, []);
+  const pendingDisplayNameRef = useRef<string | null>(null);
+  const profileRequestIdRef = useRef(0);
 
   useEffect(() => {
     void testConnection();
@@ -82,47 +124,37 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
+      const requestId = ++profileRequestIdRef.current;
+
       if (!firebaseUser) {
-        setUser((prev) => {
-          if (prev?.provider === 'email') return prev;
-          setProfile(null);
-          setProfileReady(false);
-          return null;
-        });
+        setUser(null);
+        setProfile(null);
+        setProfileReady(false);
         setAuthReady(true);
         return;
       }
 
-      setPhoneAuthToken(null);
-      setUser({
-        uid: firebaseUser.uid,
-        displayName: firebaseUser.displayName,
-        email: firebaseUser.email,
-        phoneNumber: firebaseUser.phoneNumber,
-        photoURL: firebaseUser.photoURL,
-        provider: 'google',
-      });
+      const preferredName = pendingDisplayNameRef.current || undefined;
+      setUser(toAppUser(firebaseUser, preferredName));
       setAuthReady(true);
       setProfileReady(false);
 
-      let cancelled = false;
-      ensureUserProfile(firebaseUser)
+      ensureUserProfile(firebaseUser, preferredName)
         .then((loadedProfile) => {
-          if (!cancelled) {
-            setProfile(loadedProfile);
-            setProfileReady(true);
-          }
+          if (profileRequestIdRef.current !== requestId) return;
+          setProfile(loadedProfile);
+          setUser((prev) =>
+            prev && prev.uid === loadedProfile.uid && !prev.displayName
+              ? { ...prev, displayName: loadedProfile.displayName }
+              : prev
+          );
+          setProfileReady(true);
         })
         .catch(() => {
-          if (!cancelled) {
-            setProfileReady(false);
-            showToast('Could not load your account profile. Please refresh.', 'error');
-          }
+          if (profileRequestIdRef.current !== requestId) return;
+          setProfileReady(false);
+          showToast('Could not load your account profile. Please refresh.', 'error');
         });
-
-      return () => {
-        cancelled = true;
-      };
     });
 
     return () => unsubscribe();
@@ -134,10 +166,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await signInWithPopup(auth, googleProvider);
       showToast('Signed in successfully.');
     } catch (error) {
-      const code =
-        typeof error === 'object' && error && 'code' in error
-          ? String((error as { code: unknown }).code)
-          : '';
+      const code = getFirebaseAuthErrorCode(error);
       if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
         return;
       }
@@ -162,39 +191,49 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     async (email: string, password: string) => {
       setAuthBusy(true);
       try {
-        const res = await apiLoginEmailPassword({ email, password });
-        applyEmailSession(res.token, res.user);
+        await signInWithEmailAndPassword(auth, email.trim(), password);
         showToast('Signed in successfully.');
+      } catch (error) {
+        throw new AuthActionError(getFirebaseAuthErrorCode(error), mapFirebaseAuthError(error));
       } finally {
         setAuthBusy(false);
       }
     },
-    [applyEmailSession, showToast]
+    [showToast]
   );
 
   const registerWithEmail = useCallback(
     async (name: string, email: string, password: string) => {
+      const trimmedName = name.trim();
       setAuthBusy(true);
+      pendingDisplayNameRef.current = trimmedName || null;
       try {
-        const res = await apiRegisterEmail({ name, email, password });
-        applyEmailSession(res.token, res.user);
+        const cred = await createUserWithEmailAndPassword(auth, email.trim(), password);
+        if (trimmedName) {
+          await updateProfile(cred.user, { displayName: trimmedName });
+        }
+        const requestId = ++profileRequestIdRef.current;
+        const loadedProfile = await ensureUserProfile(cred.user, trimmedName || undefined);
+        if (profileRequestIdRef.current === requestId) {
+          setUser(toAppUser(cred.user, trimmedName || loadedProfile.displayName));
+          setProfile(loadedProfile);
+          setProfileReady(true);
+        }
         showToast('Account created. Welcome!');
+      } catch (error) {
+        throw new AuthActionError(getFirebaseAuthErrorCode(error), mapFirebaseAuthError(error));
       } finally {
+        pendingDisplayNameRef.current = null;
         setAuthBusy(false);
       }
     },
-    [applyEmailSession, showToast]
+    [showToast]
   );
 
   const signOutUser = useCallback(async () => {
     setAuthBusy(true);
     try {
-      if (user?.provider === 'email') {
-        await apiLogoutEmail();
-        setPhoneAuthToken(null);
-      } else {
-        await signOut(auth);
-      }
+      await signOut(auth);
       setUser(null);
       setProfile(null);
       setProfileReady(false);
@@ -204,7 +243,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } finally {
       setAuthBusy(false);
     }
-  }, [showToast, user?.provider]);
+  }, [showToast]);
 
   const savePreferredLanguage = useCallback(
     async (language: SupportedLanguage) => {
