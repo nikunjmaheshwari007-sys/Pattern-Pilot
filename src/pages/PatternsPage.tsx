@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Search, X, CheckCircle2, ArrowUpRight, Bookmark } from 'lucide-react';
+import { Search, X, CheckCircle2, ArrowUpRight, Bookmark, Sparkles } from 'lucide-react';
 import {
   DESIGN_PATTERNS,
   type DesignPattern,
@@ -17,7 +17,11 @@ import { AnimatedHeading, PREMIUM_EASE, Reveal } from '../components/MotionPrimi
 const CATEGORY_ORDER: PatternCategory[] = ['Creational', 'Structural', 'Behavioral'];
 type FilterOption = 'All' | 'Saved' | PatternCategory;
 
-export function PatternsPage() {
+interface PatternsPageProps {
+  onNavigate?: (path: string) => void;
+}
+
+export function PatternsPage({ onNavigate }: PatternsPageProps) {
   const { user, authReady, profileReady, signInWithGoogle } = useAuth();
   const { showToast } = useToast();
   const uid = user?.uid ?? null;
@@ -33,7 +37,12 @@ export function PatternsPage() {
     }
     return 'All';
   });
-  const [selected, setSelected] = useState<DesignPattern | null>(null);
+  const [selected, setSelected] = useState<DesignPattern | null>(() => {
+    if (typeof window === 'undefined') return null;
+    const patId = new URLSearchParams(window.location.search).get('pattern');
+    if (!patId) return null;
+    return DESIGN_PATTERNS.find((p) => p.id === patId) ?? null;
+  });
   const [bookmarkedIds, setBookmarkedIds] = useState<Set<string>>(() => new Set());
   const [bookmarkBusyId, setBookmarkBusyId] = useState<string | null>(null);
 
@@ -223,9 +232,26 @@ export function PatternsPage() {
         {/* Right Architectural Ledger Grid */}
         <div className="lg:col-span-9">
           {grouped.length === 0 ? (
-            <div className="rounded-2xl border hairline-rule bg-[var(--surface-elevated)] px-6 py-16 text-center">
+            <div className="rounded-2xl border border-dashed hairline-rule bg-[var(--surface-elevated)] px-6 py-16 text-center">
+              <div
+                aria-hidden="true"
+                className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl border hairline-rule bg-[var(--surface-subtle)] text-slate-400"
+              >
+                {filter === 'Saved' ? (
+                  <Bookmark className="h-5 w-5" />
+                ) : (
+                  <Search className="h-5 w-5" />
+                )}
+              </div>
               <p className="text-base font-semibold text-slate-900 dark:text-white">
-                No patterns matched “{query}”
+                {filter === 'Saved' && !query
+                  ? 'No saved patterns yet'
+                  : `No patterns matched “${query}”`}
+              </p>
+              <p className="mx-auto mt-1 max-w-xs text-xs text-slate-500 dark:text-slate-400">
+                {filter === 'Saved' && !query
+                  ? 'Open any pattern and click Save to keep it bookmarked here.'
+                  : 'Try a different keyword or reset the active category filter.'}
               </p>
               <button
                 type="button"
@@ -233,9 +259,9 @@ export function PatternsPage() {
                   setQuery('');
                   setFilter('All');
                 }}
-                className="mt-3 text-sm font-semibold text-violet-600 hover:underline dark:text-violet-400"
+                className="mt-4 inline-flex items-center gap-1.5 rounded-lg border hairline-rule bg-[var(--surface-subtle)] px-3.5 py-2 text-xs font-semibold text-violet-700 transition-colors hover:border-violet-300 dark:text-violet-300 dark:hover:border-violet-700"
               >
-                Reset filters
+                Show all 23 patterns
               </button>
             </div>
           ) : (
@@ -411,6 +437,26 @@ export function PatternsPage() {
                         maxHeightClass="max-h-none"
                       />
                     </div>
+
+                    {onNavigate && (
+                      <div className="mt-7 flex items-center justify-between gap-4 border-t hairline-rule pt-5">
+                        <p className="text-xs text-slate-500 dark:text-slate-400">
+                          Want to see this pattern on a real problem?
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const name = selected.name;
+                            setSelected(null);
+                            onNavigate(`/app?tab=recommend&pattern=${encodeURIComponent(name)}`);
+                          }}
+                          className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-gradient-to-r from-violet-600 to-blue-600 px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition-opacity hover:opacity-95"
+                        >
+                          <Sparkles className="h-3.5 w-3.5" />
+                          <span>Try in workbench</span>
+                        </button>
+                      </div>
+                    )}
                   </div>
                 </motion.aside>
               </div>

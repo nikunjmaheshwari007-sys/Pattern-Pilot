@@ -6,6 +6,7 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
+import { CommandPalette } from './components/CommandPalette';
 import { PREMIUM_EASE, ScrollProgressBar } from './components/MotionPrimitives';
 import { HomePage } from './pages/HomePage';
 import { TryItPage } from './pages/TryItPage';
@@ -24,6 +25,7 @@ function AppShell() {
   const [currentPath, setCurrentPath] = useState<string>(() =>
     normalizePath(window.location.pathname)
   );
+  const [commandOpen, setCommandOpen] = useState(false);
 
   useEffect(() => {
     const onPopState = () => {
@@ -32,6 +34,18 @@ function AppShell() {
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
+
+  useEffect(() => {
+    if (!user) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setCommandOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [user]);
 
   const navigate = (target: string) => {
     const [pathname] = target.split('?');
@@ -82,7 +96,11 @@ function AppShell() {
           className="flex min-h-screen flex-col bg-[var(--surface-canvas)] text-[var(--ink-primary)] transition-colors duration-300"
         >
           <ScrollProgressBar />
-          <Navbar currentPath={currentPath} onNavigate={navigate} />
+          <Navbar
+            currentPath={currentPath}
+            onNavigate={navigate}
+            onOpenCommandPalette={() => setCommandOpen(true)}
+          />
 
           <main className="flex-1">
             <AnimatePresence mode="wait">
@@ -96,12 +114,17 @@ function AppShell() {
                 {currentPath === '/' && <HomePage onNavigate={navigate} />}
                 {currentPath === '/app' && <TryItPage />}
                 {currentPath === '/docs' && <DocsPage />}
-                {currentPath === '/patterns' && <PatternsPage />}
+                {currentPath === '/patterns' && <PatternsPage onNavigate={navigate} />}
               </motion.div>
             </AnimatePresence>
           </main>
 
           <Footer onNavigate={navigate} />
+          <CommandPalette
+            open={commandOpen}
+            onClose={() => setCommandOpen(false)}
+            onNavigate={navigate}
+          />
         </motion.div>
       )}
     </AnimatePresence>

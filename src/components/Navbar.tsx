@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Moon, Sun, Menu, X, LogIn, LogOut, Clock, Bookmark } from 'lucide-react';
+import { Moon, Sun, Menu, X, LogIn, LogOut, Clock, Bookmark, Search } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
@@ -8,6 +8,7 @@ import { PREMIUM_EASE } from './MotionPrimitives';
 interface NavbarProps {
   currentPath: string;
   onNavigate: (path: string) => void;
+  onOpenCommandPalette?: () => void;
 }
 
 const NAV_ITEMS = [
@@ -17,7 +18,7 @@ const NAV_ITEMS = [
   { label: 'Patterns', path: '/patterns' },
 ];
 
-export function Navbar({ currentPath, onNavigate }: NavbarProps) {
+export function Navbar({ currentPath, onNavigate, onOpenCommandPalette }: NavbarProps) {
   const { theme, toggleTheme } = useTheme();
   const { user, profile, authReady, authBusy, signInWithGoogle, signOutUser } = useAuth();
   const [navMenuOpen, setNavMenuOpen] = useState(false);
@@ -200,6 +201,24 @@ export function Navbar({ currentPath, onNavigate }: NavbarProps) {
                   {/* Quick workspace links */}
                   {user && (
                     <div className="border-b hairline-rule p-1.5">
+                      {onOpenCommandPalette && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setNavMenuOpen(false);
+                            onOpenCommandPalette();
+                          }}
+                          className="flex w-full items-center justify-between gap-2.5 rounded-lg px-3 py-2 text-left text-sm text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+                        >
+                          <span className="inline-flex items-center gap-2.5">
+                            <Search className="h-4 w-4 text-slate-400" />
+                            <span>Quick search</span>
+                          </span>
+                          <kbd className="rounded border hairline-rule bg-[var(--surface-subtle)] px-1.5 py-0.5 font-mono text-[10px] text-slate-500 dark:text-slate-400">
+                            ⌘K
+                          </kbd>
+                        </button>
+                      )}
                       <button
                         type="button"
                         onClick={() => {

@@ -186,6 +186,12 @@ export function HistoryDrawer({
                     </div>
                   ) : filtered.length === 0 ? (
                     <div className="mt-10 rounded-2xl border border-dashed hairline-rule px-6 py-12 text-center">
+                      <div
+                        aria-hidden="true"
+                        className="mx-auto mb-3.5 flex h-11 w-11 items-center justify-center rounded-xl border hairline-rule bg-[var(--surface-subtle)] text-slate-400"
+                      >
+                        <Clock className="h-5 w-5" />
+                      </div>
                       <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
                         No saved analyses yet
                       </p>

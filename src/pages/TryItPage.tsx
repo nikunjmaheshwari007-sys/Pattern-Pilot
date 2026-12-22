@@ -21,6 +21,7 @@ import {
 } from '../lib/userData';
 import { CategoryLabel, getCategoryColorClasses } from '../components/CategoryLabel';
 import { CodeBlock } from '../components/CodeBlock';
+import { CodeDiffView } from '../components/CodeDiffView';
 import { HelpTooltip } from '../components/HelpTooltip';
 import { HistoryDrawer } from '../components/HistoryDrawer';
 import { MermaidDiagram } from '../components/MermaidDiagram';
@@ -104,18 +105,34 @@ function FriendlyLoader({ message }: { message: string }) {
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0 }}
-      className="flex flex-col items-center justify-center rounded-2xl border border-violet-200/80 bg-gradient-to-br from-violet-50/70 to-blue-50/70 px-6 py-12 text-center dark:border-violet-900/60 dark:from-violet-950/30 dark:to-blue-950/30"
+      className="rounded-2xl border hairline-rule bg-[var(--surface-elevated)] p-6 shadow-xs"
     >
-      <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-white shadow-sm dark:bg-slate-900">
-        <motion.div
-          animate={{ rotate: 360 }}
-          transition={{ repeat: Infinity, duration: 1.6, ease: 'linear' }}
-          className="h-6 w-6 rounded-full border-2 border-violet-200 border-t-violet-600 dark:border-violet-800 dark:border-t-violet-400"
-        />
+      <div className="mb-5 flex items-center gap-3">
+        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-violet-50 dark:bg-violet-950/60">
+          <motion.div
+            animate={{ rotate: 360 }}
+            transition={{ repeat: Infinity, duration: 1.2, ease: 'linear' }}
+            className="h-4 w-4 rounded-full border-2 border-violet-200 border-t-violet-600 dark:border-violet-800 dark:border-t-violet-400"
+          />
+        </div>
+        <p className="font-display text-sm font-semibold text-slate-900 dark:text-white">
+          {message}
+        </p>
       </div>
-      <p className="font-display text-base font-semibold text-slate-900 dark:text-white">
-        {message}
-      </p>
+      <div className="space-y-4">
+        <div className="flex items-center justify-between gap-4">
+          <div className="space-y-2">
+            <div className="h-3.5 w-24 animate-pulse rounded-md bg-slate-200/80 dark:bg-slate-800" />
+            <div className="h-7 w-48 animate-pulse rounded-lg bg-slate-200/80 dark:bg-slate-800" />
+          </div>
+          <div className="h-2.5 w-40 animate-pulse rounded-full bg-slate-200/80 dark:bg-slate-800" />
+        </div>
+        <div className="space-y-2 border-t hairline-rule pt-4">
+          <div className="h-3.5 w-full animate-pulse rounded-md bg-slate-100 dark:bg-slate-800/70" />
+          <div className="h-3.5 w-11/12 animate-pulse rounded-md bg-slate-100 dark:bg-slate-800/70" />
+          <div className="h-3.5 w-3/4 animate-pulse rounded-md bg-slate-100 dark:bg-slate-800/70" />
+        </div>
+      </div>
     </motion.div>
   );
 }
@@ -149,11 +166,17 @@ export function TryItPage() {
   const [identifyResult, setIdentifyResult] = useState<IdentifyResult | null>(null);
 
   // Tab 2 state
-  const [problemText, setProblemText] = useState('');
+  const [problemText, setProblemText] = useState(() => {
+    if (typeof window === 'undefined') return '';
+    const patternParam = new URLSearchParams(window.location.search).get('pattern');
+    if (!patternParam) return '';
+    return `Show me a practical real-world scenario where the ${patternParam} design pattern is the best choice, and include clean working example code.`;
+  });
   const [recommendLang, setRecommendLang] = useState<SupportedLanguage>('Python');
   const [recommendLoading, setRecommendLoading] = useState(false);
   const [recommendError, setRecommendError] = useState<string | null>(null);
   const [recommendResult, setRecommendResult] = useState<RecommendResult | null>(null);
+  const [refactorView, setRefactorView] = useState<'split' | 'diff'>('split');
 
   // Tab 3 state
   const [messyCode, setMessyCode] = useState('');
@@ -604,6 +627,12 @@ export function TryItPage() {
                   id="identify-code"
                   value={identifyCode}
                   onChange={(e) => setIdentifyCode(e.target.value)}
+                  onKeyDown={(e) => {
+                    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter' && !identifyLoading && identifyCode.trim().length >= 5) {
+                      e.preventDefault();
+                      void runIdentify();
+                    }
+                  }}
                   maxLength={6000}
                   rows={10}
                   placeholder={`class Logger:\n    _instance = None\n    ...`}
@@ -619,7 +648,10 @@ export function TryItPage() {
                   </span>
                 </div>
 
-                <div className="mt-5 flex justify-end">
+                <div className="mt-5 flex items-center justify-end gap-3">
+                  <span className="hidden text-xs text-slate-400 sm:inline-flex items-center gap-1">
+                    <kbd className="rounded border hairline-rule bg-[var(--surface-subtle)] px-1.5 py-0.5 font-mono text-[10px]">⌘↵</kbd>
+                  </span>
                   <button
                     type="button"
                     disabled={identifyLoading || identifyCode.trim().length < 5}
@@ -759,6 +791,12 @@ export function TryItPage() {
                   id="problem-input"
                   value={problemText}
                   onChange={(e) => setProblemText(e.target.value)}
+                  onKeyDown={(e) => {
+                    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter' && !recommendLoading && problemText.trim().length >= 10) {
+                      e.preventDefault();
+                      void runRecommend();
+                    }
+                  }}
                   maxLength={2000}
                   rows={5}
                   placeholder="Example: I am building a weather app and want the phone screen, website, and email alerts to update automatically whenever new temperature data arrives."
@@ -774,7 +812,10 @@ export function TryItPage() {
                   </span>
                 </div>
 
-                <div className="mt-5 flex justify-end">
+                <div className="mt-5 flex items-center justify-end gap-3">
+                  <span className="hidden text-xs text-slate-400 sm:inline-flex items-center gap-1">
+                    <kbd className="rounded border hairline-rule bg-[var(--surface-subtle)] px-1.5 py-0.5 font-mono text-[10px]">⌘↵</kbd>
+                  </span>
                   <button
                     type="button"
                     disabled={recommendLoading || problemText.trim().length < 10}
@@ -907,6 +948,12 @@ export function TryItPage() {
                   id="messy-code"
                   value={messyCode}
                   onChange={(e) => setMessyCode(e.target.value)}
+                  onKeyDown={(e) => {
+                    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter' && !messyLoading && messyCode.trim().length >= 5) {
+                      e.preventDefault();
+                      void runAntiPatterns();
+                    }
+                  }}
                   maxLength={6000}
                   rows={10}
                   placeholder="Paste long functions, deeply nested if/else blocks, or hard-to-read code here..."
@@ -922,7 +969,10 @@ export function TryItPage() {
                   </span>
                 </div>
 
-                <div className="mt-5 flex justify-end">
+                <div className="mt-5 flex items-center justify-end gap-3">
+                  <span className="hidden text-xs text-slate-400 sm:inline-flex items-center gap-1">
+                    <kbd className="rounded border hairline-rule bg-[var(--surface-subtle)] px-1.5 py-0.5 font-mono text-[10px]">⌘↵</kbd>
+                  </span>
                   <button
                     type="button"
                     disabled={messyLoading || messyCode.trim().length < 5}
@@ -1019,9 +1069,39 @@ export function TryItPage() {
                       className="space-y-6"
                     >
                       <div className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
-                        <h2 className="font-display text-xl font-bold text-slate-900 dark:text-white">
-                          Before & After ({refactorResult.pattern})
-                        </h2>
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                          <h2 className="font-display text-xl font-bold text-slate-900 dark:text-white">
+                            Before & After ({refactorResult.pattern})
+                          </h2>
+                          <div
+                            role="group"
+                            aria-label="Refactor view mode"
+                            className="inline-flex rounded-lg border hairline-rule bg-[var(--surface-subtle)] p-0.5 text-xs font-semibold"
+                          >
+                            <button
+                              type="button"
+                              onClick={() => setRefactorView('split')}
+                              className={`rounded-md px-3 py-1 transition-colors ${
+                                refactorView === 'split'
+                                  ? 'bg-[var(--surface-elevated)] text-slate-950 shadow-xs dark:text-white'
+                                  : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
+                              }`}
+                            >
+                              Side by side
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setRefactorView('diff')}
+                              className={`rounded-md px-3 py-1 transition-colors ${
+                                refactorView === 'diff'
+                                  ? 'bg-[var(--surface-elevated)] text-slate-950 shadow-xs dark:text-white'
+                                  : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
+                              }`}
+                            >
+                              Unified diff
+                            </button>
+                          </div>
+                        </div>
 
                         {refactorResult.changesSummary?.length > 0 && (
                           <ul className="mt-3 mb-5 space-y-1.5">
@@ -1037,18 +1117,26 @@ export function TryItPage() {
                           </ul>
                         )}
 
-                        <div className="grid gap-4 lg:grid-cols-2">
-                          <CodeBlock
-                            code={messyCode}
-                            label={`Original (${messyLang})`}
-                            maxHeightClass="max-h-[460px]"
+                        {refactorView === 'diff' ? (
+                          <CodeDiffView
+                            original={messyCode}
+                            refactored={refactorResult.refactoredCode}
+                            language={messyLang}
                           />
-                          <CodeBlock
-                            code={refactorResult.refactoredCode}
-                            label={`Cleaner version (${messyLang})`}
-                            maxHeightClass="max-h-[460px]"
-                          />
-                        </div>
+                        ) : (
+                          <div className="grid gap-4 lg:grid-cols-2">
+                            <CodeBlock
+                              code={messyCode}
+                              label={`Original (${messyLang})`}
+                              maxHeightClass="max-h-[460px]"
+                            />
+                            <CodeBlock
+                              code={refactorResult.refactoredCode}
+                              label={`Cleaner version (${messyLang})`}
+                              maxHeightClass="max-h-[460px]"
+                            />
+                          </div>
+                        )}
                       </div>
 
                       <MermaidDiagram chart={refactorResult.mermaid} />
