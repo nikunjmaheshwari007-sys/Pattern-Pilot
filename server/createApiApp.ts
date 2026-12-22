@@ -5,6 +5,7 @@ import { GoogleGenAI } from '@google/genai';
 import { z } from 'zod';
 import { ALLOWED_LANGUAGES, DESIGN_PATTERNS } from '../shared/patterns';
 import { buildOpenApiSpec } from '../shared/openapi';
+import { createAuthRouter, createUserDataRouter } from './authRouter';
 
 // Load .env.local first (if present), then .env (harmless on Vercel where env vars are injected)
 dotenv.config({ path: '.env.local' });
@@ -673,6 +674,10 @@ export function createApiApp() {
   });
 
   app.use('/api/internal', internal);
+
+  // Phone + Password / OTP authentication and owner-scoped user data routes
+  app.use('/api/auth', createAuthRouter());
+  app.use('/api/user', createUserDataRouter());
 
   // Unknown API routes return consistent JSON 404
   app.use('/api', (_req, res) => {

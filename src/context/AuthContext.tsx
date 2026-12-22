@@ -7,8 +7,15 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { onAuthStateChanged, signInWithPopup, signOut, type User } from 'firebase/auth';
+import { onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth';
 import type { SupportedLanguage } from '../../shared/patterns';
+import {
+  apiLoginEmailPassword,
+  apiLogoutEmail,
+  apiRegisterEmail,
+  setPhoneAuthToken,
+  type EmailAuthUser,
+} from '../lib/authApi';
 import { auth, googleProvider, testConnection } from '../lib/firebase';
 import {
   ensureUserProfile,
@@ -17,13 +24,24 @@ import {
 } from '../lib/userData';
 import { useToast } from './ToastContext';
 
+export interface AppUser {
+  uid: string;
+  displayName: string | null;
+  email: string | null;
+  phoneNumber: string | null;
+  photoURL: string | null;
+  provider: 'google' | 'email';
+}
+
 interface AuthContextValue {
-  user: User | null;
+  user: AppUser | null;
   profile: UserProfile | null;
   authReady: boolean;
   profileReady: boolean;
   authBusy: boolean;
   signInWithGoogle: () => Promise<void>;
+  signInWithEmailPassword: (email: string, password: string) => Promise<void>;
+  registerWithEmail: (name: string, email: string, password: string) => Promise<void>;
   signOutUser: () => Promise<void>;
   savePreferredLanguage: (language: SupportedLanguage) => Promise<void>;
 }
@@ -32,11 +50,31 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const { showToast } = useToast();
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<AppUser | null>(null);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [authReady, setAuthReady] = useState(false);
   const [profileReady, setProfileReady] = useState(false);
   const [authBusy, setAuthBusy] = useState(false);
+
+  const applyEmailSession = useCallback((token: string, emailUser: EmailAuthUser) => {
+    setPhoneAuthToken(token);
+    setUser({
+      uid: emailUser.uid,
+      displayName: emailUser.displayName,
+      email: emailUser.email,
+      phoneNumber: null,
+      photoURL: null,
+      provider: 'email',
+    });
+    setProfile({
+      uid: emailUser.uid,
+      displayName: emailUser.displayName,
+      email: emailUser.email,
+      preferredLanguage: emailUser.preferredLanguage,
+    });
+    setProfileReady(true);
+    setAuthReady(true);
+  }, []);
 
   useEffect(() => {
     void testConnection();
@@ -44,16 +82,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
-      setUser(firebaseUser);
-      setAuthReady(true);
-
       if (!firebaseUser) {
-        setProfile(null);
-        setProfileReady(false);
+        setUser((prev) => {
+          if (prev?.provider === 'email') return prev;
+          setProfile(null);
+          setProfileReady(false);
+          return null;
+        });
+        setAuthReady(true);
         return;
       }
 
+      setPhoneAuthToken(null);
+      setUser({
+        uid: firebaseUser.uid,
+        displayName: firebaseUser.displayName,
+        email: firebaseUser.email,
+        phoneNumber: firebaseUser.phoneNumber,
+        photoURL: firebaseUser.photoURL,
+        provider: 'google',
+      });
+      setAuthReady(true);
       setProfileReady(false);
+
       let cancelled = false;
       ensureUserProfile(firebaseUser)
         .then((loadedProfile) => {
@@ -107,10 +158,44 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [showToast]);
 
+  const signInWithEmailPassword = useCallback(
+    async (email: string, password: string) => {
+      setAuthBusy(true);
+      try {
+        const res = await apiLoginEmailPassword({ email, password });
+        applyEmailSession(res.token, res.user);
+        showToast('Signed in successfully.');
+      } finally {
+        setAuthBusy(false);
+      }
+    },
+    [applyEmailSession, showToast]
+  );
+
+  const registerWithEmail = useCallback(
+    async (name: string, email: string, password: string) => {
+      setAuthBusy(true);
+      try {
+        const res = await apiRegisterEmail({ name, email, password });
+        applyEmailSession(res.token, res.user);
+        showToast('Account created. Welcome!');
+      } finally {
+        setAuthBusy(false);
+      }
+    },
+    [applyEmailSession, showToast]
+  );
+
   const signOutUser = useCallback(async () => {
     setAuthBusy(true);
     try {
-      await signOut(auth);
+      if (user?.provider === 'email') {
+        await apiLogoutEmail();
+        setPhoneAuthToken(null);
+      } else {
+        await signOut(auth);
+      }
+      setUser(null);
       setProfile(null);
       setProfileReady(false);
       showToast('Signed out.');
@@ -119,7 +204,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } finally {
       setAuthBusy(false);
     }
-  }, [showToast]);
+  }, [showToast, user?.provider]);
 
   const savePreferredLanguage = useCallback(
     async (language: SupportedLanguage) => {
@@ -142,10 +227,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       profileReady,
       authBusy,
       signInWithGoogle,
+      signInWithEmailPassword,
+      registerWithEmail,
       signOutUser,
       savePreferredLanguage,
     }),
-    [user, profile, authReady, profileReady, authBusy, signInWithGoogle, signOutUser, savePreferredLanguage]
+    [
+      user,
+      profile,
+      authReady,
+      profileReady,
+      authBusy,
+      signInWithGoogle,
+      signInWithEmailPassword,
+      registerWithEmail,
+      signOutUser,
+      savePreferredLanguage,
+    ]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
