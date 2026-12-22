@@ -355,7 +355,11 @@ function isValidEmail(val: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val.trim());
 }
 
-export function LoginPage() {
+interface LoginPageProps {
+  onBackHome?: () => void;
+}
+
+export function LoginPage({ onBackHome }: LoginPageProps = {}) {
   const { signInWithGoogle, signInWithEmailPassword, registerWithEmail, authBusy } = useAuth();
   const { theme, toggleTheme } = useTheme();
 
@@ -493,14 +497,19 @@ export function LoginPage() {
             initial={{ opacity: 0, y: -6 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4, ease: PREMIUM_EASE }}
-            className="inline-flex items-center gap-2.5"
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-violet-600 to-blue-600 text-white shadow-sm shadow-violet-600/25">
-              <BrandGlyph size={17} />
-            </span>
-            <span className="font-display text-[17px] font-bold tracking-tight text-slate-950 dark:text-white">
-              PatternPilot
-            </span>
+            <button
+              type="button"
+              onClick={() => onBackHome?.()}
+              className="inline-flex items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
+            >
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-violet-600 to-blue-600 text-white shadow-sm shadow-violet-600/25">
+                <BrandGlyph size={17} />
+              </span>
+              <span className="font-display text-[17px] font-bold tracking-tight text-slate-950 dark:text-white">
+                PatternPilot
+              </span>
+            </button>
           </motion.div>
 
           <div className="lg:hidden">

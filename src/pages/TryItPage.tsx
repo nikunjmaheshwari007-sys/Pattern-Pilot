@@ -5,6 +5,8 @@ import {
   AlertTriangle,
   CheckCircle2,
   Clock,
+  Code2,
+  FileCode2,
   Info,
   Sparkles,
   ArrowRight,
@@ -22,6 +24,7 @@ import {
 import { CategoryLabel, getCategoryColorClasses } from '../components/CategoryLabel';
 import { CodeBlock } from '../components/CodeBlock';
 import { CodeDiffView } from '../components/CodeDiffView';
+import { CustomSelect, type CustomSelectOption } from '../components/CustomSelect';
 import { HelpTooltip } from '../components/HelpTooltip';
 import { HistoryDrawer } from '../components/HistoryDrawer';
 import { MermaidDiagram } from '../components/MermaidDiagram';
@@ -80,6 +83,18 @@ const TABS: { key: TabKey; label: string }[] = [
   { key: 'recommend', label: 'I have a problem' },
   { key: 'antipatterns', label: 'Messy code' },
 ];
+
+const SAMPLE_OPTIONS: CustomSelectOption<string>[] = SAMPLE_EXAMPLES.map((sample) => ({
+  value: sample.id,
+  label: sample.label.replace(/\s*\([^)]*\)\s*$/, ''),
+  meta: sample.language,
+  description: sample.hint,
+}));
+
+const LANGUAGE_OPTIONS: CustomSelectOption<SupportedLanguage>[] = ALLOWED_LANGUAGES.map((lang) => ({
+  value: lang,
+  label: lang,
+}));
 
 const SEVERITY_META = {
   low: {
@@ -502,45 +517,36 @@ export function TryItPage() {
 
   return (
     <div className="mx-auto max-w-5xl px-5 py-12 sm:px-6">
-      {/* Header + Try an example */}
-      <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+      {/* Header + Toolbar */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <AnimatedHeading
           text="Try PatternPilot"
           className="font-display text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white"
         />
 
-        <Reveal immediate delay={0.14} y={10} className="flex flex-wrap items-end gap-3 shrink-0">
-          <div>
-            <label
-              htmlFor="example-select"
-              className="mb-1 block text-xs font-medium text-slate-500 dark:text-slate-400"
-            >
-              Try an example
-            </label>
-            <select
-              id="example-select"
-              value={selectedExample}
-              onChange={(e) => handleLoadExample(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-800 shadow-sm transition-colors hover:border-violet-300 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20 sm:w-56 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
-            >
-              <option value="">Choose sample code...</option>
-              {SAMPLE_EXAMPLES.map((sample) => (
-                <option key={sample.id} value={sample.id}>
-                  {sample.label}
-                </option>
-              ))}
-            </select>
-          </div>
+        <Reveal immediate delay={0.14} y={10} className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <CustomSelect
+            id="example-select"
+            value={selectedExample}
+            onChange={(value) => handleLoadExample(value)}
+            options={SAMPLE_OPTIONS}
+            placeholder="Load sample"
+            ariaLabel="Load sample code"
+            leadingIcon={<FileCode2 className="h-4 w-4" />}
+            align="responsive"
+            className="min-w-[168px]"
+            menuClassName="w-72 sm:w-80"
+          />
 
           <button
             type="button"
             onClick={() => setHistoryOpen(true)}
-            className="inline-flex h-[42px] items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 text-sm font-semibold text-slate-800 shadow-sm transition-colors hover:border-violet-300 hover:bg-violet-50/50 whitespace-nowrap shrink-0 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-violet-700 dark:hover:bg-violet-950/40"
+            className="group inline-flex h-10 items-center gap-2 rounded-xl border border-slate-200/95 bg-[var(--surface-elevated)] px-3.5 text-sm font-medium text-slate-800 transition-colors duration-150 hover:border-slate-300 hover:bg-slate-50/80 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/35 dark:border-white/10 dark:bg-[#11131a] dark:text-slate-100 dark:hover:border-white/20 dark:hover:bg-[#151822]"
           >
-            <Clock className="h-4 w-4 text-violet-600 dark:text-violet-400" />
+            <Clock className="h-4 w-4 text-slate-400 transition-colors group-hover:text-violet-600 dark:text-slate-500 dark:group-hover:text-violet-400" />
             <span>History</span>
             {uid && historyItems.length > 0 && (
-              <span className="font-mono text-xs tabular-nums text-slate-400">
+              <span className="font-mono text-xs tabular-nums text-slate-400 dark:text-slate-500">
                 {historyItems.length}
               </span>
             )}
@@ -603,23 +609,18 @@ export function TryItPage() {
                     Paste your code
                   </label>
                   <div className="flex items-center gap-3">
-                    <label htmlFor="identify-lang" className="sr-only">
-                      Programming language
-                    </label>
-                    <select
+                    <CustomSelect
                       id="identify-lang"
+                      size="sm"
+                      align="right"
                       value={identifyLang}
-                      onChange={(e) =>
-                        handleLanguageChange(setIdentifyLang, e.target.value as SupportedLanguage)
-                      }
-                      className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-sm font-medium text-slate-800 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
-                    >
-                      {ALLOWED_LANGUAGES.map((lang) => (
-                        <option key={lang} value={lang}>
-                          {lang}
-                        </option>
-                      ))}
-                    </select>
+                      onChange={(lang) => handleLanguageChange(setIdentifyLang, lang)}
+                      options={LANGUAGE_OPTIONS}
+                      ariaLabel="Programming language"
+                      leadingIcon={<Code2 className="h-3.5 w-3.5" />}
+                      className="min-w-[132px]"
+                      menuClassName="w-40"
+                    />
                   </div>
                 </div>
 
@@ -770,21 +771,18 @@ export function TryItPage() {
                   >
                     Describe your problem in plain English
                   </label>
-                  <select
+                  <CustomSelect
                     id="recommend-lang"
+                    size="sm"
+                    align="right"
                     value={recommendLang}
-                    onChange={(e) =>
-                      handleLanguageChange(setRecommendLang, e.target.value as SupportedLanguage)
-                    }
-                    aria-label="Preferred language for example code"
-                    className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-sm font-medium text-slate-800 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
-                  >
-                    {ALLOWED_LANGUAGES.map((lang) => (
-                      <option key={lang} value={lang}>
-                        {lang}
-                      </option>
-                    ))}
-                  </select>
+                    onChange={(lang) => handleLanguageChange(setRecommendLang, lang)}
+                    options={LANGUAGE_OPTIONS}
+                    ariaLabel="Preferred language for example code"
+                    leadingIcon={<Code2 className="h-3.5 w-3.5" />}
+                    className="min-w-[132px]"
+                    menuClassName="w-40"
+                  />
                 </div>
 
                 <textarea
@@ -927,21 +925,18 @@ export function TryItPage() {
                       explanation="A common coding habit that looks quick at first, but makes code hard to read or change later."
                     />
                   </div>
-                  <select
+                  <CustomSelect
                     id="messy-lang"
+                    size="sm"
+                    align="right"
                     value={messyLang}
-                    onChange={(e) =>
-                      handleLanguageChange(setMessyLang, e.target.value as SupportedLanguage)
-                    }
-                    aria-label="Programming language"
-                    className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-sm font-medium text-slate-800 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
-                  >
-                    {ALLOWED_LANGUAGES.map((lang) => (
-                      <option key={lang} value={lang}>
-                        {lang}
-                      </option>
-                    ))}
-                  </select>
+                    onChange={(lang) => handleLanguageChange(setMessyLang, lang)}
+                    options={LANGUAGE_OPTIONS}
+                    ariaLabel="Programming language"
+                    leadingIcon={<Code2 className="h-3.5 w-3.5" />}
+                    className="min-w-[132px]"
+                    menuClassName="w-40"
+                  />
                 </div>
 
                 <textarea
@@ -962,7 +957,7 @@ export function TryItPage() {
 
                 <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
                   <p className="text-xs text-slate-500 dark:text-slate-400">
-                    Try “Messy code” in the dropdown above.
+                    Try “Messy code” from Load sample above.
                   </p>
                   <span className="font-mono text-xs tabular-nums text-slate-400">
                     {messyCode.length} / 6000
