@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   AlertCircle,
@@ -152,22 +152,28 @@ function FriendlyLoader({ message }: { message: string }) {
   );
 }
 
-export function TryItPage() {
+interface TryItPageProps {
+  search?: string;
+  onNavigate?: (path: string) => void;
+  onReplaceSearch?: (nextSearch: string) => void;
+}
+
+export function TryItPage({ search = '', onNavigate, onReplaceSearch }: TryItPageProps) {
   const { user, profile, authReady, profileReady, authBusy, signInWithGoogle, savePreferredLanguage } =
     useAuth();
   const { showToast } = useToast();
   const uid = user?.uid ?? null;
 
   const [activeTab, setActiveTab] = useState<TabKey>(() => {
-    if (typeof window === 'undefined') return 'identify';
-    const tab = new URLSearchParams(window.location.search).get('tab');
+    const params = new URLSearchParams(search || (typeof window !== 'undefined' ? window.location.search : ''));
+    const tab = params.get('tab');
     if (tab === 'identify' || tab === 'recommend' || tab === 'antipatterns') return tab;
     return 'identify';
   });
   const [selectedExample, setSelectedExample] = useState('');
   const [historyOpen, setHistoryOpen] = useState(() => {
-    if (typeof window === 'undefined') return false;
-    return new URLSearchParams(window.location.search).get('history') === '1';
+    const params = new URLSearchParams(search || (typeof window !== 'undefined' ? window.location.search : ''));
+    return params.get('history') === '1';
   });
   const [historyItems, setHistoryItems] = useState<AnalysisRecord[]>([]);
   const [historyLoading, setHistoryLoading] = useState(false);
@@ -182,8 +188,8 @@ export function TryItPage() {
 
   // Tab 2 state
   const [problemText, setProblemText] = useState(() => {
-    if (typeof window === 'undefined') return '';
-    const patternParam = new URLSearchParams(window.location.search).get('pattern');
+    const params = new URLSearchParams(search || (typeof window !== 'undefined' ? window.location.search : ''));
+    const patternParam = params.get('pattern');
     if (!patternParam) return '';
     return `Show me a practical real-world scenario where the ${patternParam} design pattern is the best choice, and include clean working example code.`;
   });
@@ -201,6 +207,28 @@ export function TryItPage() {
   const [messyResult, setMessyResult] = useState<AntiPatternsResult | null>(null);
   const [refactorLoading, setRefactorLoading] = useState(false);
   const [refactorResult, setRefactorResult] = useState<RefactorResult | null>(null);
+
+  // Sync URL query params when navigating within /app (e.g. from Command Palette or Menu)
+  useEffect(() => {
+    if (!search) return;
+    const params = new URLSearchParams(search);
+    const tab = params.get('tab');
+    if (tab === 'identify' || tab === 'recommend' || tab === 'antipatterns') {
+      setActiveTab(tab);
+    }
+    if (params.get('history') === '1') {
+      setHistoryOpen(true);
+    }
+    const patternParam = params.get('pattern');
+    if (patternParam) {
+      setActiveTab('recommend');
+      setProblemText(
+        `Show me a practical real-world scenario where the ${patternParam} design pattern is the best choice, and include clean working example code.`
+      );
+      setRecommendError(null);
+      setRecommendResult(null);
+    }
+  }, [search]);
 
   // Reset user-scoped state cleanly on sign-out or account switch
   useEffect(() => {
@@ -237,9 +265,16 @@ export function TryItPage() {
     };
   }, [authReady, profileReady, uid, showToast]);
 
-  // Apply user's saved preferred language on sign-in
+  // Apply user's saved preferred language once per sign-in (so changing one tab or loading a sample won't overwrite the others)
+  const appliedPrefUidRef = useRef<string | null>(null);
   useEffect(() => {
+    if (!uid) {
+      appliedPrefUidRef.current = null;
+      return;
+    }
     if (!profileReady || !profile?.preferredLanguage) return;
+    if (appliedPrefUidRef.current === uid) return;
+    appliedPrefUidRef.current = uid;
     setIdentifyLang(profile.preferredLanguage);
     setRecommendLang(profile.preferredLanguage);
     setMessyLang(profile.preferredLanguage);
@@ -273,6 +308,8 @@ export function TryItPage() {
   );
 
   const handleRestoreHistory = useCallback((record: AnalysisRecord) => {
+    setSelectedExample('');
+    setRefactorView('split');
     if (record.kind === 'identify') {
       setActiveTab('identify');
       setIdentifyCode(record.inputText);
@@ -358,11 +395,14 @@ export function TryItPage() {
     const contentType = res.headers.get('content-type') || '';
     const data = contentType.includes('application/json') ? await res.json().catch(() => null) : null;
     if (!res.ok) {
-      const msg =
-        data?.error?.message ||
-        (res.status === 404
-          ? 'The backend API route was not found on this deployment.'
-          : 'Something went wrong. Please try again.');
+      const isVercelProtected =
+        res.status === 401 && Boolean(data?.protection?.vercel_auth_enabled);
+      const msg = isVercelProtected
+        ? 'This preview deployment is blocked by Vercel Authentication. Open your permanent production URL to analyze code.'
+        : data?.error?.message ||
+          (res.status === 404
+            ? 'The backend API route was not found on this deployment.'
+            : 'Something went wrong. Please try again.');
       throw new Error(msg);
     }
     if (!data) {
@@ -515,6 +555,18 @@ export function TryItPage() {
     }
   };
 
+  const handleCloseHistory = useCallback(() => {
+    setHistoryOpen(false);
+    if (typeof window !== 'undefined' && window.location.search.includes('history=1')) {
+      const params = new URLSearchParams(window.location.search);
+      params.delete('history');
+      const nextStr = params.toString();
+      const nextSearch = nextStr ? `?${nextStr}` : '';
+      if (onReplaceSearch) onReplaceSearch(nextSearch);
+      else window.history.replaceState({}, '', `/app${nextSearch}`);
+    }
+  }, [onReplaceSearch]);
+
   return (
     <div className="mx-auto max-w-5xl px-5 py-12 sm:px-6">
       {/* Header + Toolbar */}
@@ -627,7 +679,10 @@ export function TryItPage() {
                 <textarea
                   id="identify-code"
                   value={identifyCode}
-                  onChange={(e) => setIdentifyCode(e.target.value)}
+                  onChange={(e) => {
+                    setIdentifyCode(e.target.value);
+                    if (selectedExample) setSelectedExample('');
+                  }}
                   onKeyDown={(e) => {
                     if ((e.metaKey || e.ctrlKey) && e.key === 'Enter' && !identifyLoading && identifyCode.trim().length >= 5) {
                       e.preventDefault();
@@ -942,7 +997,10 @@ export function TryItPage() {
                 <textarea
                   id="messy-code"
                   value={messyCode}
-                  onChange={(e) => setMessyCode(e.target.value)}
+                  onChange={(e) => {
+                    setMessyCode(e.target.value);
+                    if (selectedExample) setSelectedExample('');
+                  }}
                   onKeyDown={(e) => {
                     if ((e.metaKey || e.ctrlKey) && e.key === 'Enter' && !messyLoading && messyCode.trim().length >= 5) {
                       e.preventDefault();
@@ -1018,7 +1076,9 @@ export function TryItPage() {
                         <span>
                           {refactorLoading
                             ? 'Rewriting...'
-                            : `Refactor with ${messyResult.suggestedPattern || 'clean code'}`}
+                            : !messyResult.suggestedPattern || messyResult.suggestedPattern === 'None'
+                              ? 'Refactor to clean code'
+                              : `Refactor with ${messyResult.suggestedPattern}`}
                         </span>
                         <ArrowRight className="h-4 w-4" />
                       </button>
@@ -1146,10 +1206,14 @@ export function TryItPage() {
 
       <HistoryDrawer
         open={historyOpen}
-        onClose={() => setHistoryOpen(false)}
+        onClose={handleCloseHistory}
         signedIn={Boolean(uid)}
         authBusy={authBusy}
-        onSignIn={() => void signInWithGoogle()}
+        onSignIn={() => {
+          setHistoryOpen(false);
+          if (onNavigate) onNavigate('/login');
+          else void signInWithGoogle();
+        }}
         items={historyItems}
         loading={historyLoading}
         onSelect={handleRestoreHistory}

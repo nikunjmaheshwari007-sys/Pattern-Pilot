@@ -28,6 +28,7 @@ function AppShell() {
   const [currentPath, setCurrentPath] = useState<string>(() =>
     normalizePath(window.location.pathname)
   );
+  const [routeSearch, setRouteSearch] = useState<string>(() => window.location.search);
   const [commandOpen, setCommandOpen] = useState(false);
   const [showLoader, setShowLoader] = useState(true);
 
@@ -38,6 +39,7 @@ function AppShell() {
   useEffect(() => {
     const onPopState = () => {
       setCurrentPath(normalizePath(window.location.pathname));
+      setRouteSearch(window.location.search);
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
@@ -48,6 +50,7 @@ function AppShell() {
     if (authReady && user && currentPath === '/login') {
       window.history.replaceState({}, '', '/');
       setCurrentPath('/');
+      setRouteSearch('');
       window.scrollTo({ top: 0 });
     }
   }, [authReady, user, currentPath]);
@@ -55,21 +58,48 @@ function AppShell() {
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-        if (currentPath === '/login') return;
+        if (currentPath === '/login' && !user) return;
         e.preventDefault();
         setCommandOpen((prev) => !prev);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [currentPath]);
+  }, [currentPath, user]);
 
-  const navigate = (target: string) => {
-    const [pathname] = target.split('?');
-    window.history.pushState({}, '', target);
-    setCurrentPath(normalizePath(pathname));
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+  const navigate = useCallback(
+    (target: string) => {
+      const qIndex = target.indexOf('?');
+      const pathname = qIndex >= 0 ? target.slice(0, qIndex) : target;
+      const search = qIndex >= 0 ? target.slice(qIndex) : '';
+      const normalized = normalizePath(pathname);
+
+      // Avoid sending already-signed-in users to /login
+      if (normalized === '/login' && user) {
+        window.history.pushState({}, '', '/');
+        setCurrentPath('/');
+        setRouteSearch('');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      window.history.pushState({}, '', `${normalized}${search}`);
+      setCurrentPath(normalized);
+      setRouteSearch(search);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+    [user]
+  );
+
+  const replaceSearch = useCallback((nextSearch: string) => {
+    setRouteSearch(nextSearch);
+    const url = `${window.location.pathname}${nextSearch}`;
+    window.history.replaceState({}, '', url);
+  }, []);
+
+  const handleCloseCommand = useCallback(() => {
+    setCommandOpen(false);
+  }, []);
 
   return (
     <>
@@ -110,9 +140,21 @@ function AppShell() {
                 transition={{ duration: 0.28, ease: PREMIUM_EASE }}
               >
                 {currentPath === '/' && <HomePage onNavigate={navigate} />}
-                {currentPath === '/app' && <TryItPage />}
+                {currentPath === '/app' && (
+                  <TryItPage
+                    search={routeSearch}
+                    onNavigate={navigate}
+                    onReplaceSearch={replaceSearch}
+                  />
+                )}
                 {currentPath === '/docs' && <DocsPage />}
-                {currentPath === '/patterns' && <PatternsPage onNavigate={navigate} />}
+                {currentPath === '/patterns' && (
+                  <PatternsPage
+                    search={routeSearch}
+                    onNavigate={navigate}
+                    onReplaceSearch={replaceSearch}
+                  />
+                )}
               </motion.div>
             </AnimatePresence>
           </main>
@@ -120,7 +162,7 @@ function AppShell() {
           <Footer onNavigate={navigate} />
           <CommandPalette
             open={commandOpen}
-            onClose={() => setCommandOpen(false)}
+            onClose={handleCloseCommand}
             onNavigate={navigate}
           />
         </div>

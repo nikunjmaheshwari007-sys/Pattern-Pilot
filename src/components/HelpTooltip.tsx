@@ -8,43 +8,78 @@ interface HelpTooltipProps {
 }
 
 export function HelpTooltip({ label, explanation }: HelpTooltipProps) {
-  const [open, setOpen] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const [pinned, setPinned] = useState(false);
+  const [align, setAlign] = useState<'center' | 'left' | 'right'>('center');
+  const open = hovered || focused || pinned;
   const id = useId();
   const wrapperRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     if (!open) return;
+
+    const updateAlign = () => {
+      const el = wrapperRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const tooltipHalfWidth = 128; // w-60 (240px) + small viewport gutter
+      if (rect.left + rect.width / 2 < tooltipHalfWidth) {
+        setAlign('left');
+      } else if (window.innerWidth - (rect.left + rect.width / 2) < tooltipHalfWidth) {
+        setAlign('right');
+      } else {
+        setAlign('center');
+      }
+    };
+
+    updateAlign();
     const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
+      if (e.key === 'Escape') {
+        setPinned(false);
+        setHovered(false);
+        setFocused(false);
+      }
     };
     const handleClickOutside = (e: MouseEvent) => {
       if (wrapperRef.current && !wrapperRef.current.contains(e.target as Node)) {
-        setOpen(false);
+        setPinned(false);
+        setHovered(false);
+        setFocused(false);
       }
     };
+    window.addEventListener('resize', updateAlign);
     document.addEventListener('keydown', handleKey);
     document.addEventListener('mousedown', handleClickOutside);
     return () => {
+      window.removeEventListener('resize', updateAlign);
       document.removeEventListener('keydown', handleKey);
       document.removeEventListener('mousedown', handleClickOutside);
     };
   }, [open]);
 
+  const positionClass =
+    align === 'left'
+      ? 'left-0'
+      : align === 'right'
+        ? 'right-0'
+        : 'left-1/2 -translate-x-1/2';
+
   return (
     <span
       ref={wrapperRef}
       className="relative inline-flex items-center align-middle"
-      onMouseEnter={() => setOpen(true)}
-      onMouseLeave={() => setOpen(false)}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
     >
       <button
         type="button"
         aria-label={`What does ${label} mean?`}
         aria-describedby={open ? id : undefined}
         aria-expanded={open}
-        onClick={() => setOpen((v) => !v)}
-        onFocus={() => setOpen(true)}
-        onBlur={() => setOpen(false)}
+        onClick={() => setPinned((prev) => !prev)}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
         className="ml-1.5 inline-flex h-5 w-5 items-center justify-center rounded-full text-slate-400 transition-colors hover:text-violet-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 dark:text-slate-500 dark:hover:text-violet-400"
       >
         <HelpCircle className="h-3.5 w-3.5" />
@@ -58,7 +93,7 @@ export function HelpTooltip({ label, explanation }: HelpTooltipProps) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 4 }}
             transition={{ duration: 0.14 }}
-            className="absolute bottom-full left-1/2 z-40 mb-2 w-60 -translate-x-1/2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-left text-xs font-normal leading-relaxed text-slate-600 shadow-lg dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+            className={`absolute bottom-full z-40 mb-2 w-60 max-w-[calc(100vw-2rem)] rounded-xl border border-slate-200 bg-white px-3 py-2 text-left text-xs font-normal leading-relaxed text-slate-600 shadow-lg dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 ${positionClass}`}
           >
             <strong className="mb-0.5 block font-semibold text-slate-900 dark:text-white">
               {label}

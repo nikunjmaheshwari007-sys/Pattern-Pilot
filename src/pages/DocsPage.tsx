@@ -205,7 +205,8 @@ function buildRequestSnippet(endpoint: EndpointDoc, lang: SnippetLang, origin: s
     }
     if (endpoint.method === 'POST' && endpoint.bodyExample) {
       lines.push(`  -H "Content-Type: application/json"`);
-      lines.push(`  -d '${endpoint.bodyExample.replace(/\n\s*/g, ' ')}'`);
+      const safeBody = endpoint.bodyExample.replace(/\n\s*/g, ' ').replace(/'/g, "'\\''");
+      lines.push(`  -d '${safeBody}'`);
     }
     return lines.join(' \\\n');
   }

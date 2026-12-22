@@ -9,6 +9,7 @@ import {
   Code2,
   Home,
   Lightbulb,
+  LogIn,
   LogOut,
   Moon,
   Search,
@@ -63,24 +64,38 @@ export function CommandPalette({ open, onClose, onNavigate }: CommandPaletteProp
     ];
 
     const actions: CommandItem[] = [
-      {
-        id: 'act-history',
-        group: 'Quick actions',
-        label: 'Open saved history',
-        subtitle: 'Revisit your past analyses',
-        keywords: 'past recent analyses logs',
-        icon: Clock,
-        action: go('/app?history=1'),
-      },
-      {
-        id: 'act-saved-patterns',
-        group: 'Quick actions',
-        label: 'View saved patterns',
-        subtitle: 'Your bookmarked patterns',
-        keywords: 'bookmarks favorites',
-        icon: Bookmark,
-        action: go('/patterns?saved=1'),
-      },
+      ...(user
+        ? [
+            {
+              id: 'act-history',
+              group: 'Quick actions' as const,
+              label: 'Open saved history',
+              subtitle: 'Revisit your past analyses',
+              keywords: 'past recent analyses logs',
+              icon: Clock,
+              action: go('/app?history=1'),
+            },
+            {
+              id: 'act-saved-patterns',
+              group: 'Quick actions' as const,
+              label: 'View saved patterns',
+              subtitle: 'Your bookmarked patterns',
+              keywords: 'bookmarks favorites',
+              icon: Bookmark,
+              action: go('/patterns?saved=1'),
+            },
+          ]
+        : [
+            {
+              id: 'act-signin',
+              group: 'Quick actions' as const,
+              label: 'Sign in',
+              subtitle: 'Save history & bookmark patterns',
+              keywords: 'login account register google',
+              icon: LogIn,
+              action: go('/login'),
+            },
+          ]),
       {
         id: 'act-theme',
         group: 'Quick actions',

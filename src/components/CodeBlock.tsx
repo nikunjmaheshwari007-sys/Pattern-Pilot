@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Check, Copy } from 'lucide-react';
 import { useToast } from '../context/ToastContext';
 
@@ -10,14 +10,25 @@ interface CodeBlockProps {
 
 export function CodeBlock({ code, label, maxHeightClass = 'max-h-[420px]' }: CodeBlockProps) {
   const [copied, setCopied] = useState(false);
+  const timerRef = useRef<number | null>(null);
   const { showToast } = useToast();
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    };
+  }, []);
 
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(code);
       setCopied(true);
       showToast('Copied!');
-      window.setTimeout(() => setCopied(false), 1800);
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+      timerRef.current = window.setTimeout(() => {
+        timerRef.current = null;
+        setCopied(false);
+      }, 1800);
     } catch {
       showToast('Could not copy automatically. Please select and copy.', 'error');
     }

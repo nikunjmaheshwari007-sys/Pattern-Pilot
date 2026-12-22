@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Search, X, CheckCircle2, ArrowUpRight, Bookmark, Sparkles } from 'lucide-react';
@@ -18,18 +18,19 @@ const CATEGORY_ORDER: PatternCategory[] = ['Creational', 'Structural', 'Behavior
 type FilterOption = 'All' | 'Saved' | PatternCategory;
 
 interface PatternsPageProps {
+  search?: string;
   onNavigate?: (path: string) => void;
+  onReplaceSearch?: (nextSearch: string) => void;
 }
 
-export function PatternsPage({ onNavigate }: PatternsPageProps) {
+export function PatternsPage({ search = '', onNavigate, onReplaceSearch }: PatternsPageProps) {
   const { user, authReady, profileReady, signInWithGoogle } = useAuth();
   const { showToast } = useToast();
   const uid = user?.uid ?? null;
 
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<FilterOption>(() => {
-    if (typeof window === 'undefined') return 'All';
-    const params = new URLSearchParams(window.location.search);
+    const params = new URLSearchParams(search || (typeof window !== 'undefined' ? window.location.search : ''));
     if (params.get('saved') === '1') return 'Saved';
     const param = params.get('category');
     if (param === 'Creational' || param === 'Structural' || param === 'Behavioral') {
@@ -38,13 +39,52 @@ export function PatternsPage({ onNavigate }: PatternsPageProps) {
     return 'All';
   });
   const [selected, setSelected] = useState<DesignPattern | null>(() => {
-    if (typeof window === 'undefined') return null;
-    const patId = new URLSearchParams(window.location.search).get('pattern');
+    const params = new URLSearchParams(search || (typeof window !== 'undefined' ? window.location.search : ''));
+    const patId = params.get('pattern');
     if (!patId) return null;
     return DESIGN_PATTERNS.find((p) => p.id === patId) ?? null;
   });
   const [bookmarkedIds, setBookmarkedIds] = useState<Set<string>>(() => new Set());
   const [bookmarkBusyId, setBookmarkBusyId] = useState<string | null>(null);
+
+  const prevSearchRef = useRef(search);
+
+  // Sync URL query params when navigating within /patterns (e.g. from Command Palette or Menu)
+  useEffect(() => {
+    const prevSearch = prevSearchRef.current;
+    prevSearchRef.current = search;
+
+    const params = new URLSearchParams(search);
+    if (params.get('saved') === '1') {
+      setFilter(uid ? 'Saved' : 'All');
+    } else {
+      const cat = params.get('category');
+      if (cat === 'Creational' || cat === 'Structural' || cat === 'Behavioral') {
+        setFilter(cat);
+      } else if (prevSearch !== search) {
+        setFilter('All');
+      }
+    }
+    const patId = params.get('pattern');
+    if (patId) {
+      const match = DESIGN_PATTERNS.find((p) => p.id === patId) ?? null;
+      if (match) setSelected(match);
+    } else if (prevSearch !== search) {
+      setSelected(null);
+    }
+  }, [search, uid]);
+
+  const closeDrawer = useCallback(() => {
+    setSelected(null);
+    if (typeof window !== 'undefined' && window.location.search.includes('pattern=')) {
+      const params = new URLSearchParams(window.location.search);
+      params.delete('pattern');
+      const nextStr = params.toString();
+      const nextSearch = nextStr ? `?${nextStr}` : '';
+      if (onReplaceSearch) onReplaceSearch(nextSearch);
+      else window.history.replaceState({}, '', `/patterns${nextSearch}`);
+    }
+  }, [onReplaceSearch]);
 
   useEffect(() => {
     if (!authReady) return;
@@ -75,8 +115,10 @@ export function PatternsPage({ onNavigate }: PatternsPageProps) {
 
   const handleToggleBookmark = async (pattern: DesignPattern) => {
     if (!uid || !profileReady) {
-      showToast('Sign in with Google to save patterns to your account.');
-      void signInWithGoogle();
+      showToast('Sign in to save patterns to your account.', 'info');
+      setSelected(null);
+      if (onNavigate) onNavigate('/login');
+      else void signInWithGoogle();
       return;
     }
 
@@ -101,7 +143,7 @@ export function PatternsPage({ onNavigate }: PatternsPageProps) {
   useEffect(() => {
     if (!selected) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setSelected(null);
+      if (e.key === 'Escape') closeDrawer();
     };
     const prevOverflow = document.body.style.overflow;
     const prevPaddingRight = document.body.style.paddingRight;
@@ -118,7 +160,7 @@ export function PatternsPage({ onNavigate }: PatternsPageProps) {
       document.body.style.paddingRight = prevPaddingRight;
       document.removeEventListener('keydown', onKeyDown);
     };
-  }, [selected]);
+  }, [selected, closeDrawer]);
 
   const counts = useMemo(() => {
     const map: Record<FilterOption, number> = {
@@ -332,7 +374,7 @@ export function PatternsPage({ onNavigate }: PatternsPageProps) {
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.22 }}
-                  onClick={() => setSelected(null)}
+                  onClick={closeDrawer}
                   className="absolute inset-0 bg-slate-950/45 backdrop-blur-xs"
                 />
                 <motion.aside
@@ -381,7 +423,7 @@ export function PatternsPage({ onNavigate }: PatternsPageProps) {
                         </button>
                         <button
                           type="button"
-                          onClick={() => setSelected(null)}
+                          onClick={closeDrawer}
                           aria-label="Close pattern details"
                           className="rounded-lg p-2 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-950 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
                         >

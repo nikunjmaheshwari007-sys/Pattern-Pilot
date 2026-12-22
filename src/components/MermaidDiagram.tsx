@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import DOMPurify from 'dompurify';
@@ -22,8 +22,15 @@ export function MermaidDiagram({ chart, title = 'Pattern structure diagram' }: M
   const [zoom, setZoom] = useState(1);
   const [fullscreen, setFullscreen] = useState(false);
   const [copied, setCopied] = useState(false);
+  const copyTimerRef = useRef<number | null>(null);
   const rawId = useId();
   const safeId = `mermaid-${rawId.replace(/[^a-zA-Z0-9_-]/g, '')}`;
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -46,6 +53,7 @@ export function MermaidDiagram({ chart, title = 'Pattern structure diagram' }: M
     }
 
     (async () => {
+      const renderId = `${safeId}-${Date.now()}`;
       try {
         const mermaidModule = await import('mermaid');
         const mermaid = mermaidModule.default;
@@ -56,7 +64,7 @@ export function MermaidDiagram({ chart, title = 'Pattern structure diagram' }: M
           fontFamily: 'Inter, system-ui, sans-serif',
         });
 
-        const { svg: rendered } = await mermaid.render(`${safeId}-${Date.now()}`, cleaned);
+        const { svg: rendered } = await mermaid.render(renderId, cleaned);
         const sanitized = DOMPurify.sanitize(rendered, {
           USE_PROFILES: { svg: true, svgFilters: true },
           ADD_TAGS: ['foreignObject'],
@@ -66,6 +74,8 @@ export function MermaidDiagram({ chart, title = 'Pattern structure diagram' }: M
           setZoom(1);
         }
       } catch {
+        document.getElementById(`d${renderId}`)?.remove();
+        document.getElementById(renderId)?.remove();
         if (!cancelled) {
           setSvg(null);
         }
@@ -101,7 +111,11 @@ export function MermaidDiagram({ chart, title = 'Pattern structure diagram' }: M
     try {
       await navigator.clipboard.writeText(svg);
       setCopied(true);
-      window.setTimeout(() => setCopied(false), 1600);
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = window.setTimeout(() => {
+        copyTimerRef.current = null;
+        setCopied(false);
+      }, 1600);
     } catch {
       // Ignore clipboard failures
     }
@@ -175,11 +189,10 @@ export function MermaidDiagram({ chart, title = 'Pattern structure diagram' }: M
         <div className="overflow-auto rounded-lg bg-slate-50 p-4 dark:bg-slate-950">
           <div
             style={{
-              transform: `scale(${zoom})`,
-              transformOrigin: 'top center',
-              transition: 'transform 180ms cubic-bezier(0.22, 1, 0.36, 1)',
+              width: `${Math.round(zoom * 100)}%`,
+              transition: 'width 180ms cubic-bezier(0.22, 1, 0.36, 1)',
             }}
-            className="mermaid-svg-wrap"
+            className="mermaid-svg-wrap mx-auto min-w-[280px]"
             // Safe: sanitized strictly via DOMPurify SVG profile from Mermaid strict-mode output
             dangerouslySetInnerHTML={{ __html: svg }}
           />
@@ -256,11 +269,10 @@ export function MermaidDiagram({ chart, title = 'Pattern structure diagram' }: M
                   <div className="flex-1 overflow-auto bg-slate-50 p-6 sm:p-10 dark:bg-slate-950">
                     <div
                       style={{
-                        transform: `scale(${zoom})`,
-                        transformOrigin: 'top center',
-                        transition: 'transform 180ms cubic-bezier(0.22, 1, 0.36, 1)',
+                        width: `${Math.round(zoom * 100)}%`,
+                        transition: 'width 180ms cubic-bezier(0.22, 1, 0.36, 1)',
                       }}
-                      className="mermaid-svg-wrap"
+                      className="mermaid-svg-wrap mx-auto min-w-[280px]"
                       dangerouslySetInnerHTML={{ __html: svg }}
                     />
                   </div>

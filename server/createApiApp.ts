@@ -66,6 +66,18 @@ function isValidApiKey(candidate: string): boolean {
 
 // In-memory sliding-window rate limiter (20 requests / minute per bucket)
 const rateBuckets = new Map<string, number[]>();
+const RATE_BUCKET_PRUNE_THRESHOLD = 500;
+
+function pruneExpiredBuckets(cutoff: number) {
+  for (const [key, list] of rateBuckets) {
+    const fresh = list.filter((t) => t > cutoff);
+    if (fresh.length === 0) {
+      rateBuckets.delete(key);
+    } else if (fresh.length !== list.length) {
+      rateBuckets.set(key, fresh);
+    }
+  }
+}
 
 function checkRateLimit(bucketKey: string): {
   allowed: boolean;
@@ -74,6 +86,9 @@ function checkRateLimit(bucketKey: string): {
 } {
   const now = Date.now();
   const cutoff = now - RATE_LIMIT_WINDOW_MS;
+  if (rateBuckets.size >= RATE_BUCKET_PRUNE_THRESHOLD) {
+    pruneExpiredBuckets(cutoff);
+  }
   const timestamps = (rateBuckets.get(bucketKey) || []).filter((t) => t > cutoff);
 
   if (timestamps.length >= RATE_LIMIT_MAX) {
@@ -539,7 +554,8 @@ function requireApiKey(req: Request, res: Response, next: NextFunction) {
     );
   }
 
-  const limit = checkRateLimit(`key:${apiKey}`);
+  const keyDigest = crypto.createHash('sha256').update(apiKey).digest('hex').slice(0, 16);
+  const limit = checkRateLimit(`key:${keyDigest}`);
   res.setHeader('X-RateLimit-Limit', String(RATE_LIMIT_MAX));
   res.setHeader('X-RateLimit-Remaining', String(limit.remaining));
 

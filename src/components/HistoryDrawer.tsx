@@ -148,7 +148,7 @@ export function HistoryDrawer({
                     className="mt-5 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:opacity-95 disabled:opacity-60"
                   >
                     <LogIn className="h-4 w-4" />
-                    <span>{authBusy ? 'Signing in...' : 'Sign in with Google'}</span>
+                    <span>Sign in</span>
                   </button>
                 </div>
               ) : (

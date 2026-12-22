@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Copy } from 'lucide-react';
 
 interface DiffLine {
@@ -71,15 +71,26 @@ interface CodeDiffViewProps {
 
 export function CodeDiffView({ original, refactored, language }: CodeDiffViewProps) {
   const [copied, setCopied] = useState(false);
+  const timerRef = useRef<number | null>(null);
   const lines = useMemo(() => computeLineDiff(original, refactored), [original, refactored]);
   const addedCount = useMemo(() => lines.filter((l) => l.type === 'add').length, [lines]);
   const removedCount = useMemo(() => lines.filter((l) => l.type === 'remove').length, [lines]);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    };
+  }, []);
 
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(refactored);
       setCopied(true);
-      window.setTimeout(() => setCopied(false), 1600);
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+      timerRef.current = window.setTimeout(() => {
+        timerRef.current = null;
+        setCopied(false);
+      }, 1600);
     } catch {
       // Ignore clipboard failures
     }

@@ -87,8 +87,12 @@ function mapFirebaseAuthError(error: unknown): string {
       return 'This account has been disabled.';
     case 'auth/operation-not-allowed':
       return 'Email/password sign-in is not enabled in Firebase Console yet.';
-    case 'auth/unauthorized-domain':
-      return `Add ${window.location.hostname} to Firebase Authorized Domains to enable sign-in here.`;
+    case 'auth/unauthorized-domain': {
+      const host = window.location.hostname;
+      return host.endsWith('.vercel.app') && host.split('-').length > 3
+        ? 'This is a temporary Vercel preview URL. Open your permanent production domain (or add this hostname to Firebase Authorized Domains).'
+        : `Add ${host} to Firebase Authorized Domains to enable sign-in here.`;
+    }
     case 'auth/network-request-failed':
       return 'Network error. Please check your connection and try again.';
     default:
@@ -175,10 +179,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return;
       }
       if (code === 'auth/unauthorized-domain') {
-        showToast(
-          `Add ${window.location.hostname} to Firebase Authorized Domains to enable sign-in here.`,
-          'error'
-        );
+        showToast(mapFirebaseAuthError(error), 'error');
         return;
       }
       showToast('Could not sign in right now. Please try again.', 'error');

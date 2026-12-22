@@ -64,12 +64,21 @@ export function CustomSelect<T extends string = string>({
         triggerRef.current?.focus();
       }
     };
+    const onFocusOut = (e: FocusEvent) => {
+      const next = e.relatedTarget as Node | null;
+      if (next && containerRef.current && !containerRef.current.contains(next)) {
+        setOpen(false);
+      }
+    };
 
     document.addEventListener('mousedown', onPointerDown);
     document.addEventListener('keydown', onKeyDown);
+    const containerEl = containerRef.current;
+    containerEl?.addEventListener('focusout', onFocusOut);
     return () => {
       document.removeEventListener('mousedown', onPointerDown);
       document.removeEventListener('keydown', onKeyDown);
+      containerEl?.removeEventListener('focusout', onFocusOut);
     };
   }, [open, options, value]);
 
