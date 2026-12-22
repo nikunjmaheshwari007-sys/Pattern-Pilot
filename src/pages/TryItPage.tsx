@@ -317,10 +317,20 @@ export function TryItPage() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
     });
-    const data = await res.json().catch(() => null);
+    const contentType = res.headers.get('content-type') || '';
+    const data = contentType.includes('application/json') ? await res.json().catch(() => null) : null;
     if (!res.ok) {
-      const msg = data?.error?.message || 'Something went wrong. Please try again.';
+      const msg =
+        data?.error?.message ||
+        (res.status === 404
+          ? 'The backend API route was not found on this deployment.'
+          : 'Something went wrong. Please try again.');
       throw new Error(msg);
+    }
+    if (!data) {
+      throw new Error(
+        'The server did not return analysis data. Make sure the backend API is deployed and GEMINI_API_KEY is set.'
+      );
     }
     return data as T;
   }
