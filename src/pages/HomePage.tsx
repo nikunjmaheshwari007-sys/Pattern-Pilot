@@ -238,7 +238,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
       </section>
 
       {/* 2. Interactive Expanding Pattern Families */}
-      <section className="mx-auto max-w-6xl px-5 py-16 sm:px-6 lg:py-20">
+      <section className="mx-auto max-w-6xl px-5 pt-12 pb-10 sm:px-6 lg:pt-14 lg:pb-12">
         <div
           onMouseLeave={() => setActiveFamily(null)}
           className="flex flex-col gap-4 lg:flex-row lg:items-stretch"
@@ -316,43 +316,49 @@ export function HomePage({ onNavigate }: HomePageProps) {
         </div>
       </section>
 
-      {/* 3. Asymmetric Editorial Story (inverted image/text rhythm) */}
-      <section className="mx-auto max-w-6xl px-5 py-24 sm:px-6">
-        <div className="grid items-center gap-12 lg:grid-cols-12">
-          <Reveal className="lg:col-span-5">
-            <h2 className="font-display text-3xl font-extrabold leading-tight tracking-[-0.025em] text-slate-950 [text-wrap:balance] sm:text-4xl dark:text-white">
-              What is a design pattern?
-            </h2>
-            <p className="mt-5 text-lg leading-relaxed text-slate-600 dark:text-slate-300">
-              Like a <strong className="font-semibold text-slate-950 dark:text-white">reusable recipe</strong>, a design pattern is a proven blueprint programmers adapt to solve common problems cleanly.
-            </p>
-          </Reveal>
-
-          <Reveal delay={0.1} className="lg:col-span-7">
-            <div className="overflow-hidden rounded-2xl border hairline-rule bg-[var(--surface-elevated)] shadow-sm">
-              <motion.img
-                whileHover={{ scale: 1.03 }}
-                transition={{ duration: 0.5, ease: PREMIUM_EASE }}
-                src="/src/assets/images/analogy_blueprint_desk_1797783683195.jpg"
-                alt="Overhead view of reusable geometric drafting stencils arranged neatly beside a blank notebook"
-                referrerPolicy="no-referrer"
-                className="aspect-[16/10] w-full object-cover"
+      {/* 3. Asymmetric Editorial Story (paired neatly beneath family cards) */}
+      <section className="mx-auto max-w-6xl px-5 pb-14 sm:px-6 lg:pb-16">
+        <div className="border-t hairline-rule pt-10 lg:pt-12">
+          <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-10">
+            <Reveal className="lg:col-span-5">
+              <div
+                aria-hidden="true"
+                className="mb-5 h-0.5 w-10 rounded-full bg-gradient-to-r from-violet-600 to-blue-500"
               />
-            </div>
-          </Reveal>
+              <h2 className="font-display text-3xl font-extrabold leading-tight tracking-[-0.025em] text-slate-950 [text-wrap:balance] sm:text-4xl dark:text-white">
+                What is a design pattern?
+              </h2>
+              <p className="mt-4 max-w-md text-base leading-relaxed text-slate-600 sm:text-lg dark:text-slate-300">
+                Like a <strong className="font-semibold text-slate-950 dark:text-white">reusable recipe</strong>, a design pattern is a proven blueprint programmers adapt to solve common problems cleanly.
+              </p>
+            </Reveal>
+
+            <Reveal delay={0.08} className="lg:col-span-7">
+              <div className="overflow-hidden rounded-2xl border hairline-rule bg-[var(--surface-elevated)] shadow-sm">
+                <motion.img
+                  whileHover={{ scale: 1.03 }}
+                  transition={{ duration: 0.5, ease: PREMIUM_EASE }}
+                  src="/src/assets/images/analogy_blueprint_desk_1797783683195.jpg"
+                  alt="Overhead view of reusable geometric drafting stencils arranged neatly beside a blank notebook"
+                  referrerPolicy="no-referrer"
+                  className="aspect-[16/9] w-full object-cover"
+                />
+              </div>
+            </Reveal>
+          </div>
         </div>
       </section>
 
       {/* 4. Ruled Horizontal Steps (no generic card grid) */}
       <section className="border-y hairline-rule bg-[var(--surface-subtle)]/70">
-        <div className="mx-auto max-w-6xl px-5 py-20 sm:px-6">
+        <div className="mx-auto max-w-6xl px-5 py-16 sm:px-6 lg:py-[72px]">
           <Reveal>
             <h2 className="font-display text-3xl font-extrabold tracking-[-0.025em] text-slate-950 dark:text-white">
               How it works
             </h2>
           </Reveal>
 
-          <div className="mt-12 grid gap-10 md:grid-cols-3 md:gap-8">
+          <div className="mt-10 grid gap-10 md:grid-cols-3 md:gap-8">
             {STEPS.map((step, index) => (
               <div key={step.number} className="relative pt-6">
                 <motion.div
@@ -386,8 +392,8 @@ export function HomePage({ onNavigate }: HomePageProps) {
       </section>
 
       {/* 5. Interactive Mode Ledger (replaces 2x2 icon card boxes) */}
-      <section className="mx-auto max-w-6xl px-5 py-24 sm:px-6">
-        <div className="grid gap-12 lg:grid-cols-12">
+      <section className="mx-auto max-w-6xl px-5 py-16 sm:px-6 lg:py-20">
+        <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
           <Reveal className="lg:col-span-4">
             <h2 className="font-display text-3xl font-extrabold tracking-[-0.025em] text-slate-950 dark:text-white">
               Inside PatternPilot
