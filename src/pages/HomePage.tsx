@@ -3,6 +3,8 @@ import { motion, useScroll, useTransform } from 'framer-motion';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { CATEGORY_META, type PatternCategory } from '../../shared/patterns';
 import { MaskedWord, PREMIUM_EASE, Reveal } from '../components/MotionPrimitives';
+import { InteractiveDraftingGrid } from '../components/InteractiveDraftingGrid';
+import { HeroBlueprintStage } from '../components/HeroBlueprintStage';
 
 interface HomePageProps {
   onNavigate: (path: string) => void;
@@ -158,7 +160,8 @@ export function HomePage({ onNavigate }: HomePageProps) {
     <div className="bg-[var(--surface-canvas)]">
       {/* 1. Architectural Split Hero */}
       <section ref={heroRef} className="relative overflow-hidden border-b hairline-rule bg-drafting-grid">
-        <div className="mx-auto grid max-w-6xl items-end gap-12 px-5 pt-16 pb-14 sm:px-6 lg:grid-cols-12 lg:gap-10 lg:pt-24 lg:pb-20">
+        <InteractiveDraftingGrid containerRef={heroRef} />
+        <div className="relative z-10 mx-auto grid max-w-6xl items-center gap-12 px-5 pt-14 pb-14 sm:px-6 lg:grid-cols-12 lg:gap-10 lg:pt-20 lg:pb-20">
           <div className="lg:col-span-6 lg:pb-4">
             <h1 className="font-display text-[clamp(2.4rem,4.4vw,3.75rem)] font-extrabold leading-[1.15] tracking-[-0.03em] text-slate-950 dark:text-white">
               <span className="block">
@@ -212,28 +215,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
             </Reveal>
           </div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 28, scale: 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ duration: 0.72, delay: 0.14, ease: PREMIUM_EASE }}
-            className="lg:col-span-6"
-          >
-            <div className="overflow-hidden rounded-2xl border hairline-rule bg-[var(--surface-elevated)] shadow-xl shadow-slate-900/5 dark:shadow-black/40">
-              <div className="overflow-hidden">
-                <motion.img
-                  style={{ y: imageY, scale: imageScale }}
-                  src="/src/assets/images/hero_pattern_blueprint_1797783681922.jpg"
-                  alt="Isometric illustration of interlocking geometric blocks representing reusable software design patterns"
-                  referrerPolicy="no-referrer"
-                  className="aspect-[16/10] w-full object-cover will-change-transform"
-                />
-              </div>
-              <div className="flex items-center justify-between border-t hairline-rule px-5 py-3 text-xs text-slate-500 dark:text-slate-400">
-                <span className="font-mono tabular-nums">23 GoF patterns</span>
-                <span>Python · Java · JavaScript · C++</span>
-              </div>
-            </div>
-          </motion.div>
+          <HeroBlueprintStage imageY={imageY} imageScale={imageScale} />
         </div>
       </section>
 
