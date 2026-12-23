@@ -5,6 +5,7 @@ import { MaskedWord, PREMIUM_EASE, Reveal } from '../components/MotionPrimitives
 import { InteractiveDraftingGrid } from '../components/InteractiveDraftingGrid';
 import { HeroBlueprintStage } from '../components/HeroBlueprintStage';
 import { PatternFamilyCards } from '../components/PatternFamilyCards';
+import { PatternBlueprintShowcase } from '../components/PatternBlueprintShowcase';
 
 interface HomePageProps {
   onNavigate: (path: string) => void;
@@ -134,34 +135,23 @@ export function HomePage({ onNavigate }: HomePageProps) {
 
       {/* 3. Asymmetric Editorial Story (paired neatly beneath family cards) */}
       <section className="mx-auto max-w-6xl px-5 pb-14 sm:px-6 lg:pb-16">
-        <div className="border-t hairline-rule pt-10 lg:pt-12">
-          <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-10">
-            <Reveal className="lg:col-span-5">
-              <div
-                aria-hidden="true"
-                className="mb-5 h-0.5 w-10 rounded-full bg-gradient-to-r from-violet-600 to-blue-500"
-              />
-              <h2 className="font-display text-3xl font-extrabold leading-tight tracking-[-0.025em] text-slate-950 [text-wrap:balance] sm:text-4xl dark:text-white">
-                What is a design pattern?
-              </h2>
-              <p className="mt-4 max-w-md text-base leading-relaxed text-slate-600 sm:text-lg dark:text-slate-300">
-                Like a <strong className="font-semibold text-slate-950 dark:text-white">reusable recipe</strong>, a design pattern is a proven blueprint programmers adapt to solve common problems cleanly.
-              </p>
-            </Reveal>
+        <div className="border-t hairline-rule pt-12 lg:pt-14">
+          <Reveal className="max-w-2xl">
+            <div
+              aria-hidden="true"
+              className="mb-5 h-0.5 w-10 rounded-full bg-gradient-to-r from-violet-600 to-blue-500"
+            />
+            <h2 className="font-display text-3xl font-extrabold leading-tight tracking-[-0.025em] text-slate-950 [text-wrap:balance] sm:text-4xl dark:text-white">
+              What is a design pattern?
+            </h2>
+            <p className="mt-4 text-base leading-relaxed text-slate-600 sm:text-lg dark:text-slate-300">
+              Like a <strong className="font-semibold text-slate-950 dark:text-white">reusable recipe</strong>, a design pattern is a proven blueprint programmers adapt to solve common problems cleanly.
+            </p>
+          </Reveal>
 
-            <Reveal delay={0.08} className="lg:col-span-7">
-              <div className="overflow-hidden rounded-2xl border hairline-rule bg-[var(--surface-elevated)] shadow-sm">
-                <motion.img
-                  whileHover={{ scale: 1.03 }}
-                  transition={{ duration: 0.5, ease: PREMIUM_EASE }}
-                  src="/src/assets/images/analogy_blueprint_desk_1797783683195.jpg"
-                  alt="Overhead view of reusable geometric drafting stencils arranged neatly beside a blank notebook"
-                  referrerPolicy="no-referrer"
-                  className="aspect-[16/9] w-full object-cover"
-                />
-              </div>
-            </Reveal>
-          </div>
+          <Reveal delay={0.08} className="mt-8 lg:mt-10">
+            <PatternBlueprintShowcase />
+          </Reveal>
         </div>
       </section>
 
