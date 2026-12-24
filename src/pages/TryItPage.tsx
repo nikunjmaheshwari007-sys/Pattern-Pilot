@@ -217,6 +217,7 @@ export function TryItPage({ search = '', onNavigate, onReplaceSearch }: TryItPag
   const [messyLang, setMessyLang] = useState<SupportedLanguage>('JavaScript');
   const [messyLoading, setMessyLoading] = useState(false);
   const [messyError, setMessyError] = useState<string | null>(null);
+  const [messyErrorCode, setMessyErrorCode] = useState<string | null>(null);
   const [messyResult, setMessyResult] = useState<AntiPatternsResult | null>(null);
   const [refactorLoading, setRefactorLoading] = useState(false);
   const [refactorResult, setRefactorResult] = useState<RefactorResult | null>(null);
@@ -499,6 +500,7 @@ export function TryItPage({ search = '', onNavigate, onReplaceSearch }: TryItPag
 
   const runAntiPatterns = async () => {
     setMessyError(null);
+    setMessyErrorCode(null);
     setMessyResult(null);
     setRefactorResult(null);
     setMessyLoading(true);
@@ -526,6 +528,7 @@ export function TryItPage({ search = '', onNavigate, onReplaceSearch }: TryItPag
       }
     } catch (err) {
       setMessyError(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
+      setMessyErrorCode(err instanceof ApiRequestError ? (err.code ?? null) : null);
     } finally {
       setMessyLoading(false);
     }
@@ -534,6 +537,7 @@ export function TryItPage({ search = '', onNavigate, onReplaceSearch }: TryItPag
   const runRefactor = async () => {
     if (!messyResult) return;
     setMessyError(null);
+    setMessyErrorCode(null);
     setRefactorLoading(true);
     try {
       const patternName =
@@ -565,6 +569,7 @@ export function TryItPage({ search = '', onNavigate, onReplaceSearch }: TryItPag
       }
     } catch (err) {
       setMessyError(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
+      setMessyErrorCode(err instanceof ApiRequestError ? (err.code ?? null) : null);
     } finally {
       setRefactorLoading(false);
     }
@@ -1088,10 +1093,41 @@ export function TryItPage({ search = '', onNavigate, onReplaceSearch }: TryItPag
               {messyError && (
                 <div
                   role="alert"
-                  className="flex items-start gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800 dark:border-rose-900 dark:bg-rose-950/60 dark:text-rose-200"
+                  className={`flex flex-col gap-3 rounded-xl border px-4 py-3.5 text-sm sm:flex-row sm:items-start sm:justify-between ${
+                    messyErrorCode === 'NOT_VALID_CODE'
+                      ? 'border-amber-200 bg-amber-50/90 text-amber-900 dark:border-amber-800/70 dark:bg-amber-950/45 dark:text-amber-200'
+                      : 'border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-900 dark:bg-rose-950/60 dark:text-rose-200'
+                  }`}
                 >
-                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-                  <span>{messyError}</span>
+                  <div className="flex items-start gap-3">
+                    {messyErrorCode === 'NOT_VALID_CODE' ? (
+                      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+                    ) : (
+                      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                    )}
+                    <div>
+                      {messyErrorCode === 'NOT_VALID_CODE' && (
+                        <p className="font-semibold text-amber-950 dark:text-amber-100">
+                          Not valid source code
+                        </p>
+                      )}
+                      <p className={messyErrorCode === 'NOT_VALID_CODE' ? 'mt-0.5 leading-relaxed' : ''}>
+                        {messyError}
+                      </p>
+                    </div>
+                  </div>
+                  {messyErrorCode === 'NOT_VALID_CODE' && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMessyErrorCode(null);
+                        handleLoadExample('messy-js');
+                      }}
+                      className="shrink-0 self-start rounded-lg border border-amber-300 bg-white/80 px-3 py-1.5 text-xs font-semibold text-amber-900 transition-colors hover:bg-white cursor-pointer dark:border-amber-700/70 dark:bg-amber-900/40 dark:text-amber-100 dark:hover:bg-amber-900/60 whitespace-nowrap"
+                    >
+                      Load messy sample
+                    </button>
+                  )}
                 </div>
               )}
 

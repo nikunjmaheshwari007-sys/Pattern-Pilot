@@ -429,6 +429,16 @@ async function handleAntipatterns(body: unknown, res: Response) {
   const schema = {
     type: 'object',
     properties: {
+      isValidCode: {
+        type: 'boolean',
+        description:
+          'Strictly true ONLY if the input is actual source code or pseudocode (functions, classes, loops, conditionals, variable assignments, expressions, etc.). False for greetings, plain English sentences, problem descriptions, essays, recipes, gibberish, keyboard mashing, or general questions.',
+      },
+      rejectionMessage: {
+        type: 'string',
+        description:
+          'When isValidCode is false, write 1–2 friendly sentences explaining that this tab only inspects actual source code for anti-patterns (and remind them to use "I have a problem" if they want to describe a problem in plain English). Leave empty when isValidCode is true.',
+      },
       summary: { type: 'string' },
       issues: {
         type: 'array',
@@ -446,15 +456,43 @@ async function handleAntipatterns(body: unknown, res: Response) {
       suggestedPattern: { type: 'string' },
       suggestedCategory: { type: 'string', enum: ['Creational', 'Structural', 'Behavioral', 'None'] },
     },
-    required: ['summary', 'issues', 'suggestedPattern', 'suggestedCategory'],
+    required: [
+      'isValidCode',
+      'rejectionMessage',
+      'summary',
+      'issues',
+      'suggestedPattern',
+      'suggestedCategory',
+    ],
   };
 
   const result = await callGeminiJson({
-    systemInstruction:
-      'You are PatternPilot, a kind code reviewer teaching students how to clean up messy code. List 2 to 5 concrete bad habits (anti-patterns) found in the code using friendly, encouraging words. Severity must be "low", "medium", or "high". Suggest the single most helpful design pattern for cleaning it up.',
-    prompt: `Inspect this ${language} code for anti-patterns and bad habits:\n\n${code}`,
+    systemInstruction: [
+      'You are PatternPilot, a strict yet friendly code reviewer teaching students how to clean up messy code.',
+      'FIRST, evaluate whether the input is actual source code (even short or messy snippets, or another programming language / pseudocode).',
+      'Set "isValidCode" to false, leave "summary", "suggestedPattern" empty, set "suggestedCategory" to "None", and return an empty "issues" array for ANY non-code input:',
+      '- Greetings, small talk, jokes, poems, stories, or random chatter (e.g., "hi how are you", "tell me a joke").',
+      '- Gibberish, keyboard mashing, repeated characters, or test strings (e.g., "asdfghjkl", "123456789").',
+      '- Plain-English questions, homework prompts, or problem descriptions instead of code (e.g., "how do I build a payment system").',
+      '- Essays, recipes, notes, URLs, or unrelated text.',
+      'When "isValidCode" is false, write a polite 1–2 sentence "rejectionMessage" asking the user to paste actual source code to review (and mention they can switch to "I have a problem" to describe a problem in plain English).',
+      'When "isValidCode" is true, leave "rejectionMessage" empty, list 2 to 5 concrete bad habits (anti-patterns) found in the code using friendly encouraging words (or a brief positive list/summary if the code is already clean), with severity "low", "medium", or "high", and suggest the single most helpful design pattern for cleaning it up (or "None" if none fits).',
+    ].join(' '),
+    prompt: `Check if the following input is actual source code. ONLY if it is valid source code, inspect it for anti-patterns (expected language hint: ${language}):\n\n${code}`,
     schema,
   });
+
+  if (result.isValidCode !== true) {
+    const customMsg =
+      typeof result.rejectionMessage === 'string' ? result.rejectionMessage.trim() : '';
+    return sendError(
+      res,
+      422,
+      'NOT_VALID_CODE',
+      customMsg ||
+        'Please paste actual source code (a function, class, or snippet) to check for bad habits. If you want to describe a problem in plain English, switch to the "I have a problem" tab.'
+    );
+  }
 
   const rawIssues = Array.isArray(result.issues) ? result.issues : [];
   const issues = rawIssues.map((issue) => {
@@ -492,19 +530,43 @@ async function handleRefactor(body: unknown, res: Response) {
   const schema = {
     type: 'object',
     properties: {
+      isValidCode: {
+        type: 'boolean',
+        description:
+          'Strictly true ONLY if the input is actual source code that can be refactored. False for greetings, gibberish, plain-English prose, or off-topic text.',
+      },
+      rejectionMessage: {
+        type: 'string',
+        description:
+          'When isValidCode is false, write 1–2 friendly sentences asking for valid source code to refactor. Leave empty when isValidCode is true.',
+      },
       refactoredCode: { type: 'string' },
       changesSummary: { type: 'array', items: { type: 'string' } },
       mermaid: { type: 'string' },
     },
-    required: ['refactoredCode', 'changesSummary', 'mermaid'],
+    required: ['isValidCode', 'rejectionMessage', 'refactoredCode', 'changesSummary', 'mermaid'],
   };
 
   const result = await callGeminiJson({
-    systemInstruction:
-      'You are PatternPilot, a friendly coding mentor. Rewrite the given messy code cleanly using the requested pattern or clean design principles. Format refactoredCode with proper indentation and newlines (\\n) so it reads like real clean source code, never on one line. For "mermaid", provide a short valid multi-line Mermaid classDiagram (each class, member, and arrow on its own line separated by \\n), under 12 lines, no backticks.',
-    prompt: `Refactor this ${language} code using "${pattern}":\n\n${code}`,
+    systemInstruction: [
+      'You are PatternPilot, a friendly coding mentor.',
+      'FIRST, confirm the input is actual source code that can be refactored. If it is gibberish, greetings, essays, or plain-English non-code text, set "isValidCode" to false, leave "refactoredCode" and "mermaid" empty, return an empty "changesSummary", and write a polite "rejectionMessage" asking for valid source code.',
+      'When "isValidCode" is true, leave "rejectionMessage" empty and rewrite the given messy code cleanly using the requested pattern or clean design principles. Format refactoredCode with proper indentation and newlines (\\n) so it reads like real clean source code, never on one line. For "mermaid", provide a short valid multi-line Mermaid classDiagram (each class, member, and arrow on its own line separated by \\n), under 12 lines, no backticks.',
+    ].join(' '),
+    prompt: `Only if this is valid source code, refactor this ${language} code using "${pattern}":\n\n${code}`,
     schema,
   });
+
+  if (result.isValidCode !== true || !String(result.refactoredCode || '').trim()) {
+    const customMsg =
+      typeof result.rejectionMessage === 'string' ? result.rejectionMessage.trim() : '';
+    return sendError(
+      res,
+      422,
+      'NOT_VALID_CODE',
+      customMsg || 'Please paste valid source code before refactoring.'
+    );
+  }
 
   const changesSummary = Array.isArray(result.changesSummary)
     ? result.changesSummary.map((c) => String(c))
@@ -633,7 +695,14 @@ function internalRateLimit(req: Request, res: Response, next: NextFunction) {
 
 export function createApiApp() {
   const app = express();
+  app.disable('x-powered-by');
   app.set('trust proxy', 1);
+  app.use((_req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+    next();
+  });
   app.use(express.json({ limit: '64kb' }));
 
   // Handle malformed JSON bodies cleanly

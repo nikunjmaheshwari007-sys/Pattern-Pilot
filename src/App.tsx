@@ -55,6 +55,15 @@ function AppShell() {
     }
   }, [authReady, user, currentPath]);
 
+  // Keep canonical link and og:url aligned with the current route
+  useEffect(() => {
+    const canonicalUrl = `${window.location.origin}${currentPath === '/' ? '/' : currentPath}`;
+    const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (canonical) canonical.href = canonicalUrl;
+    const ogUrl = document.querySelector<HTMLMetaElement>('meta[property="og:url"]');
+    if (ogUrl) ogUrl.content = canonicalUrl;
+  }, [currentPath]);
+
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
@@ -130,7 +139,7 @@ function AppShell() {
             onOpenCommandPalette={() => setCommandOpen(true)}
           />
 
-          <main className="flex-1">
+          <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
             <AnimatePresence mode="wait">
               <motion.div
                 key={currentPath}
