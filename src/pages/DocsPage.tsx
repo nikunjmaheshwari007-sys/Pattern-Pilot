@@ -124,6 +124,7 @@ const ENDPOINTS: EndpointDoc[] = [
       { status: 400, code: 'INVALID_INPUT', meaning: 'Problem text is too short or language is unsupported.' },
       { status: 401, code: 'MISSING_API_KEY', meaning: 'Missing x-api-key header.' },
       { status: 403, code: 'INVALID_API_KEY', meaning: 'Invalid x-api-key header.' },
+      { status: 422, code: 'NOT_A_DESIGN_PROBLEM', meaning: 'Input is off-topic, gibberish, or not a software design problem.' },
       { status: 429, code: 'RATE_LIMIT_EXCEEDED', meaning: 'Rate limit reached (20 req/min).' },
     ],
   },

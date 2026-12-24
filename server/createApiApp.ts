@@ -123,8 +123,15 @@ const recommendSchema = z.object({
   problem: z
     .string()
     .trim()
-    .min(10, 'Please describe your problem in a short sentence or two.')
-    .max(MAX_PROBLEM_LENGTH, `Problem description must be ${MAX_PROBLEM_LENGTH} characters or fewer.`),
+    .min(10, 'Please describe your software design problem in a short sentence or two.')
+    .max(MAX_PROBLEM_LENGTH, `Problem description must be ${MAX_PROBLEM_LENGTH} characters or fewer.`)
+    .refine(
+      (val) => {
+        const words = val.match(/[a-zA-Z]{2,}/g) || [];
+        return words.length >= 2;
+      },
+      { message: 'Please describe a real software design problem using a few words.' }
+    ),
   language: languageSchema.optional().default('Python'),
 });
 
@@ -319,6 +326,16 @@ async function handleRecommend(body: unknown, res: Response) {
   const schema = {
     type: 'object',
     properties: {
+      isValidProblem: {
+        type: 'boolean',
+        description:
+          'Strictly true ONLY if the input describes a real software engineering, OOP, or application architecture problem where Gang of Four design patterns genuinely apply. False for greetings, gibberish, random text, off-topic questions, trivia, math, general advice, basic syntax questions, or overly vague requests.',
+      },
+      rejectionMessage: {
+        type: 'string',
+        description:
+          'When isValidProblem is false, write 1–2 friendly sentences explaining that this tool only recommends patterns for concrete software design problems, and briefly mention an example. Leave empty when isValidProblem is true.',
+      },
       recommendations: {
         type: 'array',
         items: {
@@ -340,28 +357,54 @@ async function handleRecommend(body: unknown, res: Response) {
       mermaid: { type: 'string' },
       beginnerTip: { type: 'string' },
     },
-    required: ['recommendations', 'mermaid', 'beginnerTip'],
+    required: ['isValidProblem', 'rejectionMessage', 'recommendations', 'mermaid', 'beginnerTip'],
   };
 
   const result = await callGeminiJson({
-    systemInstruction:
-      'You are PatternPilot, a friendly tutor helping beginners pick the right software design pattern. Recommend 1 to 2 best-fitting Gang of Four patterns. Use simple everyday English. For "fitScore", always return an integer percentage from 0 to 100 (such as 95). Format exampleCode with proper indentation and newlines (\\n) so it reads like real well-formatted source code, never on one single line. For "mermaid", return a simple valid multi-line Mermaid classDiagram (each class, member, and arrow on its own line separated by \\n), under 12 lines, no backticks.',
-    prompt: `A student described this problem:\n"${problem}"\n\nPlease recommend the best design pattern(s) and write example code in ${language}.`,
+    systemInstruction: [
+      'You are PatternPilot, a strict software design pattern recommendation assistant.',
+      'FIRST, evaluate whether the user input is a valid, concrete software design or architecture problem where a Gang of Four design pattern genuinely applies.',
+      'Set "isValidProblem" to false and return an empty "recommendations" array (and empty "mermaid" and "beginnerTip") for ANY of these:',
+      '- Greetings, small talk, jokes, poems, stories, or random chatter (e.g., "hi how are you", "tell me a joke").',
+      '- Gibberish, keyboard mashing, repeated characters, or meaningless test strings (e.g., "asdfghjkl qwer", "testing 123 testing").',
+      '- Non-software topics such as math, trivia, essays, cooking, health, news, or life advice.',
+      '- Basic coding questions unrelated to design patterns (e.g., "how to print hello world", "what is a loop", "center a div").',
+      '- Overly vague prompts without a concrete software requirement or interaction (e.g., "help me with code", "make an app", "suggest a pattern").',
+      'Set "isValidProblem" to true ONLY when the user describes a specific software system, feature, class interaction, object creation need, extensibility goal, or behavioral flow where a design pattern is actually useful.',
+      'When "isValidProblem" is false, write a polite 1–2 sentence "rejectionMessage" explaining that you only recommend patterns for concrete software design problems (for example: switching payment methods, notifying multiple listeners, or creating different document formats).',
+      'When "isValidProblem" is true, leave "rejectionMessage" empty and recommend 1 to 2 best-fitting Gang of Four patterns in simple everyday English. For "fitScore", return an integer percentage from 0 to 100. Format exampleCode with proper indentation and newlines (\\n), never on one single line. For "mermaid", return a simple valid multi-line Mermaid classDiagram under 12 lines with no backticks.',
+    ].join(' '),
+    prompt: `Evaluate whether this text is a valid software design problem, and ONLY if valid, recommend the best design pattern(s) with example code in ${language}:\n\n"${problem}"`,
     schema,
   });
 
   const rawRecs = Array.isArray(result.recommendations) ? result.recommendations : [];
-  const recommendations = rawRecs.map((rec) => {
-    const r = typeof rec === 'object' && rec !== null ? (rec as Record<string, unknown>) : {};
-    return {
-      pattern: String(r.pattern || ''),
-      category: String(r.category || 'Behavioral'),
-      fitScore: normalizePercentage(r.fitScore),
-      whyItFits: String(r.whyItFits || ''),
-      whenNotToUse: String(r.whenNotToUse || ''),
-      exampleCode: String(r.exampleCode || ''),
-    };
-  });
+  const recommendations = rawRecs
+    .map((rec) => {
+      const r = typeof rec === 'object' && rec !== null ? (rec as Record<string, unknown>) : {};
+      return {
+        pattern: String(r.pattern || '').trim(),
+        category: String(r.category || 'Behavioral'),
+        fitScore: normalizePercentage(r.fitScore),
+        whyItFits: String(r.whyItFits || ''),
+        whenNotToUse: String(r.whenNotToUse || ''),
+        exampleCode: String(r.exampleCode || ''),
+      };
+    })
+    .filter((rec) => rec.pattern.length > 0 && rec.fitScore >= 45);
+
+  const isValidProblem = result.isValidProblem === true && recommendations.length > 0;
+  if (!isValidProblem) {
+    const customMsg =
+      typeof result.rejectionMessage === 'string' ? result.rejectionMessage.trim() : '';
+    return sendError(
+      res,
+      422,
+      'NOT_A_DESIGN_PROBLEM',
+      customMsg ||
+        'Please describe a concrete software design problem (for example, switching payment methods without changing checkout code or notifying multiple services when an event happens).'
+    );
+  }
 
   return res.status(200).json({
     recommendations,

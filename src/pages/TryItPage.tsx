@@ -96,6 +96,18 @@ const LANGUAGE_OPTIONS: CustomSelectOption<SupportedLanguage>[] = ALLOWED_LANGUA
   label: lang,
 }));
 
+const EXAMPLE_PROBLEM_PROMPT =
+  "I'm building an e-commerce checkout where customers can pay with credit card, PayPal, or crypto, and I want to add new payment methods later without rewriting the checkout function.";
+
+class ApiRequestError extends Error {
+  code?: string;
+  constructor(message: string, code?: string) {
+    super(message);
+    this.name = 'ApiRequestError';
+    this.code = code;
+  }
+}
+
 const SEVERITY_META = {
   low: {
     label: 'Low',
@@ -196,6 +208,7 @@ export function TryItPage({ search = '', onNavigate, onReplaceSearch }: TryItPag
   const [recommendLang, setRecommendLang] = useState<SupportedLanguage>('Python');
   const [recommendLoading, setRecommendLoading] = useState(false);
   const [recommendError, setRecommendError] = useState<string | null>(null);
+  const [recommendErrorCode, setRecommendErrorCode] = useState<string | null>(null);
   const [recommendResult, setRecommendResult] = useState<RecommendResult | null>(null);
   const [refactorView, setRefactorView] = useState<'split' | 'diff'>('split');
 
@@ -403,7 +416,7 @@ export function TryItPage({ search = '', onNavigate, onReplaceSearch }: TryItPag
           (res.status === 404
             ? 'The backend API route was not found on this deployment.'
             : 'Something went wrong. Please try again.');
-      throw new Error(msg);
+      throw new ApiRequestError(msg, data?.error?.code);
     }
     if (!data) {
       throw new Error(
@@ -449,6 +462,7 @@ export function TryItPage({ search = '', onNavigate, onReplaceSearch }: TryItPag
 
   const runRecommend = async () => {
     setRecommendError(null);
+    setRecommendErrorCode(null);
     setRecommendResult(null);
     setRecommendLoading(true);
     try {
@@ -477,6 +491,7 @@ export function TryItPage({ search = '', onNavigate, onReplaceSearch }: TryItPag
       }
     } catch (err) {
       setRecommendError(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
+      setRecommendErrorCode(err instanceof ApiRequestError ? (err.code ?? null) : null);
     } finally {
       setRecommendLoading(false);
     }
@@ -884,10 +899,42 @@ export function TryItPage({ search = '', onNavigate, onReplaceSearch }: TryItPag
               {recommendError && (
                 <div
                   role="alert"
-                  className="flex items-start gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800 dark:border-rose-900 dark:bg-rose-950/60 dark:text-rose-200"
+                  className={`flex flex-col gap-3 rounded-xl border px-4 py-3.5 text-sm sm:flex-row sm:items-start sm:justify-between ${
+                    recommendErrorCode === 'NOT_A_DESIGN_PROBLEM'
+                      ? 'border-amber-200 bg-amber-50/90 text-amber-900 dark:border-amber-800/70 dark:bg-amber-950/45 dark:text-amber-200'
+                      : 'border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-900 dark:bg-rose-950/60 dark:text-rose-200'
+                  }`}
                 >
-                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-                  <span>{recommendError}</span>
+                  <div className="flex items-start gap-3">
+                    {recommendErrorCode === 'NOT_A_DESIGN_PROBLEM' ? (
+                      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+                    ) : (
+                      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                    )}
+                    <div>
+                      {recommendErrorCode === 'NOT_A_DESIGN_PROBLEM' && (
+                        <p className="font-semibold text-amber-950 dark:text-amber-100">
+                          Not a software design problem
+                        </p>
+                      )}
+                      <p className={recommendErrorCode === 'NOT_A_DESIGN_PROBLEM' ? 'mt-0.5 leading-relaxed' : ''}>
+                        {recommendError}
+                      </p>
+                    </div>
+                  </div>
+                  {recommendErrorCode === 'NOT_A_DESIGN_PROBLEM' && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setProblemText(EXAMPLE_PROBLEM_PROMPT);
+                        setRecommendError(null);
+                        setRecommendErrorCode(null);
+                      }}
+                      className="shrink-0 self-start rounded-lg border border-amber-300 bg-white/80 px-3 py-1.5 text-xs font-semibold text-amber-900 transition-colors hover:bg-white cursor-pointer dark:border-amber-700/70 dark:bg-amber-900/40 dark:text-amber-100 dark:hover:bg-amber-900/60 whitespace-nowrap"
+                    >
+                      Try example prompt
+                    </button>
+                  )}
                 </div>
               )}
 

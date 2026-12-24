@@ -123,6 +123,7 @@ export function buildOpenApiSpec(serverUrl: string) {
             '400': { description: 'Invalid input' },
             '401': { description: 'Missing API key' },
             '403': { description: 'Invalid API key' },
+            '422': { description: 'Input is not a valid software design problem' },
             '429': { description: 'Rate limit exceeded' },
             '500': { description: 'Internal or AI parsing error' },
           },
