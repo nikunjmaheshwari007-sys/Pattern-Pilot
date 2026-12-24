@@ -11,7 +11,7 @@ import {
   Sparkles,
   ArrowRight,
 } from 'lucide-react';
-import { ALLOWED_LANGUAGES, type SupportedLanguage } from '../../shared/patterns';
+import { ALLOWED_LANGUAGES, DESIGN_PATTERNS, type SupportedLanguage } from '../../shared/patterns';
 import { SAMPLE_EXAMPLES } from '../../shared/examples';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -164,6 +164,19 @@ function FriendlyLoader({ message }: { message: string }) {
   );
 }
 
+function buildPatternProblemPrompt(patternName: string): string {
+  const normalized = patternName.trim().toLowerCase();
+  const match = DESIGN_PATTERNS.find(
+    (p) => p.name.toLowerCase() === normalized || p.id === normalized
+  );
+  if (match?.whenToUse[0]) {
+    const raw = match.whenToUse[0].trim().replace(/\.$/, '');
+    const scenario = raw.charAt(0).toLowerCase() + raw.slice(1);
+    return `I am building a software feature that requires ${scenario}. Which design pattern fits best, and how should I structure it cleanly with example code?`;
+  }
+  return `I am building a software feature where I want to apply the ${patternName} design pattern cleanly to keep components decoupled and easy to extend.`;
+}
+
 interface TryItPageProps {
   search?: string;
   onNavigate?: (path: string) => void;
@@ -196,6 +209,7 @@ export function TryItPage({ search = '', onNavigate, onReplaceSearch }: TryItPag
   const [identifyLang, setIdentifyLang] = useState<SupportedLanguage>('Python');
   const [identifyLoading, setIdentifyLoading] = useState(false);
   const [identifyError, setIdentifyError] = useState<string | null>(null);
+  const [identifyErrorCode, setIdentifyErrorCode] = useState<string | null>(null);
   const [identifyResult, setIdentifyResult] = useState<IdentifyResult | null>(null);
 
   // Tab 2 state
@@ -203,7 +217,7 @@ export function TryItPage({ search = '', onNavigate, onReplaceSearch }: TryItPag
     const params = new URLSearchParams(search || (typeof window !== 'undefined' ? window.location.search : ''));
     const patternParam = params.get('pattern');
     if (!patternParam) return '';
-    return `Show me a practical real-world scenario where the ${patternParam} design pattern is the best choice, and include clean working example code.`;
+    return buildPatternProblemPrompt(patternParam);
   });
   const [recommendLang, setRecommendLang] = useState<SupportedLanguage>('Python');
   const [recommendLoading, setRecommendLoading] = useState(false);
@@ -236,10 +250,9 @@ export function TryItPage({ search = '', onNavigate, onReplaceSearch }: TryItPag
     const patternParam = params.get('pattern');
     if (patternParam) {
       setActiveTab('recommend');
-      setProblemText(
-        `Show me a practical real-world scenario where the ${patternParam} design pattern is the best choice, and include clean working example code.`
-      );
+      setProblemText(buildPatternProblemPrompt(patternParam));
       setRecommendError(null);
+      setRecommendErrorCode(null);
       setRecommendResult(null);
     }
   }, [search]);
@@ -390,11 +403,13 @@ export function TryItPage({ search = '', onNavigate, onReplaceSearch }: TryItPag
       setIdentifyCode(sample.code);
       setIdentifyLang(sample.language);
       setIdentifyError(null);
+      setIdentifyErrorCode(null);
       setIdentifyResult(null);
     } else {
       setMessyCode(sample.code);
       setMessyLang(sample.language);
       setMessyError(null);
+      setMessyErrorCode(null);
       setMessyResult(null);
       setRefactorResult(null);
     }
@@ -429,6 +444,7 @@ export function TryItPage({ search = '', onNavigate, onReplaceSearch }: TryItPag
 
   const runIdentify = async () => {
     setIdentifyError(null);
+    setIdentifyErrorCode(null);
     setIdentifyResult(null);
     setIdentifyLoading(true);
     try {
@@ -456,6 +472,7 @@ export function TryItPage({ search = '', onNavigate, onReplaceSearch }: TryItPag
       }
     } catch (err) {
       setIdentifyError(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
+      setIdentifyErrorCode(err instanceof ApiRequestError ? (err.code ?? null) : null);
     } finally {
       setIdentifyLoading(false);
     }
@@ -702,6 +719,10 @@ export function TryItPage({ search = '', onNavigate, onReplaceSearch }: TryItPag
                   onChange={(e) => {
                     setIdentifyCode(e.target.value);
                     if (selectedExample) setSelectedExample('');
+                    if (identifyError) {
+                      setIdentifyError(null);
+                      setIdentifyErrorCode(null);
+                    }
                   }}
                   onKeyDown={(e) => {
                     if ((e.metaKey || e.ctrlKey) && e.key === 'Enter' && !identifyLoading && identifyCode.trim().length >= 5) {
@@ -743,10 +764,41 @@ export function TryItPage({ search = '', onNavigate, onReplaceSearch }: TryItPag
               {identifyError && (
                 <div
                   role="alert"
-                  className="flex items-start gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800 dark:border-rose-900 dark:bg-rose-950/60 dark:text-rose-200"
+                  className={`flex flex-col gap-3 rounded-xl border px-4 py-3.5 text-sm sm:flex-row sm:items-start sm:justify-between ${
+                    identifyErrorCode === 'NOT_VALID_CODE'
+                      ? 'border-amber-200 bg-amber-50/90 text-amber-900 dark:border-amber-800/70 dark:bg-amber-950/45 dark:text-amber-200'
+                      : 'border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-900 dark:bg-rose-950/60 dark:text-rose-200'
+                  }`}
                 >
-                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-                  <span>{identifyError}</span>
+                  <div className="flex items-start gap-3">
+                    {identifyErrorCode === 'NOT_VALID_CODE' ? (
+                      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+                    ) : (
+                      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                    )}
+                    <div>
+                      {identifyErrorCode === 'NOT_VALID_CODE' && (
+                        <p className="font-semibold text-amber-950 dark:text-amber-100">
+                          Not valid source code
+                        </p>
+                      )}
+                      <p className={identifyErrorCode === 'NOT_VALID_CODE' ? 'mt-0.5 leading-relaxed' : ''}>
+                        {identifyError}
+                      </p>
+                    </div>
+                  </div>
+                  {identifyErrorCode === 'NOT_VALID_CODE' && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIdentifyErrorCode(null);
+                        handleLoadExample('singleton-py');
+                      }}
+                      className="shrink-0 self-start rounded-lg border border-amber-300 bg-white/80 px-3 py-1.5 text-xs font-semibold text-amber-900 transition-colors hover:bg-white cursor-pointer dark:border-amber-700/70 dark:bg-amber-900/40 dark:text-amber-100 dark:hover:bg-amber-900/60 whitespace-nowrap"
+                    >
+                      Load sample code
+                    </button>
+                  )}
                 </div>
               )}
 
@@ -863,7 +915,13 @@ export function TryItPage({ search = '', onNavigate, onReplaceSearch }: TryItPag
                 <textarea
                   id="problem-input"
                   value={problemText}
-                  onChange={(e) => setProblemText(e.target.value)}
+                  onChange={(e) => {
+                    setProblemText(e.target.value);
+                    if (recommendError) {
+                      setRecommendError(null);
+                      setRecommendErrorCode(null);
+                    }
+                  }}
                   onKeyDown={(e) => {
                     if ((e.metaKey || e.ctrlKey) && e.key === 'Enter' && !recommendLoading && problemText.trim().length >= 10) {
                       e.preventDefault();
@@ -1052,6 +1110,10 @@ export function TryItPage({ search = '', onNavigate, onReplaceSearch }: TryItPag
                   onChange={(e) => {
                     setMessyCode(e.target.value);
                     if (selectedExample) setSelectedExample('');
+                    if (messyError) {
+                      setMessyError(null);
+                      setMessyErrorCode(null);
+                    }
                   }}
                   onKeyDown={(e) => {
                     if ((e.metaKey || e.ctrlKey) && e.key === 'Enter' && !messyLoading && messyCode.trim().length >= 5) {

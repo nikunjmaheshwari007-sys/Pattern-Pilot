@@ -86,6 +86,7 @@ const ENDPOINTS: EndpointDoc[] = [
       { status: 400, code: 'INVALID_INPUT', meaning: 'Code is missing, too long (> 6000 chars), or language is unsupported.' },
       { status: 401, code: 'MISSING_API_KEY', meaning: 'The x-api-key header was not sent.' },
       { status: 403, code: 'INVALID_API_KEY', meaning: 'The provided x-api-key does not match API_KEYS.' },
+      { status: 422, code: 'NOT_VALID_CODE', meaning: 'Input is not valid source code to analyze.' },
       { status: 429, code: 'RATE_LIMIT_EXCEEDED', meaning: 'More than 20 requests sent in one minute for this key.' },
       { status: 500, code: 'AI_ERROR', meaning: 'The AI call failed or returned invalid JSON after retrying.' },
     ],
@@ -204,7 +205,7 @@ function buildRequestSnippet(endpoint: EndpointDoc, lang: SnippetLang, origin: s
   if (lang === 'curl') {
     const lines = [`curl -X ${endpoint.method} "${url}"`];
     if (endpoint.authRequired) {
-      lines.push(`  -H "x-api-key: pp_key_1"`);
+      lines.push(`  -H "x-api-key: YOUR_API_KEY"`);
     }
     if (endpoint.method === 'POST' && endpoint.bodyExample) {
       lines.push(`  -H "Content-Type: application/json"`);
@@ -222,7 +223,7 @@ function buildRequestSnippet(endpoint: EndpointDoc, lang: SnippetLang, origin: s
   method: "POST",
   headers: {
     "Content-Type": "application/json",
-    "x-api-key": "pp_key_1",
+    "x-api-key": "YOUR_API_KEY",
   },
   body: JSON.stringify(${endpoint.bodyExample}),
 });
@@ -235,12 +236,16 @@ console.log(data);`;
   if (endpoint.method === 'GET') {
     return `import requests\n\nres = requests.get("${url}")\nprint(res.json())`;
   }
+  const pyBody = (endpoint.bodyExample || '{}')
+    .replace(/\btrue\b/g, 'True')
+    .replace(/\bfalse\b/g, 'False')
+    .replace(/\bnull\b/g, 'None');
   return `import requests
 
 res = requests.post(
     "${url}",
-    headers={"x-api-key": "pp_key_1"},
-    json=${endpoint.bodyExample},
+    headers={"x-api-key": "YOUR_API_KEY"},
+    json=${pyBody},
 )
 print(res.json())`;
 }
@@ -309,7 +314,7 @@ export function DocsPage() {
             <a
               href="/api/v1/openapi.json"
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="mt-6 inline-flex items-center gap-1.5 rounded-lg border hairline-rule bg-[var(--surface-elevated)] px-3 py-2 text-xs font-semibold text-slate-700 transition-colors hover:border-violet-300 hover:text-violet-700 dark:text-slate-300 dark:hover:border-violet-700 dark:hover:text-violet-300"
             >
               <span>OpenAPI JSON</span>

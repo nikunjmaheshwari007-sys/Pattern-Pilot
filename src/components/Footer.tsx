@@ -44,7 +44,7 @@ export function Footer({ onNavigate }: FooterProps) {
             <a
               href="/api/v1/openapi.json"
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="hover:text-slate-900 dark:hover:text-white"
             >
               OpenAPI JSON

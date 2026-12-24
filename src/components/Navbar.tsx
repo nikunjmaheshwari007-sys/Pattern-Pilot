@@ -24,6 +24,7 @@ export function Navbar({ currentPath, onNavigate, onOpenCommandPalette }: Navbar
   const [navMenuOpen, setNavMenuOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [avatarError, setAvatarError] = useState(false);
   const navMenuRef = useRef<HTMLDivElement>(null);
   const accountRef = useRef<HTMLDivElement>(null);
 
@@ -33,6 +34,10 @@ export function Navbar({ currentPath, onNavigate, onOpenCommandPalette }: Navbar
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
+
+  useEffect(() => {
+    setAvatarError(false);
+  }, [user?.photoURL]);
 
   useEffect(() => {
     if (!navMenuOpen && !accountOpen) return;
@@ -319,11 +324,12 @@ export function Navbar({ currentPath, onNavigate, onOpenCommandPalette }: Navbar
                     title={displayName}
                     className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-white transition-colors hover:border-violet-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-violet-700"
                   >
-                    {user.photoURL ? (
+                    {user.photoURL && !avatarError ? (
                       <img
                         src={user.photoURL}
                         alt=""
                         referrerPolicy="no-referrer"
+                        onError={() => setAvatarError(true)}
                         className="h-full w-full object-cover"
                       />
                     ) : (

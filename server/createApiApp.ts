@@ -276,6 +276,16 @@ async function handleIdentify(body: unknown, res: Response) {
   const schema = {
     type: 'object',
     properties: {
+      isValidCode: {
+        type: 'boolean',
+        description:
+          'Strictly true ONLY if the input is actual programming source code or pseudocode implementing classes, functions, variables, or control flow. False for greetings, gibberish, random text, plain-English problem descriptions, questions, essays, recipes, URLs, or chit-chat.',
+      },
+      rejectionMessage: {
+        type: 'string',
+        description:
+          'When isValidCode is false, write 1–2 friendly sentences explaining that this tab only analyzes actual source code (and suggest switching to "I have a problem" if they pasted an English description). Leave empty when isValidCode is true.',
+      },
       pattern: { type: 'string' },
       category: { type: 'string', enum: ['Creational', 'Structural', 'Behavioral', 'None'] },
       confidence: {
@@ -287,15 +297,45 @@ async function handleIdentify(body: unknown, res: Response) {
       keyClues: { type: 'array', items: { type: 'string' } },
       mermaid: { type: 'string' },
     },
-    required: ['pattern', 'category', 'confidence', 'summary', 'why', 'keyClues', 'mermaid'],
+    required: [
+      'isValidCode',
+      'rejectionMessage',
+      'pattern',
+      'category',
+      'confidence',
+      'summary',
+      'why',
+      'keyClues',
+      'mermaid',
+    ],
   };
 
   const result = await callGeminiJson({
-    systemInstruction:
-      'You are PatternPilot, a friendly programming tutor helping students spot software design patterns. Avoid heavy jargon and explain any technical term in one short line. Return strict JSON. For "confidence", return an integer from 0 to 100. For "mermaid", return a short, valid multi-line Mermaid classDiagram (starting with "classDiagram\\n", with each class/method/relation on its own line separated by \\n), simple class names, no special symbols, and no backticks; keep it under 12 lines.',
-    prompt: `Analyze this ${language} code and identify the main software design pattern (or "No clear pattern" with category "None" if none applies):\n\n${code}`,
+    systemInstruction: [
+      'You are PatternPilot, a friendly programming tutor helping students spot software design patterns.',
+      'FIRST, strictly evaluate whether the user input is actual source code (classes, functions, methods, statements, interfaces, variables, or clear executable logic).',
+      'Set "isValidCode" to false (and return empty strings, empty keyClues, category "None", confidence 0) for ANY of these:',
+      '- Greetings, small talk, jokes, stories, or random chatter (e.g., "hi how are you", "hello world please help").',
+      '- Gibberish, keyboard mashing, or meaningless test strings (e.g., "asdfghjkl", "1234567890").',
+      '- Plain-English questions, design problem descriptions, essays, recipes, or URLs instead of code.',
+      'When "isValidCode" is false, write a polite 1–2 sentence "rejectionMessage" explaining that this tab only analyzes actual source code (mentioning they can switch to the "I have a problem" tab to describe a design goal in plain English).',
+      'When "isValidCode" is true, leave "rejectionMessage" empty, avoid heavy jargon, explain any technical term in one short line, return strict JSON, return "confidence" as an integer from 0 to 100, and for "mermaid" return a short valid multi-line Mermaid classDiagram (starting with "classDiagram\\n", each class/method/relation on its own line separated by \\n, simple class names, no special symbols, no backticks, under 12 lines).',
+    ].join(' '),
+    prompt: `First check whether this input is valid ${language} source code. ONLY if it is real code, identify the main software design pattern (or "No clear pattern" with category "None" if none applies):\n\n${code}`,
     schema,
   });
+
+  if (result.isValidCode !== true) {
+    const customMsg =
+      typeof result.rejectionMessage === 'string' ? result.rejectionMessage.trim() : '';
+    return sendError(
+      res,
+      422,
+      'NOT_VALID_CODE',
+      customMsg ||
+        'Please paste actual source code (a class, function, or code snippet) so I can identify any design pattern in it. If you want to describe a problem in plain English, switch to the "I have a problem" tab.'
+    );
+  }
 
   const confidence = normalizePercentage(result.confidence);
   const keyClues = Array.isArray(result.keyClues) ? result.keyClues.map((c) => String(c)) : [];

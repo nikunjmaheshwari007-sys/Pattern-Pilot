@@ -178,7 +178,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         showToast('Popup was blocked. Please allow popups and try again.', 'error');
         return;
       }
-      if (code === 'auth/unauthorized-domain') {
+      if (
+        code === 'auth/unauthorized-domain' ||
+        code === 'auth/network-request-failed' ||
+        code === 'auth/too-many-requests' ||
+        code === 'auth/user-disabled' ||
+        code === 'auth/operation-not-allowed'
+      ) {
         showToast(mapFirebaseAuthError(error), 'error');
         return;
       }
@@ -249,14 +255,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const savePreferredLanguage = useCallback(
     async (language: SupportedLanguage) => {
       if (!user || !profileReady) return;
+      const previous = profile?.preferredLanguage;
       setProfile((prev) => (prev ? { ...prev, preferredLanguage: language } : prev));
       try {
         await updateUserPreferredLanguage(user.uid, language);
       } catch {
+        if (previous) {
+          setProfile((prev) => (prev ? { ...prev, preferredLanguage: previous } : prev));
+        }
         showToast('Could not save your language preference.', 'error');
       }
     },
-    [user, profileReady, showToast]
+    [user, profileReady, profile?.preferredLanguage, showToast]
   );
 
   const value = useMemo<AuthContextValue>(

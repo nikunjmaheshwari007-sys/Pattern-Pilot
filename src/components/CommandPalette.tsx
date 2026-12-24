@@ -169,10 +169,16 @@ export function CommandPalette({ open, onClose, onNavigate }: CommandPaletteProp
     setActiveIndex(0);
     const t = window.setTimeout(() => inputRef.current?.focus(), 20);
     const prevOverflow = document.body.style.overflow;
+    const prevPaddingRight = document.body.style.paddingRight;
+    const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
     document.body.style.overflow = 'hidden';
+    if (scrollbarWidth > 0) {
+      document.body.style.paddingRight = `${scrollbarWidth}px`;
+    }
     return () => {
       window.clearTimeout(t);
       document.body.style.overflow = prevOverflow;
+      document.body.style.paddingRight = prevPaddingRight;
     };
   }, [open]);
 

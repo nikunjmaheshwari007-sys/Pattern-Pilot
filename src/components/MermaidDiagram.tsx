@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import DOMPurify from 'dompurify';
 import { Check, Copy, Maximize2, Minus, Plus, RotateCcw, X } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
+import { useToast } from '../context/ToastContext';
 import { HelpTooltip } from './HelpTooltip';
 import { PREMIUM_EASE } from './MotionPrimitives';
 
@@ -18,6 +19,7 @@ const ZOOM_STEP = 0.2;
 
 export function MermaidDiagram({ chart, title = 'Pattern structure diagram' }: MermaidDiagramProps) {
   const { theme } = useTheme();
+  const { showToast } = useToast();
   const [svg, setSvg] = useState<string | null>(null);
   const [zoom, setZoom] = useState(1);
   const [fullscreen, setFullscreen] = useState(false);
@@ -68,6 +70,7 @@ export function MermaidDiagram({ chart, title = 'Pattern structure diagram' }: M
         const sanitized = DOMPurify.sanitize(rendered, {
           USE_PROFILES: { svg: true, svgFilters: true },
           ADD_TAGS: ['foreignObject'],
+          FORBID_TAGS: ['script', 'iframe', 'object', 'embed'],
         });
         if (!cancelled) {
           setSvg(sanitized);
@@ -111,13 +114,14 @@ export function MermaidDiagram({ chart, title = 'Pattern structure diagram' }: M
     try {
       await navigator.clipboard.writeText(svg);
       setCopied(true);
+      showToast('Diagram SVG copied!');
       if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
       copyTimerRef.current = window.setTimeout(() => {
         copyTimerRef.current = null;
         setCopied(false);
       }, 1600);
     } catch {
-      // Ignore clipboard failures
+      showToast('Could not copy diagram SVG automatically.', 'error');
     }
   };
 

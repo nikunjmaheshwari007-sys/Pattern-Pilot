@@ -376,6 +376,13 @@ export function LoginPage({ onBackHome }: LoginPageProps = {}) {
   const [formErrorAction, setFormErrorAction] = useState<'register' | 'login' | null>(null);
   const nameInputRef = useRef<HTMLInputElement>(null);
   const passwordInputRef = useRef<HTMLInputElement>(null);
+  const focusTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (focusTimerRef.current !== null) window.clearTimeout(focusTimerRef.current);
+    };
+  }, []);
 
   const mouseX = useMotionValue(420);
   const mouseY = useMotionValue(320);
@@ -407,10 +414,17 @@ export function LoginPage({ onBackHome }: LoginPageProps = {}) {
     setShowPassword(false);
     setConfirmPasswordInput('');
     setMode(next);
+    if (focusTimerRef.current !== null) window.clearTimeout(focusTimerRef.current);
     if (focusField === 'name') {
-      window.setTimeout(() => nameInputRef.current?.focus(), 60);
+      focusTimerRef.current = window.setTimeout(() => {
+        focusTimerRef.current = null;
+        nameInputRef.current?.focus();
+      }, 60);
     } else if (focusField === 'password') {
-      window.setTimeout(() => passwordInputRef.current?.focus(), 60);
+      focusTimerRef.current = window.setTimeout(() => {
+        focusTimerRef.current = null;
+        passwordInputRef.current?.focus();
+      }, 60);
     }
   };
 
@@ -747,7 +761,11 @@ export function LoginPage({ onBackHome }: LoginPageProps = {}) {
       </section>
 
       {/* Right Structured Sign-In Vault */}
-      <section className="relative flex flex-1 flex-col overflow-hidden border-t hairline-rule bg-[var(--surface-elevated)] lg:col-span-5 lg:border-l lg:border-t-0">
+      <section
+        id="main-content"
+        tabIndex={-1}
+        className="relative flex flex-1 flex-col overflow-hidden border-t hairline-rule bg-[var(--surface-elevated)] focus:outline-none lg:col-span-5 lg:border-l lg:border-t-0"
+      >
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-drafting-grid opacity-55 [mask-image:radial-gradient(circle_at_50%_50%,black_0%,transparent_72%)]"
@@ -1039,7 +1057,10 @@ export function LoginPage({ onBackHome }: LoginPageProps = {}) {
                   type="button"
                   disabled={authBusy}
                   whileTap={{ scale: 0.985 }}
-                  onClick={() => void signInWithGoogle()}
+                  onClick={() => {
+                    clearError();
+                    void signInWithGoogle();
+                  }}
                   className="flex h-11 w-full items-center justify-center gap-2.5 rounded-lg border border-slate-200 bg-[var(--surface-elevated)] text-sm font-semibold text-slate-900 transition-colors hover:bg-[var(--surface-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 disabled:opacity-60 dark:border-slate-800 dark:text-white"
                 >
                   <GoogleIcon />

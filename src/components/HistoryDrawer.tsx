@@ -193,11 +193,24 @@ export function HistoryDrawer({
                         <Clock className="h-5 w-5" />
                       </div>
                       <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
-                        No saved analyses yet
+                        {items.length > 0 && filterKind !== 'all'
+                          ? `No ${KIND_META[filterKind].label} analyses yet`
+                          : 'No saved analyses yet'}
                       </p>
                       <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                        Run any check on this page and it will appear here automatically.
+                        {items.length > 0 && filterKind !== 'all'
+                          ? 'Try switching back to All to see your other saved runs.'
+                          : 'Run any check on this page and it will appear here automatically.'}
                       </p>
+                      {items.length > 0 && filterKind !== 'all' && (
+                        <button
+                          type="button"
+                          onClick={() => setFilterKind('all')}
+                          className="mt-4 inline-flex items-center rounded-lg border hairline-rule bg-[var(--surface-subtle)] px-3 py-1.5 text-xs font-semibold text-violet-700 transition-colors hover:border-violet-300 dark:text-violet-300 dark:hover:border-violet-700"
+                        >
+                          Show all ({items.length})
+                        </button>
+                      )}
                     </div>
                   ) : (
                     <div className="mt-5 divide-y hairline-rule rounded-xl border hairline-rule overflow-hidden">
