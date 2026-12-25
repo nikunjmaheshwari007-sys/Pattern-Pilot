@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Search, X, CheckCircle2, ArrowUpRight, Bookmark, Sparkles } from 'lucide-react';
+import { Search, X, CheckCircle2, ArrowUpRight, Bookmark, Sparkles, SlidersHorizontal } from 'lucide-react';
 import {
   DESIGN_PATTERNS,
   type DesignPattern,
@@ -14,6 +14,7 @@ import { CategoryLabel, getCategoryColorClasses } from '../components/CategoryLa
 import { CodeBlock } from '../components/CodeBlock';
 import { PATTERN_COMPARISONS } from '../../shared/comparisons';
 import { PatternComparisons } from '../components/PatternComparisons';
+import { CustomPatternCompare } from '../components/CustomPatternCompare';
 import { AnimatedHeading, PREMIUM_EASE, Reveal } from '../components/MotionPrimitives';
 
 const CATEGORY_ORDER: PatternCategory[] = ['Creational', 'Structural', 'Behavioral'];
@@ -38,10 +39,24 @@ export function PatternsPage({ search = '', onNavigate, onReplaceSearch }: Patte
   const [activeComparisonId, setActiveComparisonId] = useState<string>(() => {
     const params = new URLSearchParams(search || (typeof window !== 'undefined' ? window.location.search : ''));
     const requested = params.get('compare');
+    if (requested === 'custom') return 'custom';
     if (requested && PATTERN_COMPARISONS.some((c) => c.id === requested)) {
       return requested;
     }
     return PATTERN_COMPARISONS[0].id;
+  });
+  const [customPair, setCustomPair] = useState<[string, string]>(() => {
+    const params = new URLSearchParams(search || (typeof window !== 'undefined' ? window.location.search : ''));
+    const aParam = params.get('a');
+    const bParam = params.get('b');
+    const validA = aParam && DESIGN_PATTERNS.some((p) => p.id === aParam) ? aParam : 'singleton';
+    const validB =
+      bParam && DESIGN_PATTERNS.some((p) => p.id === bParam) && bParam !== validA
+        ? bParam
+        : validA === 'factory-method'
+          ? 'singleton'
+          : 'factory-method';
+    return [validA, validB];
   });
   const [showAllComparisons, setShowAllComparisons] = useState(false);
 
@@ -55,6 +70,8 @@ export function PatternsPage({ search = '', onNavigate, onReplaceSearch }: Patte
       } else {
         params.delete('view');
         params.delete('compare');
+        params.delete('a');
+        params.delete('b');
       }
       const nextStr = params.toString();
       const nextSearch = nextStr ? `?${nextStr}` : '';
@@ -72,6 +89,29 @@ export function PatternsPage({ search = '', onNavigate, onReplaceSearch }: Patte
       const params = new URLSearchParams(window.location.search);
       params.set('view', 'compare');
       params.set('compare', nextId);
+      if (nextId === 'custom') {
+        params.set('a', customPair[0]);
+        params.set('b', customPair[1]);
+      } else {
+        params.delete('a');
+        params.delete('b');
+      }
+      const nextSearch = `?${params.toString()}`;
+      if (onReplaceSearch) onReplaceSearch(nextSearch);
+      else window.history.replaceState({}, '', `/patterns${nextSearch}`);
+    },
+    [onReplaceSearch, customPair]
+  );
+
+  const handleChangeCustomPair = useCallback(
+    (nextA: string, nextB: string) => {
+      setCustomPair([nextA, nextB]);
+      if (typeof window === 'undefined') return;
+      const params = new URLSearchParams(window.location.search);
+      params.set('view', 'compare');
+      params.set('compare', 'custom');
+      params.set('a', nextA);
+      params.set('b', nextB);
       const nextSearch = `?${params.toString()}`;
       if (onReplaceSearch) onReplaceSearch(nextSearch);
       else window.history.replaceState({}, '', `/patterns${nextSearch}`);
@@ -124,7 +164,20 @@ export function PatternsPage({ search = '', onNavigate, onReplaceSearch }: Patte
     if (params.get('view') === 'compare') {
       setViewMode('compare');
       const requested = params.get('compare');
-      if (requested && PATTERN_COMPARISONS.some((c) => c.id === requested)) {
+      if (requested === 'custom') {
+        setActiveComparisonId('custom');
+        const aParam = params.get('a');
+        const bParam = params.get('b');
+        if (
+          aParam &&
+          bParam &&
+          aParam !== bParam &&
+          DESIGN_PATTERNS.some((p) => p.id === aParam) &&
+          DESIGN_PATTERNS.some((p) => p.id === bParam)
+        ) {
+          setCustomPair([aParam, bParam]);
+        }
+      } else if (requested && PATTERN_COMPARISONS.some((c) => c.id === requested)) {
         setActiveComparisonId(requested);
       }
     } else if (prevSearch !== search) {
@@ -400,6 +453,44 @@ export function PatternsPage({ search = '', onNavigate, onReplaceSearch }: Patte
                       aria-label="Comparison guides"
                       className="flex flex-col gap-1 border-t hairline-rule pt-3"
                     >
+                      <button
+                        type="button"
+                        onClick={() => handleSelectComparison('custom')}
+                        className={`relative z-10 mb-1.5 flex items-start gap-2.5 rounded-lg px-3 py-2.5 text-left transition-colors duration-150 cursor-pointer ${
+                          !showAllComparisons && activeComparisonId === 'custom'
+                            ? 'text-slate-950 dark:text-white'
+                            : 'text-slate-600 hover:bg-slate-950/[0.04] hover:text-slate-950 dark:text-slate-400 dark:hover:bg-white/[0.05] dark:hover:text-white'
+                        }`}
+                      >
+                        {!showAllComparisons && activeComparisonId === 'custom' && (
+                          <motion.span
+                            layoutId="patternsComparisonHighlight"
+                            transition={{ duration: 0.22, ease: PREMIUM_EASE }}
+                            className="absolute inset-0 -z-10 rounded-lg border hairline-rule bg-[var(--surface-elevated)] shadow-xs"
+                          />
+                        )}
+                        <SlidersHorizontal
+                          aria-hidden="true"
+                          className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${
+                            !showAllComparisons && activeComparisonId === 'custom'
+                              ? 'text-violet-600 dark:text-violet-400'
+                              : 'text-slate-400 dark:text-slate-500'
+                          }`}
+                        />
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-[13.5px] font-semibold leading-snug">
+                            Compare any two
+                          </span>
+                          <span className="mt-0.5 block text-xs leading-snug text-slate-500 dark:text-slate-400">
+                            Pick from all 23 patterns
+                          </span>
+                        </span>
+                      </button>
+
+                      <div className="mb-1 px-3 pt-1.5 text-[11px] font-medium text-slate-400 dark:text-slate-500">
+                        Curated guides
+                      </div>
+
                       {PATTERN_COMPARISONS.map((pair, idx) => {
                         const isActive = !showAllComparisons && activeComparisonId === pair.id;
                         return (
@@ -459,23 +550,59 @@ export function PatternsPage({ search = '', onNavigate, onReplaceSearch }: Patte
                 exit={{ opacity: 0, y: -8, filter: 'blur(2px)' }}
                 transition={{ duration: 0.24, ease: PREMIUM_EASE }}
               >
-                <PatternComparisons
-                  activeId={activeComparisonId}
-                  onSelectActiveId={handleSelectComparison}
-                  showAll={showAllComparisons}
-                  onToggleShowAll={setShowAllComparisons}
-                  disableKeyboardNav={Boolean(selected)}
-                  onTryInWorkbench={
-                    onNavigate
-                      ? (patternName) =>
-                          onNavigate(`/app?tab=recommend&pattern=${encodeURIComponent(patternName)}`)
-                      : undefined
-                  }
-                  onSelectPatternId={(id) => {
-                    const match = DESIGN_PATTERNS.find((p) => p.id === id);
-                    if (match) setSelected(match);
-                  }}
-                />
+                <AnimatePresence mode="wait" initial={false}>
+                  {activeComparisonId === 'custom' && !showAllComparisons ? (
+                    <motion.div
+                      key="compare-custom"
+                      initial={{ opacity: 0, y: 10, filter: 'blur(2px)' }}
+                      animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                      exit={{ opacity: 0, y: -8, filter: 'blur(2px)' }}
+                      transition={{ duration: 0.22, ease: PREMIUM_EASE }}
+                    >
+                      <CustomPatternCompare
+                        patternAId={customPair[0]}
+                        patternBId={customPair[1]}
+                        onChangePair={handleChangeCustomPair}
+                        onTryInWorkbench={
+                          onNavigate
+                            ? (patternName) =>
+                                onNavigate(`/app?tab=recommend&pattern=${encodeURIComponent(patternName)}`)
+                            : undefined
+                        }
+                        onSelectPatternId={(id) => {
+                          const match = DESIGN_PATTERNS.find((p) => p.id === id);
+                          if (match) setSelected(match);
+                        }}
+                      />
+                    </motion.div>
+                  ) : (
+                    <motion.div
+                      key="compare-curated"
+                      initial={{ opacity: 0, y: 10, filter: 'blur(2px)' }}
+                      animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                      exit={{ opacity: 0, y: -8, filter: 'blur(2px)' }}
+                      transition={{ duration: 0.22, ease: PREMIUM_EASE }}
+                    >
+                      <PatternComparisons
+                        activeId={activeComparisonId}
+                        onSelectActiveId={handleSelectComparison}
+                        showAll={showAllComparisons}
+                        onToggleShowAll={setShowAllComparisons}
+                        disableKeyboardNav={Boolean(selected) || activeComparisonId === 'custom'}
+                        onTryInWorkbench={
+                          onNavigate
+                            ? (patternName) =>
+                                onNavigate(`/app?tab=recommend&pattern=${encodeURIComponent(patternName)}`)
+                            : undefined
+                        }
+                        onSelectPatternId={(id) => {
+                          const match = DESIGN_PATTERNS.find((p) => p.id === id);
+                          if (match) setSelected(match);
+                        }}
+                      />
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </motion.div>
             ) : (
               <motion.div

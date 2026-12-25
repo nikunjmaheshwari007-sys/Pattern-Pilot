@@ -11,9 +11,10 @@ import {
 } from 'lucide-react';
 import {
   PATTERN_COMPARISONS,
-  type ComparisonLang,
   type PatternComparison,
 } from '../../shared/comparisons';
+import { ALLOWED_LANGUAGES, type SupportedLanguage } from '../../shared/patterns';
+import { useAuth } from '../context/AuthContext';
 import { getCategoryColorClasses } from './CategoryLabel';
 import { CodeBlock } from './CodeBlock';
 import { PREMIUM_EASE } from './MotionPrimitives';
@@ -29,17 +30,16 @@ interface PatternComparisonsProps {
 }
 
 const MATRIX_ROWS: Array<{
-  key: 'goal' | 'whenToPick' | 'keyClue' | 'commonTrap' | 'analogy';
+  key: 'goal' | 'whenToPick' | 'keyClue' | 'commonTrap' | 'languageNote' | 'analogy';
   label: string;
 }> = [
   { key: 'goal', label: 'Core goal' },
   { key: 'whenToPick', label: 'When to pick it' },
   { key: 'keyClue', label: 'Code clue' },
   { key: 'commonTrap', label: 'Common trap' },
+  { key: 'languageNote', label: 'Language tip' },
   { key: 'analogy', label: 'Analogy' },
 ];
-
-const CODE_LANGS: ComparisonLang[] = ['JavaScript', 'Python'];
 
 /** Interactive architectural schematic linked two-ways to the hovered/active pattern column. */
 function InteractiveSchematic({
@@ -294,8 +294,8 @@ function InteractiveSchematic({
 interface ComparisonSheetProps {
   group: PatternComparison;
   index: number;
-  codeLang: ComparisonLang;
-  onChangeCodeLang: (lang: ComparisonLang) => void;
+  codeLang: SupportedLanguage;
+  onChangeCodeLang: (lang: SupportedLanguage) => void;
   onSelectPatternId: (patternId: string) => void;
   onTryInWorkbench?: (patternName: string) => void;
 }
@@ -329,6 +329,8 @@ function ComparisonSheet({
         return 'text-[14px] leading-[1.6] text-slate-700 dark:text-[#d5dae6]';
       case 'commonTrap':
         return 'text-[14px] leading-[1.6] text-amber-950/90 dark:text-amber-100/90';
+      case 'languageNote':
+        return 'text-[14px] leading-[1.6] text-indigo-950/90 dark:text-indigo-100/90';
       case 'analogy':
         return 'text-[14px] italic leading-[1.6] text-slate-600 dark:text-slate-300';
     }
@@ -365,7 +367,7 @@ function ComparisonSheet({
         className={`grid border-b hairline-rule ${gridCols}`}
         onMouseLeave={() => setLinkedPatternId(null)}
       >
-        <div className="hidden items-end py-4 pr-4 md:flex">
+        <div className="hidden items-end px-5 py-4 md:flex">
           <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
             Dimension
           </span>
@@ -410,6 +412,8 @@ function ComparisonSheet({
         {MATRIX_ROWS.map((row) => {
           const isRowHovered = hoveredRow === row.key;
           const isTrapRow = row.key === 'commonTrap';
+          const isLangRow = row.key === 'languageNote';
+          const rowLabel = isLangRow ? `In ${codeLang}` : row.label;
           return (
             <div
               key={row.key}
@@ -417,39 +421,53 @@ function ComparisonSheet({
               onMouseLeave={() => setHoveredRow(null)}
               className={`grid transition-colors duration-150 ${gridCols} ${
                 isRowHovered
-                  ? 'bg-violet-500/[0.05] dark:bg-violet-400/[0.065]'
+                  ? isTrapRow
+                    ? 'bg-amber-500/[0.08] dark:bg-amber-400/[0.08]'
+                    : isLangRow
+                      ? 'bg-indigo-500/[0.08] dark:bg-indigo-400/[0.09]'
+                      : 'bg-violet-500/[0.05] dark:bg-violet-400/[0.065]'
                   : isTrapRow
                     ? 'bg-amber-500/[0.035] dark:bg-amber-400/[0.04]'
-                    : 'even:bg-slate-950/[0.015] dark:even:bg-white/[0.018]'
+                    : isLangRow
+                      ? 'bg-indigo-500/[0.03] dark:bg-indigo-400/[0.04]'
+                      : 'even:bg-slate-950/[0.015] dark:even:bg-white/[0.018]'
               }`}
             >
-              <div className="pt-4 pb-1 pr-4 md:flex md:items-start md:py-4">
+              <div className="px-5 pt-4 pb-1 md:flex md:items-start md:py-4">
                 <span
                   className={`text-[13px] font-semibold transition-colors duration-150 ${
-                    isRowHovered
-                      ? 'text-violet-700 dark:text-violet-300'
-                      : isTrapRow
-                        ? 'text-amber-700 dark:text-amber-300'
-                        : 'text-slate-600 dark:text-slate-400'
+                    isTrapRow
+                      ? isRowHovered
+                        ? 'text-amber-800 dark:text-amber-200'
+                        : 'text-amber-700 dark:text-amber-300'
+                      : isLangRow
+                        ? isRowHovered
+                          ? 'text-indigo-800 dark:text-indigo-200'
+                          : 'text-indigo-700 dark:text-indigo-300'
+                        : isRowHovered
+                          ? 'text-violet-700 dark:text-violet-300'
+                          : 'text-slate-600 dark:text-slate-400'
                   }`}
                 >
-                  {row.label}
+                  {rowLabel}
                 </span>
               </div>
 
-              {group.columns.map((col) => (
-                <div
-                  key={`${row.key}-${col.patternId}`}
-                  className="px-5 pb-4 pt-1 md:border-l md:hairline-rule md:py-4"
-                >
-                  <span className="mb-1 block text-xs font-medium text-slate-500 md:hidden dark:text-slate-400">
-                    {col.name}
-                  </span>
-                  <p className={`max-w-[46ch] ${cellTextClass(row.key)}`}>
-                    {col[row.key]}
-                  </p>
-                </div>
-              ))}
+              {group.columns.map((col) => {
+                const textValue =
+                  row.key === 'languageNote' ? col.languageNote[codeLang] : col[row.key];
+                return (
+                  <div
+                    key={`${row.key}-${col.patternId}`}
+                    className="px-5 pb-4 pt-1 md:border-l md:hairline-rule md:py-4"
+                  >
+                    <span className="mb-1 block text-xs font-medium text-slate-500 md:hidden dark:text-slate-400">
+                      {col.name}
+                    </span>
+                    <p className={`max-w-[46ch] ${cellTextClass(row.key)}`}>{textValue}</p>
+                  </div>
+                );
+              })}
             </div>
           );
         })}
@@ -558,9 +576,9 @@ function ComparisonSheet({
           <div
             role="tablist"
             aria-label="Code example language"
-            className="inline-flex items-center rounded-lg border hairline-rule bg-[var(--surface-subtle)] p-0.5"
+            className="inline-flex flex-wrap items-center rounded-lg border hairline-rule bg-[var(--surface-subtle)] p-0.5"
           >
-            {CODE_LANGS.map((lang) => {
+            {ALLOWED_LANGUAGES.map((lang) => {
               const active = codeLang === lang;
               return (
                 <button
@@ -569,7 +587,7 @@ function ComparisonSheet({
                   role="tab"
                   aria-selected={active}
                   onClick={() => onChangeCodeLang(lang)}
-                  className={`relative z-10 rounded-md px-3 py-1 text-xs font-semibold transition-colors duration-150 cursor-pointer whitespace-nowrap ${
+                  className={`relative z-10 rounded-md px-2.5 py-1 text-xs font-semibold transition-colors duration-150 cursor-pointer whitespace-nowrap ${
                     active
                       ? 'text-slate-950 dark:text-white'
                       : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
@@ -622,7 +640,12 @@ export function PatternComparisons({
   onTryInWorkbench,
   disableKeyboardNav = false,
 }: PatternComparisonsProps) {
-  const [codeLang, setCodeLang] = useState<ComparisonLang>('JavaScript');
+  const { profile } = useAuth();
+  const [codeLang, setCodeLang] = useState<SupportedLanguage>(() =>
+    profile?.preferredLanguage && ALLOWED_LANGUAGES.includes(profile.preferredLanguage)
+      ? profile.preferredLanguage
+      : 'JavaScript'
+  );
 
   const activeIndex = Math.max(
     0,
@@ -635,7 +658,7 @@ export function PatternComparisons({
     ];
   const nextGroup = PATTERN_COMPARISONS[(activeIndex + 1) % PATTERN_COMPARISONS.length];
 
-  // Arrow-key flipping between guides when focus is not inside a form control or drawer
+  // Arrow-key flipping between guides when focus is not inside a form control, tab, or drawer
   useEffect(() => {
     if (showAll || disableKeyboardNav) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -646,6 +669,7 @@ export function PatternComparisons({
         (target.tagName === 'INPUT' ||
           target.tagName === 'TEXTAREA' ||
           target.tagName === 'SELECT' ||
+          target.getAttribute('role') === 'tab' ||
           target.isContentEditable)
       ) {
         return;
@@ -688,7 +712,40 @@ export function PatternComparisons({
           )}
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-2">
+          <div
+            role="tablist"
+            aria-label="Comparison language"
+            className="inline-flex items-center rounded-lg border hairline-rule bg-[var(--surface-subtle)] p-0.5"
+          >
+            {ALLOWED_LANGUAGES.map((lang) => {
+              const active = codeLang === lang;
+              return (
+                <button
+                  key={lang}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setCodeLang(lang)}
+                  className={`relative z-10 rounded-md px-2 py-1 text-[11.5px] font-semibold transition-colors duration-150 cursor-pointer whitespace-nowrap ${
+                    active
+                      ? 'text-slate-950 dark:text-white'
+                      : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="compareToolbarLang"
+                      transition={{ duration: 0.2, ease: PREMIUM_EASE }}
+                      className="absolute inset-0 -z-10 rounded-md bg-[var(--surface-elevated)] shadow-xs"
+                    />
+                  )}
+                  {lang}
+                </button>
+              );
+            })}
+          </div>
+
           <button
             type="button"
             onClick={() => onToggleShowAll(!showAll)}
