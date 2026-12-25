@@ -56,7 +56,7 @@ export function CodeBlock({ code, label, maxHeightClass = 'max-h-[420px]' }: Cod
           )}
         </button>
       </div>
-      <pre className={`${maxHeightClass} overflow-auto p-4 font-mono text-[13px] leading-relaxed text-slate-100`}>
+      <pre className={`${maxHeightClass} overflow-auto px-5 py-4 font-mono text-[13.5px] leading-[1.65] text-slate-100`}>
         <code>{code}</code>
       </pre>
     </div>

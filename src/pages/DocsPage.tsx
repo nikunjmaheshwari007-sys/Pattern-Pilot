@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ExternalLink } from 'lucide-react';
 import { CodeBlock } from '../components/CodeBlock';
+import { ApiPlayground } from '../components/ApiPlayground';
 import { AnimatedHeading, Reveal } from '../components/MotionPrimitives';
 
 type SnippetLang = 'curl' | 'javascript' | 'python';
@@ -256,7 +257,7 @@ export function DocsPage() {
   const origin = typeof window !== 'undefined' ? window.location.origin : 'https://your-app.vercel.app';
 
   useEffect(() => {
-    const ids = ['auth', 'rate-limits', ...ENDPOINTS.map((e) => e.id)];
+    const ids = ['auth', 'rate-limits', 'playground', ...ENDPOINTS.map((e) => e.id)];
     const elements = ids
       .map((id) => document.getElementById(id))
       .filter((el): el is HTMLElement => el !== null);
@@ -291,6 +292,7 @@ export function DocsPage() {
               {[
                 { id: 'auth', label: 'Authentication' },
                 { id: 'rate-limits', label: 'Rate Limits' },
+                { id: 'playground', label: 'Live Playground' },
                 ...ENDPOINTS.map((e) => ({ id: e.id, label: e.title })),
               ].map((link) => {
                 const isActive = activeSection === link.id;
@@ -363,6 +365,29 @@ export function DocsPage() {
               />
             </div>
             </section>
+          </Reveal>
+
+          {/* Interactive Live API Playground */}
+          <Reveal immediate delay={0.2}>
+            <ApiPlayground
+              endpoints={[
+                ...ENDPOINTS.map((ep) => ({
+                  id: ep.id,
+                  method: ep.method,
+                  path: ep.path,
+                  title: ep.title,
+                  authRequired: ep.authRequired,
+                  bodyExample: ep.bodyExample,
+                })),
+                {
+                  id: 'openapi',
+                  method: 'GET' as const,
+                  path: '/api/v1/openapi.json',
+                  title: 'OpenAPI 3.1 Spec',
+                  authRequired: false,
+                },
+              ]}
+            />
           </Reveal>
 
           {/* Endpoints */}

@@ -12,6 +12,8 @@ import { useToast } from '../context/ToastContext';
 import { listUserBookmarks, setPatternBookmark } from '../lib/userData';
 import { CategoryLabel, getCategoryColorClasses } from '../components/CategoryLabel';
 import { CodeBlock } from '../components/CodeBlock';
+import { PATTERN_COMPARISONS } from '../../shared/comparisons';
+import { PatternComparisons } from '../components/PatternComparisons';
 import { AnimatedHeading, PREMIUM_EASE, Reveal } from '../components/MotionPrimitives';
 
 const CATEGORY_ORDER: PatternCategory[] = ['Creational', 'Structural', 'Behavioral'];
@@ -29,6 +31,53 @@ export function PatternsPage({ search = '', onNavigate, onReplaceSearch }: Patte
   const uid = user?.uid ?? null;
 
   const [query, setQuery] = useState('');
+  const [viewMode, setViewMode] = useState<'catalog' | 'compare'>(() => {
+    const params = new URLSearchParams(search || (typeof window !== 'undefined' ? window.location.search : ''));
+    return params.get('view') === 'compare' ? 'compare' : 'catalog';
+  });
+  const [activeComparisonId, setActiveComparisonId] = useState<string>(() => {
+    const params = new URLSearchParams(search || (typeof window !== 'undefined' ? window.location.search : ''));
+    const requested = params.get('compare');
+    if (requested && PATTERN_COMPARISONS.some((c) => c.id === requested)) {
+      return requested;
+    }
+    return PATTERN_COMPARISONS[0].id;
+  });
+  const [showAllComparisons, setShowAllComparisons] = useState(false);
+
+  const handleSetViewMode = useCallback(
+    (nextMode: 'catalog' | 'compare') => {
+      setViewMode(nextMode);
+      if (typeof window === 'undefined') return;
+      const params = new URLSearchParams(window.location.search);
+      if (nextMode === 'compare') {
+        params.set('view', 'compare');
+      } else {
+        params.delete('view');
+        params.delete('compare');
+      }
+      const nextStr = params.toString();
+      const nextSearch = nextStr ? `?${nextStr}` : '';
+      if (onReplaceSearch) onReplaceSearch(nextSearch);
+      else window.history.replaceState({}, '', `/patterns${nextSearch}`);
+    },
+    [onReplaceSearch]
+  );
+
+  const handleSelectComparison = useCallback(
+    (nextId: string) => {
+      setActiveComparisonId(nextId);
+      setShowAllComparisons(false);
+      if (typeof window === 'undefined') return;
+      const params = new URLSearchParams(window.location.search);
+      params.set('view', 'compare');
+      params.set('compare', nextId);
+      const nextSearch = `?${params.toString()}`;
+      if (onReplaceSearch) onReplaceSearch(nextSearch);
+      else window.history.replaceState({}, '', `/patterns${nextSearch}`);
+    },
+    [onReplaceSearch]
+  );
   const [filter, setFilter] = useState<FilterOption>(() => {
     const params = new URLSearchParams(search || (typeof window !== 'undefined' ? window.location.search : ''));
     if (params.get('saved') === '1') return 'Saved';
@@ -71,6 +120,15 @@ export function PatternsPage({ search = '', onNavigate, onReplaceSearch }: Patte
       if (match) setSelected(match);
     } else if (prevSearch !== search) {
       setSelected(null);
+    }
+    if (params.get('view') === 'compare') {
+      setViewMode('compare');
+      const requested = params.get('compare');
+      if (requested && PATTERN_COMPARISONS.some((c) => c.id === requested)) {
+        setActiveComparisonId(requested);
+      }
+    } else if (prevSearch !== search) {
+      setViewMode('catalog');
     }
   }, [search, uid]);
 
@@ -203,77 +261,231 @@ export function PatternsPage({ search = '', onNavigate, onReplaceSearch }: Patte
   }, [filtered]);
 
   return (
-    <div className="mx-auto max-w-6xl px-5 py-12 sm:px-6 lg:py-16">
-      <div className="grid gap-10 lg:grid-cols-12">
+    <div
+      className={`mx-auto px-5 sm:px-6 transition-[max-width] duration-200 ${
+        viewMode === 'compare' ? 'max-w-7xl py-6 lg:py-8' : 'max-w-6xl py-12 lg:py-16'
+      }`}
+    >
+      <div
+        className={`grid ${
+          viewMode === 'compare'
+            ? 'gap-7 lg:grid-cols-[232px_minmax(0,1fr)] lg:gap-10'
+            : 'gap-10 lg:grid-cols-12'
+        }`}
+      >
         {/* Sticky Left Index */}
-        <aside className="lg:col-span-3">
-          <div className="lg:sticky lg:top-24">
+        <aside className={viewMode === 'compare' ? '' : 'lg:col-span-3'}>
+          <div className="lg:sticky lg:top-20">
             <AnimatedHeading
               text="Design patterns"
               className="font-display text-3xl font-extrabold tracking-[-0.03em] text-slate-950 dark:text-white"
             />
 
             <Reveal immediate delay={0.12} y={10} className="mt-7">
-              <div className="relative">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                <input
-                  type="search"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Search patterns..."
-                  aria-label="Search design patterns"
-                  className="w-full rounded-xl border hairline-rule bg-[var(--surface-elevated)] py-2.5 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20 dark:text-slate-100 dark:placeholder:text-slate-500"
-                />
+              <div
+                role="tablist"
+                aria-label="Library view mode"
+                className="relative mb-5 grid grid-cols-2 rounded-xl border hairline-rule bg-[var(--surface-subtle)] p-1"
+              >
+                {(['catalog', 'compare'] as const).map((mode) => {
+                  const isActive = viewMode === mode;
+                  return (
+                    <button
+                      key={mode}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      onClick={() => handleSetViewMode(mode)}
+                      className={`relative z-10 rounded-lg py-1.5 text-xs font-semibold transition-colors duration-150 cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 ${
+                        isActive
+                          ? 'text-slate-950 dark:text-white'
+                          : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
+                      }`}
+                    >
+                      {isActive && (
+                        <motion.span
+                          layoutId="patternsViewModeThumb"
+                          transition={{ duration: 0.24, ease: PREMIUM_EASE }}
+                          className="absolute inset-0 -z-10 rounded-lg bg-[var(--surface-elevated)] shadow-xs"
+                        />
+                      )}
+                      {mode === 'catalog' ? 'All 23' : 'Compare'}
+                    </button>
+                  );
+                })}
               </div>
 
-              <div
-                role="group"
-                aria-label="Filter by category"
-                className="mt-5 flex flex-row flex-wrap gap-1 lg:flex-col lg:border-t lg:hairline-rule lg:pt-3"
-              >
-                {(['All', ...(uid ? (['Saved'] as const) : []), ...CATEGORY_ORDER] as FilterOption[]).map(
-                  (cat) => {
-                    const active = filter === cat;
-                    const dotClass =
-                      cat === 'All'
-                        ? 'bg-slate-400'
-                        : cat === 'Saved'
-                          ? 'bg-violet-500'
-                          : getCategoryColorClasses(cat).dot;
-                    return (
-                      <button
-                        key={cat}
-                        type="button"
-                        onClick={() => setFilter(cat)}
-                        className={`group relative flex items-center justify-between gap-4 rounded-lg px-3 py-2 text-sm font-medium transition-colors whitespace-nowrap ${
-                          active
-                            ? 'bg-slate-950 text-white dark:bg-white dark:text-slate-950'
-                            : 'text-slate-600 hover:bg-slate-950/[0.04] hover:text-slate-950 dark:text-slate-400 dark:hover:bg-white/[0.05] dark:hover:text-white'
-                        }`}
-                      >
-                        <span className="inline-flex items-center gap-2">
-                          <span className={`h-2 w-2 rounded-full ${dotClass}`} aria-hidden="true" />
-                          <span>{cat}</span>
-                        </span>
-                        <span
-                          className={`font-mono text-xs tabular-nums ${
-                            active ? 'opacity-80' : 'text-slate-400'
-                          }`}
-                        >
-                          {String(counts[cat]).padStart(2, '0')}
-                        </span>
-                      </button>
-                    );
-                  }
+              <AnimatePresence mode="wait" initial={false}>
+                {viewMode === 'catalog' ? (
+                  <motion.div
+                    key="sidebar-catalog"
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.2, ease: PREMIUM_EASE }}
+                  >
+                    <div className="relative">
+                      <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                      <input
+                        type="search"
+                        value={query}
+                        onChange={(e) => setQuery(e.target.value)}
+                        placeholder="Search patterns..."
+                        aria-label="Search design patterns"
+                        className="w-full rounded-xl border hairline-rule bg-[var(--surface-elevated)] py-2.5 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20 dark:text-slate-100 dark:placeholder:text-slate-500"
+                      />
+                    </div>
+
+                    <div
+                      role="group"
+                      aria-label="Filter by category"
+                      className="mt-5 flex flex-row flex-wrap gap-1 lg:flex-col lg:border-t lg:hairline-rule lg:pt-3"
+                    >
+                      {(['All', ...(uid ? (['Saved'] as const) : []), ...CATEGORY_ORDER] as FilterOption[]).map(
+                        (cat) => {
+                          const active = filter === cat;
+                          const dotClass =
+                            cat === 'All'
+                              ? 'bg-slate-400'
+                              : cat === 'Saved'
+                                ? 'bg-violet-500'
+                                : getCategoryColorClasses(cat).dot;
+                          return (
+                            <button
+                              key={cat}
+                              type="button"
+                              onClick={() => setFilter(cat)}
+                              className={`group relative z-10 flex items-center justify-between gap-4 rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-150 whitespace-nowrap cursor-pointer ${
+                                active
+                                  ? 'text-white dark:text-slate-950'
+                                  : 'text-slate-600 hover:bg-slate-950/[0.04] hover:text-slate-950 dark:text-slate-400 dark:hover:bg-white/[0.05] dark:hover:text-white'
+                              }`}
+                            >
+                              {active && (
+                                <motion.span
+                                  layoutId="patternsCategoryHighlight"
+                                  transition={{ duration: 0.22, ease: PREMIUM_EASE }}
+                                  className="absolute inset-0 -z-10 rounded-lg bg-slate-950 dark:bg-white"
+                                />
+                              )}
+                              <span className="inline-flex items-center gap-2">
+                                <span className={`h-2 w-2 rounded-full ${dotClass}`} aria-hidden="true" />
+                                <span>{cat}</span>
+                              </span>
+                              <span
+                                className={`font-mono text-xs tabular-nums ${
+                                  active ? 'opacity-80' : 'text-slate-400'
+                                }`}
+                              >
+                                {String(counts[cat]).padStart(2, '0')}
+                              </span>
+                            </button>
+                          );
+                        }
+                      )}
+                    </div>
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    key="sidebar-compare"
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.2, ease: PREMIUM_EASE }}
+                  >
+                    <p className="mb-3 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+                      Side-by-side blueprint guides for the most commonly confused GoF patterns.
+                    </p>
+                    <nav
+                      aria-label="Comparison guides"
+                      className="flex flex-col gap-1 border-t hairline-rule pt-3"
+                    >
+                      {PATTERN_COMPARISONS.map((pair, idx) => {
+                        const isActive = !showAllComparisons && activeComparisonId === pair.id;
+                        return (
+                          <button
+                            key={pair.id}
+                            type="button"
+                            onClick={() => handleSelectComparison(pair.id)}
+                            className={`relative z-10 flex items-start gap-2.5 rounded-lg px-3 py-2.5 text-left transition-colors duration-150 cursor-pointer ${
+                              isActive
+                                ? 'text-slate-950 dark:text-white'
+                                : 'text-slate-600 hover:bg-slate-950/[0.04] hover:text-slate-950 dark:text-slate-400 dark:hover:bg-white/[0.05] dark:hover:text-white'
+                            }`}
+                          >
+                            {isActive && (
+                              <motion.span
+                                layoutId="patternsComparisonHighlight"
+                                transition={{ duration: 0.22, ease: PREMIUM_EASE }}
+                                className="absolute inset-0 -z-10 rounded-lg border hairline-rule bg-[var(--surface-elevated)] shadow-xs"
+                              />
+                            )}
+                            <span
+                              className={`mt-0.5 font-mono text-xs tabular-nums ${
+                                isActive
+                                  ? 'font-semibold text-violet-600 dark:text-violet-400'
+                                  : 'text-slate-400 dark:text-slate-500'
+                              }`}
+                            >
+                              {String(idx + 1).padStart(2, '0')}
+                            </span>
+                            <span className="min-w-0 flex-1">
+                              <span className="block text-[13.5px] font-semibold leading-snug">
+                                {pair.title}
+                              </span>
+                              <span className="mt-0.5 block text-xs leading-snug text-slate-500 dark:text-slate-400">
+                                {pair.subtitle}
+                              </span>
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </nav>
+                  </motion.div>
                 )}
-              </div>
+              </AnimatePresence>
             </Reveal>
           </div>
         </aside>
 
-        {/* Right Architectural Ledger Grid */}
-        <div className="lg:col-span-9">
-          {grouped.length === 0 ? (
+        {/* Right Architectural Ledger Grid / Comparison Stage */}
+        <div className={viewMode === 'compare' ? 'min-w-0' : 'lg:col-span-9'}>
+          <AnimatePresence mode="wait" initial={false}>
+            {viewMode === 'compare' ? (
+              <motion.div
+                key="view-compare"
+                initial={{ opacity: 0, y: 12, filter: 'blur(2px)' }}
+                animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                exit={{ opacity: 0, y: -8, filter: 'blur(2px)' }}
+                transition={{ duration: 0.24, ease: PREMIUM_EASE }}
+              >
+                <PatternComparisons
+                  activeId={activeComparisonId}
+                  onSelectActiveId={handleSelectComparison}
+                  showAll={showAllComparisons}
+                  onToggleShowAll={setShowAllComparisons}
+                  disableKeyboardNav={Boolean(selected)}
+                  onTryInWorkbench={
+                    onNavigate
+                      ? (patternName) =>
+                          onNavigate(`/app?tab=recommend&pattern=${encodeURIComponent(patternName)}`)
+                      : undefined
+                  }
+                  onSelectPatternId={(id) => {
+                    const match = DESIGN_PATTERNS.find((p) => p.id === id);
+                    if (match) setSelected(match);
+                  }}
+                />
+              </motion.div>
+            ) : (
+              <motion.div
+                key="view-catalog"
+                initial={{ opacity: 0, y: 14, filter: 'blur(3px)' }}
+                animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                exit={{ opacity: 0, y: -10, filter: 'blur(2px)' }}
+                transition={{ duration: 0.26, ease: PREMIUM_EASE }}
+              >
+              {grouped.length === 0 ? (
             <div className="rounded-2xl border border-dashed hairline-rule bg-[var(--surface-elevated)] px-6 py-16 text-center">
               <div
                 aria-hidden="true"
@@ -359,7 +571,10 @@ export function PatternsPage({ search = '', onNavigate, onReplaceSearch }: Patte
                 </section>
               ))}
             </div>
-          )}
+              )}
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       </div>
 
