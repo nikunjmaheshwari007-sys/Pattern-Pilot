@@ -56,9 +56,9 @@ export function CommandPalette({ open, onClose, onNavigate }: CommandPaletteProp
 
     const nav: CommandItem[] = [
       { id: 'nav-home', group: 'Navigation', label: 'Home', subtitle: 'Overview & pattern families', icon: Home, action: go('/') },
-      { id: 'nav-identify', group: 'Navigation', label: 'Try It — Identify pattern', subtitle: 'Paste code to detect its pattern', icon: Code2, action: go('/app?tab=identify') },
-      { id: 'nav-recommend', group: 'Navigation', label: 'Try It — Recommend pattern', subtitle: 'Describe a problem in plain English', icon: Lightbulb, action: go('/app?tab=recommend') },
-      { id: 'nav-messy', group: 'Navigation', label: 'Try It — Messy code & Refactor', subtitle: 'Spot anti-patterns and rewrite cleanly', icon: Wrench, action: go('/app?tab=antipatterns') },
+      { id: 'nav-identify', group: 'Navigation', label: 'Pattern Lab — Identify pattern', subtitle: 'Paste code to detect its pattern', icon: Code2, action: go('/app?tab=identify') },
+      { id: 'nav-recommend', group: 'Navigation', label: 'Pattern Lab — Recommend pattern', subtitle: 'Describe a problem in plain English', icon: Lightbulb, action: go('/app?tab=recommend') },
+      { id: 'nav-messy', group: 'Navigation', label: 'Pattern Lab — Messy code & Refactor', subtitle: 'Spot anti-patterns and rewrite cleanly', icon: Wrench, action: go('/app?tab=antipatterns') },
       { id: 'nav-patterns', group: 'Navigation', label: 'All 23 Design Patterns', subtitle: 'Browse Creational, Structural, Behavioral', icon: Sparkles, action: go('/patterns') },
       { id: 'nav-docs', group: 'Navigation', label: 'API Docs', subtitle: 'REST endpoints, auth, OpenAPI spec', icon: BookOpen, action: go('/docs') },
     ];
@@ -230,7 +230,7 @@ export function CommandPalette({ open, onClose, onNavigate }: CommandPaletteProp
             exit={{ opacity: 0 }}
             transition={{ duration: 0.16 }}
             onClick={onClose}
-            className="absolute inset-0 bg-slate-950/50 backdrop-blur-xs"
+            className="absolute inset-0 bg-neutral-950/50 backdrop-blur-xs"
           />
 
           <motion.div
@@ -241,11 +241,11 @@ export function CommandPalette({ open, onClose, onNavigate }: CommandPaletteProp
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.97, y: -6 }}
             transition={{ duration: 0.18, ease: PREMIUM_EASE }}
-            className="relative z-10 w-full max-w-xl overflow-hidden rounded-2xl border hairline-rule bg-[var(--surface-elevated)] shadow-2xl shadow-slate-950/25 dark:shadow-black/70"
+            className="relative z-10 w-full max-w-xl overflow-hidden rounded-2xl border hairline-rule bg-[var(--surface-elevated)] shadow-2xl shadow-neutral-950/25 dark:shadow-black/70"
           >
             {/* Search Input Bar */}
             <div className="flex items-center gap-3 border-b hairline-rule px-4 py-3.5">
-              <Search className="h-4 w-4 shrink-0 text-slate-400" />
+              <Search className="h-4 w-4 shrink-0 text-neutral-400" />
               <input
                 ref={inputRef}
                 type="text"
@@ -253,9 +253,9 @@ export function CommandPalette({ open, onClose, onNavigate }: CommandPaletteProp
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Jump to a pattern, page, or action..."
                 aria-label="Search commands and patterns"
-                className="w-full bg-transparent text-sm text-slate-950 placeholder:text-slate-400 focus:outline-none dark:text-white dark:placeholder:text-slate-500"
+                className="w-full bg-transparent text-sm text-neutral-950 placeholder:text-neutral-400 focus:outline-none dark:text-white dark:placeholder:text-neutral-500"
               />
-              <kbd className="hidden shrink-0 rounded-md border hairline-rule bg-[var(--surface-subtle)] px-1.5 py-0.5 font-mono text-[10px] font-medium text-slate-500 sm:inline-block dark:text-slate-400">
+              <kbd className="hidden shrink-0 rounded-md border hairline-rule bg-[var(--surface-subtle)] px-1.5 py-0.5 font-mono text-[10px] font-medium text-neutral-500 sm:inline-block dark:text-neutral-400">
                 ESC
               </kbd>
             </div>
@@ -266,13 +266,13 @@ export function CommandPalette({ open, onClose, onNavigate }: CommandPaletteProp
               className="max-h-[380px] overflow-y-auto overscroll-contain p-2"
             >
               {grouped.length === 0 ? (
-                <div className="px-4 py-10 text-center text-sm text-slate-500 dark:text-slate-400">
+                <div className="px-4 py-10 text-center text-sm text-neutral-500 dark:text-neutral-400">
                   No matches for “{query}”
                 </div>
               ) : (
                 grouped.map((section) => (
                   <div key={section.group} className="mb-2 last:mb-0">
-                    <p className="px-3 pb-1.5 pt-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                    <p className="px-3 pb-1.5 pt-2 text-[11px] font-semibold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
                       {section.group}
                     </p>
                     {section.items.map((item) => {
@@ -289,8 +289,8 @@ export function CommandPalette({ open, onClose, onNavigate }: CommandPaletteProp
                           onClick={item.action}
                           className={`flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left transition-colors ${
                             isActive
-                              ? 'bg-violet-50 text-violet-950 dark:bg-violet-950/60 dark:text-white'
-                              : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800/60'
+                              ? 'bg-[#f2efff] text-[#1d1450] dark:bg-[#231a54]/60 dark:text-white'
+                              : 'text-neutral-700 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800/60'
                           }`}
                         >
                           <div className="flex min-w-0 items-center gap-3">
@@ -304,8 +304,8 @@ export function CommandPalette({ open, onClose, onNavigate }: CommandPaletteProp
                               <span
                                 className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border ${
                                   isActive
-                                    ? 'border-violet-200 bg-white text-violet-600 dark:border-violet-800 dark:bg-violet-900/50 dark:text-violet-300'
-                                    : 'hairline-rule bg-[var(--surface-canvas)] text-slate-500 dark:text-slate-400'
+                                    ? 'border-[#d8d0ff] bg-white text-[#5b3df5] dark:border-[#4b38b3]/65 dark:bg-[#2b2066]/55 dark:text-[#c8bcff]'
+                                    : 'hairline-rule bg-[var(--surface-canvas)] text-neutral-500 dark:text-neutral-400'
                                 }`}
                               >
                                 <Icon className="h-3.5 w-3.5" />
@@ -314,14 +314,14 @@ export function CommandPalette({ open, onClose, onNavigate }: CommandPaletteProp
                             <div className="min-w-0">
                               <p className="truncate text-sm font-medium">{item.label}</p>
                               {item.subtitle && (
-                                <p className="truncate text-xs text-slate-500 dark:text-slate-400">
+                                <p className="truncate text-xs text-neutral-500 dark:text-neutral-400">
                                   {item.subtitle}
                                 </p>
                               )}
                             </div>
                           </div>
                           {isActive && (
-                            <ArrowRight className="h-3.5 w-3.5 shrink-0 text-violet-600 dark:text-violet-400" />
+                            <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[#5b3df5] dark:text-[#a796ff]" />
                           )}
                         </button>
                       );
@@ -332,7 +332,7 @@ export function CommandPalette({ open, onClose, onNavigate }: CommandPaletteProp
             </div>
 
             {/* Footer Key Hints */}
-            <div className="flex items-center justify-between border-t hairline-rule bg-[var(--surface-subtle)]/60 px-4 py-2 text-[11px] text-slate-500 dark:text-slate-400">
+            <div className="flex items-center justify-between border-t hairline-rule bg-[var(--surface-subtle)]/60 px-4 py-2 text-[11px] text-neutral-500 dark:text-neutral-400">
               <div className="flex items-center gap-3">
                 <span className="inline-flex items-center gap-1">
                   <kbd className="rounded border hairline-rule bg-[var(--surface-elevated)] px-1 font-mono text-[10px]">↑↓</kbd>

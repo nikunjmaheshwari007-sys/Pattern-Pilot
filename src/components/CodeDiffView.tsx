@@ -97,19 +97,19 @@ export function CodeDiffView({ original, refactored, language }: CodeDiffViewPro
   };
 
   return (
-    <div className="overflow-hidden rounded-xl border border-slate-200 bg-[#0d1017] text-slate-100 dark:border-slate-800">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] bg-white/[0.03] px-4 py-2.5 text-xs">
+    <div className="overflow-hidden rounded-2xl border border-[#dedbf2] bg-[#f7f6fc] text-[#161830] shadow-[inset_0_1px_0_rgba(255,255,255,0.8),0_10px_28px_-22px_rgba(68,52,168,0.18)] dark:border-white/[0.12] dark:bg-[#060b21] dark:text-[#edf0ff] dark:shadow-[0_12px_32px_-20px_rgba(3,5,24,0.85),inset_0_1px_0_rgba(196,181,253,0.14)]">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#e3e0f3] bg-[#eeecf9] px-4 py-2.5 text-xs dark:border-white/[0.09] dark:bg-[#0c1230]">
         <div className="flex items-center gap-3 font-mono">
-          <span className="text-slate-300">{language} diff</span>
-          <span className="text-emerald-400">+{addedCount}</span>
-          <span className="text-rose-400">-{removedCount}</span>
+          <span className="text-[#4b4e6b] dark:text-[#c1c5df]">{language} diff</span>
+          <span className="font-semibold text-emerald-700 dark:text-emerald-400">+{addedCount}</span>
+          <span className="font-semibold text-rose-700 dark:text-rose-400">-{removedCount}</span>
         </div>
         <button
           type="button"
           onClick={() => void handleCopy()}
-          className="inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] font-semibold text-slate-200 transition-colors hover:bg-white/10"
+          className="inline-flex items-center gap-1.5 rounded-full border border-[#d5d1ea] bg-white/80 px-3 py-1 text-[11px] font-medium text-[#373a56] transition-colors hover:border-[#6d4aff]/45 hover:bg-[#f2efff] hover:text-[#4c2fe0] cursor-pointer dark:border-white/10 dark:bg-white/[0.05] dark:text-[#e2e3f4] dark:hover:bg-white/10"
         >
-          {copied ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
+          {copied ? <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
           <span>{copied ? 'Copied clean code' : 'Copy clean code'}</span>
         </button>
       </div>
@@ -120,24 +120,24 @@ export function CodeDiffView({ original, refactored, language }: CodeDiffViewPro
             {lines.map((line, idx) => {
               const rowBg =
                 line.type === 'add'
-                  ? 'bg-emerald-500/[0.12] text-emerald-100'
+                  ? 'bg-emerald-500/[0.11] text-emerald-950 dark:bg-emerald-500/[0.12] dark:text-emerald-100'
                   : line.type === 'remove'
-                  ? 'bg-rose-500/[0.12] text-rose-200/90'
-                  : 'text-slate-300';
+                  ? 'bg-rose-500/[0.1] text-rose-950 dark:bg-rose-500/[0.12] dark:text-rose-200/90'
+                  : 'text-[#2b2e48] dark:text-[#d6d9ef]';
               const gutterColor =
                 line.type === 'add'
-                  ? 'text-emerald-400'
+                  ? 'text-emerald-700 dark:text-emerald-400'
                   : line.type === 'remove'
-                  ? 'text-rose-400'
-                  : 'text-slate-600';
+                  ? 'text-rose-700 dark:text-rose-400'
+                  : 'text-[#9aa0be] dark:text-[#5c6184]';
               const symbol = line.type === 'add' ? '+' : line.type === 'remove' ? '-' : ' ';
 
               return (
                 <tr key={idx} className={rowBg}>
-                  <td className="w-9 select-none pr-2 pl-3 text-right text-[11px] tabular-nums text-slate-500">
+                  <td className="w-9 select-none pr-2 pl-3 text-right text-[11px] tabular-nums text-[#8388a8] dark:text-[#666b8e]">
                     {line.oldLine ?? ''}
                   </td>
-                  <td className="w-9 select-none pr-2 text-right text-[11px] tabular-nums text-slate-500">
+                  <td className="w-9 select-none pr-2 text-right text-[11px] tabular-nums text-[#8388a8] dark:text-[#666b8e]">
                     {line.newLine ?? ''}
                   </td>
                   <td className={`w-5 select-none text-center font-bold ${gutterColor}`}>

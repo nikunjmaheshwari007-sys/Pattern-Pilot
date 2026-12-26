@@ -63,7 +63,7 @@ export function MermaidDiagram({ chart, title = 'Pattern structure diagram' }: M
           startOnLoad: false,
           securityLevel: 'strict',
           theme: theme === 'dark' ? 'dark' : 'default',
-          fontFamily: 'Inter, system-ui, sans-serif',
+          fontFamily: '"Inter", system-ui, sans-serif',
         });
 
         const { svg: rendered } = await mermaid.render(renderId, cleaned);
@@ -127,9 +127,9 @@ export function MermaidDiagram({ chart, title = 'Pattern structure diagram' }: M
 
   return (
     <>
-      <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+      <div className="rounded-xl border hairline-rule bg-[var(--surface-elevated)] p-5">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center text-sm font-semibold text-slate-800 dark:text-slate-100">
+          <div className="flex items-center text-sm font-semibold text-neutral-900 dark:text-neutral-100">
             <span>{title}</span>
             <HelpTooltip
               label="UML Diagram"
@@ -143,7 +143,7 @@ export function MermaidDiagram({ chart, title = 'Pattern structure diagram' }: M
               onClick={zoomOut}
               disabled={zoom <= MIN_ZOOM}
               aria-label="Zoom out diagram"
-              className="flex h-7 w-7 items-center justify-center rounded-md text-slate-600 transition-colors hover:bg-[var(--surface-elevated)] hover:text-slate-950 disabled:opacity-40 dark:text-slate-300 dark:hover:text-white"
+              className="flex h-7 w-7 items-center justify-center rounded-md text-neutral-600 transition-colors hover:bg-[var(--surface-elevated)] hover:text-neutral-950 disabled:opacity-40 dark:text-neutral-300 dark:hover:text-white"
             >
               <Minus className="h-3.5 w-3.5" />
             </button>
@@ -151,7 +151,7 @@ export function MermaidDiagram({ chart, title = 'Pattern structure diagram' }: M
               type="button"
               onClick={resetZoom}
               title="Reset zoom"
-              className="min-w-[44px] rounded-md px-1.5 py-1 font-mono text-[11px] font-medium tabular-nums text-slate-600 transition-colors hover:bg-[var(--surface-elevated)] hover:text-slate-950 dark:text-slate-300 dark:hover:text-white"
+              className="min-w-[44px] rounded-md px-1.5 py-1 font-mono text-[11px] font-medium tabular-nums text-neutral-600 transition-colors hover:bg-[var(--surface-elevated)] hover:text-neutral-950 dark:text-neutral-300 dark:hover:text-white"
             >
               {Math.round(zoom * 100)}%
             </button>
@@ -160,7 +160,7 @@ export function MermaidDiagram({ chart, title = 'Pattern structure diagram' }: M
               onClick={zoomIn}
               disabled={zoom >= MAX_ZOOM}
               aria-label="Zoom in diagram"
-              className="flex h-7 w-7 items-center justify-center rounded-md text-slate-600 transition-colors hover:bg-[var(--surface-elevated)] hover:text-slate-950 disabled:opacity-40 dark:text-slate-300 dark:hover:text-white"
+              className="flex h-7 w-7 items-center justify-center rounded-md text-neutral-600 transition-colors hover:bg-[var(--surface-elevated)] hover:text-neutral-950 disabled:opacity-40 dark:text-neutral-300 dark:hover:text-white"
             >
               <Plus className="h-3.5 w-3.5" />
             </button>
@@ -170,7 +170,7 @@ export function MermaidDiagram({ chart, title = 'Pattern structure diagram' }: M
               onClick={() => void handleCopySvg()}
               aria-label="Copy diagram SVG"
               title="Copy SVG"
-              className="flex h-7 w-7 items-center justify-center rounded-md text-slate-600 transition-colors hover:bg-[var(--surface-elevated)] hover:text-slate-950 dark:text-slate-300 dark:hover:text-white"
+              className="flex h-7 w-7 items-center justify-center rounded-md text-neutral-600 transition-colors hover:bg-[var(--surface-elevated)] hover:text-neutral-950 dark:text-neutral-300 dark:hover:text-white"
             >
               {copied ? (
                 <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
@@ -183,14 +183,14 @@ export function MermaidDiagram({ chart, title = 'Pattern structure diagram' }: M
               onClick={() => setFullscreen(true)}
               aria-label="Open diagram fullscreen"
               title="Fullscreen"
-              className="flex h-7 w-7 items-center justify-center rounded-md text-slate-600 transition-colors hover:bg-[var(--surface-elevated)] hover:text-slate-950 dark:text-slate-300 dark:hover:text-white"
+              className="flex h-7 w-7 items-center justify-center rounded-md text-neutral-600 transition-colors hover:bg-[var(--surface-elevated)] hover:text-neutral-950 dark:text-neutral-300 dark:hover:text-white"
             >
               <Maximize2 className="h-3.5 w-3.5" />
             </button>
           </div>
         </div>
 
-        <div className="overflow-auto rounded-lg bg-slate-50 p-4 dark:bg-slate-950">
+        <div className="overflow-auto rounded-xl bg-neutral-50 p-4 dark:bg-[#010314]">
           <div
             style={{
               width: `${Math.round(zoom * 100)}%`,
@@ -214,20 +214,20 @@ export function MermaidDiagram({ chart, title = 'Pattern structure diagram' }: M
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.18 }}
                   onClick={() => setFullscreen(false)}
-                  className="absolute inset-0 bg-slate-950/70 backdrop-blur-sm"
+                  className="absolute inset-0 bg-black/75 backdrop-blur-sm"
                 />
                 <motion.div
                   role="dialog"
                   aria-modal="true"
                   aria-label={title}
-                  initial={{ opacity: 0, scale: 0.96 }}
+                  initial={{ opacity: 0, scale: 0.97 }}
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.97 }}
-                  transition={{ duration: 0.22, ease: PREMIUM_EASE }}
-                  className="relative z-10 flex max-h-[90dvh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border hairline-rule bg-[var(--surface-elevated)] shadow-2xl"
+                  transition={{ duration: 0.2, ease: PREMIUM_EASE }}
+                  className="relative z-10 flex max-h-[90dvh] w-full max-w-5xl flex-col overflow-hidden rounded-xl border hairline-rule bg-[var(--surface-elevated)] shadow-2xl"
                 >
                   <div className="flex items-center justify-between gap-4 border-b hairline-rule px-5 py-3.5">
-                    <h3 className="font-display text-sm font-bold text-slate-950 dark:text-white">
+                    <h3 className="font-display text-sm font-bold text-neutral-950 dark:text-white">
                       {title}
                     </h3>
                     <div className="flex items-center gap-1.5">
@@ -236,11 +236,11 @@ export function MermaidDiagram({ chart, title = 'Pattern structure diagram' }: M
                         onClick={zoomOut}
                         disabled={zoom <= MIN_ZOOM}
                         aria-label="Zoom out"
-                        className="flex h-8 w-8 items-center justify-center rounded-lg border hairline-rule text-slate-600 hover:bg-[var(--surface-subtle)] disabled:opacity-40 dark:text-slate-300"
+                        className="flex h-8 w-8 items-center justify-center rounded-lg border hairline-rule text-neutral-600 hover:bg-[var(--surface-subtle)] disabled:opacity-40 dark:text-neutral-300"
                       >
                         <Minus className="h-3.5 w-3.5" />
                       </button>
-                      <span className="min-w-[46px] text-center font-mono text-xs tabular-nums text-slate-600 dark:text-slate-300">
+                      <span className="min-w-[46px] text-center font-mono text-xs tabular-nums text-neutral-600 dark:text-neutral-300">
                         {Math.round(zoom * 100)}%
                       </span>
                       <button
@@ -248,7 +248,7 @@ export function MermaidDiagram({ chart, title = 'Pattern structure diagram' }: M
                         onClick={zoomIn}
                         disabled={zoom >= MAX_ZOOM}
                         aria-label="Zoom in"
-                        className="flex h-8 w-8 items-center justify-center rounded-lg border hairline-rule text-slate-600 hover:bg-[var(--surface-subtle)] disabled:opacity-40 dark:text-slate-300"
+                        className="flex h-8 w-8 items-center justify-center rounded-lg border hairline-rule text-neutral-600 hover:bg-[var(--surface-subtle)] disabled:opacity-40 dark:text-neutral-300"
                       >
                         <Plus className="h-3.5 w-3.5" />
                       </button>
@@ -256,7 +256,7 @@ export function MermaidDiagram({ chart, title = 'Pattern structure diagram' }: M
                         type="button"
                         onClick={resetZoom}
                         aria-label="Reset zoom"
-                        className="flex h-8 w-8 items-center justify-center rounded-lg border hairline-rule text-slate-600 hover:bg-[var(--surface-subtle)] dark:text-slate-300"
+                        className="flex h-8 w-8 items-center justify-center rounded-lg border hairline-rule text-neutral-600 hover:bg-[var(--surface-subtle)] dark:text-neutral-300"
                       >
                         <RotateCcw className="h-3.5 w-3.5" />
                       </button>
@@ -264,13 +264,13 @@ export function MermaidDiagram({ chart, title = 'Pattern structure diagram' }: M
                         type="button"
                         onClick={() => setFullscreen(false)}
                         aria-label="Close fullscreen diagram"
-                        className="ml-1 flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-[var(--surface-subtle)] hover:text-slate-950 dark:text-slate-400 dark:hover:text-white"
+                        className="ml-1 flex h-8 w-8 items-center justify-center rounded-lg text-neutral-500 hover:bg-[var(--surface-subtle)] hover:text-neutral-950 dark:text-neutral-400 dark:hover:text-white"
                       >
                         <X className="h-4 w-4" />
                       </button>
                     </div>
                   </div>
-                  <div className="flex-1 overflow-auto bg-slate-50 p-6 sm:p-10 dark:bg-slate-950">
+                  <div className="flex-1 overflow-auto bg-neutral-50 p-6 sm:p-10 dark:bg-[#010314]">
                     <div
                       style={{
                         width: `${Math.round(zoom * 100)}%`,

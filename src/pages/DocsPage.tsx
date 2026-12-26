@@ -251,6 +251,16 @@ res = requests.post(
 print(res.json())`;
 }
 
+function errorStatusBadgeClass(status: number): string {
+  if (status === 401 || status === 429) {
+    return 'border-amber-300/70 bg-amber-50 text-amber-800 dark:border-amber-400/35 dark:bg-amber-500/12 dark:text-amber-200';
+  }
+  if (status === 403 || status >= 500) {
+    return 'border-rose-300/70 bg-rose-50 text-rose-800 dark:border-rose-400/35 dark:bg-rose-500/12 dark:text-rose-200';
+  }
+  return 'border-sky-300/70 bg-sky-50 text-sky-800 dark:border-sky-400/35 dark:bg-sky-500/12 dark:text-sky-200';
+}
+
 export function DocsPage() {
   const [snippetLang, setSnippetLang] = useState<SnippetLang>('curl');
   const [activeSection, setActiveSection] = useState<string>('auth');
@@ -280,12 +290,13 @@ export function DocsPage() {
   }, []);
 
   return (
-    <div className="mx-auto max-w-6xl px-5 py-12 sm:px-6 lg:py-16">
+    <div className="ev-page-ambient">
+      <div className="relative z-10 mx-auto max-w-6xl px-5 py-12 sm:px-6 lg:py-16">
       <div className="flex flex-col gap-10 lg:flex-row">
         {/* Left Sidebar */}
         <aside className="lg:w-56 lg:shrink-0">
           <div className="lg:sticky lg:top-24">
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            <p className="text-xs font-medium tracking-wide text-[#565872] dark:text-[#7f82a0]">
               API Reference
             </p>
             <nav aria-label="API documentation sections" className="mt-3 flex flex-row flex-wrap gap-1.5 lg:flex-col lg:gap-0.5 lg:border-l lg:hairline-rule lg:pl-3">
@@ -301,10 +312,10 @@ export function DocsPage() {
                     key={link.id}
                     href={`#${link.id}`}
                     onClick={() => setActiveSection(link.id)}
-                    className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
+                    className={`rounded-full px-3 py-1.5 text-sm font-medium transition-all duration-150 ${
                       isActive
-                        ? 'bg-slate-950 text-white dark:bg-white dark:text-slate-950'
-                        : 'text-slate-600 hover:bg-slate-950/[0.04] hover:text-slate-950 dark:text-slate-400 dark:hover:bg-white/[0.05] dark:hover:text-white'
+                        ? 'bg-[#f2efff] text-[#4c2fe0] ring-1 ring-inset ring-[#6d4aff]/25 dark:bg-[#6d4aff]/20 dark:text-[#dcd5ff] dark:ring-[#8b73ff]/35'
+                        : 'text-[#565872] hover:bg-black/[0.04] hover:text-[#0c0e1f] dark:text-[#a2a6c4] dark:hover:bg-white/[0.06] dark:hover:text-white'
                     }`}
                   >
                     {link.label}
@@ -317,7 +328,7 @@ export function DocsPage() {
               href="/api/v1/openapi.json"
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-6 inline-flex items-center gap-1.5 rounded-lg border hairline-rule bg-[var(--surface-elevated)] px-3 py-2 text-xs font-semibold text-slate-700 transition-colors hover:border-violet-300 hover:text-violet-700 dark:text-slate-300 dark:hover:border-violet-700 dark:hover:text-violet-300"
+              className="mt-6 inline-flex items-center gap-1.5 rounded-full border hairline-rule bg-[var(--surface-elevated)] px-3.5 py-2 text-xs font-medium text-[#0c0e1f] transition-colors hover:border-[#8b73ff]/50 hover:text-[#5b3df5] dark:text-[#e2e3f4] dark:hover:border-[#8b73ff]/50 dark:hover:text-[#dcd5ff]"
             >
               <span>OpenAPI JSON</span>
               <ExternalLink className="h-3.5 w-3.5" />
@@ -329,33 +340,58 @@ export function DocsPage() {
         <div className="min-w-0 flex-1 space-y-12">
           <AnimatedHeading
             text="API Docs"
-            className="font-display text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white"
+            className="font-display text-3xl font-extrabold tracking-tight text-neutral-900 dark:text-white"
           />
 
           {/* Auth */}
           <Reveal immediate delay={0.1}>
-            <section id="auth" className="scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
-            <h2 className="font-display text-xl font-bold text-slate-900 dark:text-white">
+            <section id="auth" className="ev-panel-card scroll-mt-24 p-6 sm:p-7">
+            <h2 className="font-display text-xl font-semibold tracking-[-0.02em] text-[#0c0e1f] dark:text-white">
               Authentication
             </h2>
-            <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
-              Pass <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-violet-700 dark:bg-slate-800 dark:text-violet-300">x-api-key</code> on <code className="font-mono text-xs">POST</code> routes. Missing returns <strong>401</strong>; invalid returns <strong>403</strong>.
+            <p className="mt-2.5 text-sm leading-relaxed text-[#4f526d] dark:text-[#c7cae2]">
+              Pass{' '}
+              <code className="rounded-md border border-[#6d4aff]/20 bg-[#f2efff] px-1.5 py-0.5 font-mono text-xs font-medium text-[#5b3df5] dark:border-[#8b73ff]/35 dark:bg-[#6d4aff]/20 dark:text-[#d4caff]">
+                x-api-key
+              </code>{' '}
+              on{' '}
+              <code className="rounded-md border border-[#6d4aff]/20 bg-[#f2efff] px-1.5 py-0.5 font-mono text-xs font-semibold text-[#5b3df5] dark:border-[#8b73ff]/35 dark:bg-[#6d4aff]/20 dark:text-[#d4caff]">
+                POST
+              </code>{' '}
+              routes. Missing returns{' '}
+              <code className="rounded-md border border-amber-300/70 bg-amber-50 px-1.5 py-0.5 font-mono text-xs font-semibold text-amber-800 dark:border-amber-400/35 dark:bg-amber-500/12 dark:text-amber-200">
+                401
+              </code>
+              ; invalid returns{' '}
+              <code className="rounded-md border border-rose-300/70 bg-rose-50 px-1.5 py-0.5 font-mono text-xs font-semibold text-rose-800 dark:border-rose-400/35 dark:bg-rose-500/12 dark:text-rose-200">
+                403
+              </code>
+              .
             </p>
             </section>
           </Reveal>
 
           {/* Rate Limits & Error Format */}
           <Reveal immediate delay={0.16}>
-            <section id="rate-limits" className="scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
-            <h2 className="font-display text-xl font-bold text-slate-900 dark:text-white">
+            <section id="rate-limits" className="ev-panel-card scroll-mt-24 p-6 sm:p-7">
+            <h2 className="font-display text-xl font-semibold tracking-[-0.02em] text-[#0c0e1f] dark:text-white">
               Rate Limits & Errors
             </h2>
-            <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
-              <strong>20 requests/minute</strong> per key (returns <strong>429</strong> with <code className="font-mono text-xs">Retry-After</code>).
+            <p className="mt-2.5 text-sm leading-relaxed text-[#4f526d] dark:text-[#c7cae2]">
+              <strong className="font-semibold text-[#0c0e1f] dark:text-white">20 requests/minute</strong> per key (returns{' '}
+              <code className="rounded-md border border-amber-300/70 bg-amber-50 px-1.5 py-0.5 font-mono text-xs font-semibold text-amber-800 dark:border-amber-400/35 dark:bg-amber-500/12 dark:text-amber-200">
+                429
+              </code>{' '}
+              with{' '}
+              <code className="rounded-md border border-sky-300/70 bg-sky-50 px-1.5 py-0.5 font-mono text-xs text-sky-800 dark:border-sky-400/35 dark:bg-sky-500/12 dark:text-sky-200">
+                Retry-After
+              </code>
+              ).
             </p>
             <div className="mt-4">
               <CodeBlock
                 label="Standard error format"
+                language="json"
                 code={`{
   "error": {
     "code": "INVALID_INPUT",
@@ -392,27 +428,27 @@ export function DocsPage() {
 
           {/* Endpoints */}
           <div className="space-y-8">
-            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-3 dark:border-slate-800">
-              <h2 className="font-display text-2xl font-bold text-slate-900 dark:text-white">
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b hairline-rule pb-3">
+              <h2 className="font-display text-2xl font-semibold tracking-[-0.025em] text-[#0c0e1f] dark:text-white">
                 Endpoints
               </h2>
-              <div className="inline-flex rounded-lg bg-slate-100 p-1 dark:bg-slate-900">
+              <div className="inline-flex rounded-full border hairline-rule bg-[var(--surface-subtle)] p-0.5">
                 {(['curl', 'javascript', 'python'] as SnippetLang[]).map((lang) => (
                   <button
                     key={lang}
                     type="button"
                     onClick={() => setSnippetLang(lang)}
-                    className={`relative rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
+                    className={`relative rounded-full px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
                       snippetLang === lang
-                        ? 'text-slate-900 dark:text-white'
-                        : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                        ? 'text-[#0c0e1f] dark:text-white'
+                        : 'text-[#6c6f8a] hover:text-[#0c0e1f] dark:text-[#7f82a0] dark:hover:text-white'
                     }`}
                   >
                     {snippetLang === lang && (
                       <motion.span
                         layoutId="docs-lang-pill"
-                        transition={{ type: 'spring', stiffness: 450, damping: 32 }}
-                        className="absolute inset-0 rounded-md bg-white shadow-sm dark:bg-slate-800"
+                        transition={{ type: 'spring', stiffness: 460, damping: 34 }}
+                        className="absolute inset-0 rounded-full bg-white shadow-xs dark:bg-[#191f45]"
                       />
                     )}
                     <span className="relative z-10">
@@ -427,64 +463,97 @@ export function DocsPage() {
               <section
                 key={ep.id}
                 id={ep.id}
-                className="scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900"
+                className="ev-panel-card scroll-mt-24 p-6 sm:p-7"
               >
                 <div className="flex flex-wrap items-center gap-3">
                   <span
-                    className={`rounded-md px-2 py-0.5 font-mono text-xs font-semibold ${
+                    className={`rounded-md border px-2 py-0.5 font-mono text-xs font-semibold tracking-wide ${
                       ep.method === 'GET'
-                        ? 'bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300'
-                        : 'bg-violet-50 text-violet-700 dark:bg-violet-950/60 dark:text-violet-300'
+                        ? 'border-sky-300/70 bg-sky-50 text-sky-700 dark:border-sky-400/35 dark:bg-sky-500/12 dark:text-sky-300'
+                        : 'border-[#c8bcff] bg-[#f2efff] text-[#5b3df5] dark:border-[#8b73ff]/40 dark:bg-[#6d4aff]/20 dark:text-[#d4caff]'
                     }`}
                   >
                     {ep.method}
                   </span>
-                  <code className="font-mono text-sm font-semibold text-slate-900 dark:text-white">
+                  <code className="font-mono text-sm font-semibold text-neutral-900 dark:text-white">
                     {ep.path}
                   </code>
-                  <span className="text-xs text-slate-500 dark:text-slate-400">
-                    · {ep.authRequired ? 'API key required' : 'Public'}
+                  <span
+                    className={`inline-flex items-center gap-1.5 text-xs font-medium ${
+                      ep.authRequired
+                        ? 'text-[#6c52e0] dark:text-[#b7a9ff]'
+                        : 'text-emerald-700 dark:text-emerald-300'
+                    }`}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={`h-1.5 w-1.5 rounded-full ${
+                        ep.authRequired
+                          ? 'bg-[#6d4aff] dark:bg-[#a796ff]'
+                          : 'bg-emerald-500 dark:bg-emerald-400'
+                      }`}
+                    />
+                    {ep.authRequired ? 'API key required' : 'Public'}
                   </span>
                 </div>
 
-                <h3 className="mt-3 font-display text-lg font-bold text-slate-900 dark:text-white">
+                <h3 className="mt-3 font-display text-lg font-bold text-neutral-900 dark:text-white">
                   {ep.title}
                 </h3>
-                <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">{ep.description}</p>
+                <p className="mt-1 text-sm text-[#4f526d] dark:text-[#c7cae2]">{ep.description}</p>
 
-                <div className="mt-4 text-xs text-slate-600 dark:text-slate-400">
-                  <span className="font-semibold text-slate-800 dark:text-slate-200">Headers: </span>
-                  {ep.headers.join(' · ')}
+                <div className="mt-4 flex flex-wrap items-center gap-1.5 text-xs">
+                  <span className="font-semibold text-[#2d3047] dark:text-[#dce0f5]">Headers:</span>
+                  {ep.headers.map((header) => (
+                    <code
+                      key={header}
+                      className="rounded-md border border-black/[0.06] bg-black/[0.03] px-2 py-0.5 font-mono text-[11px] text-[#4a4d66] dark:border-white/[0.1] dark:bg-white/[0.05] dark:text-[#c4b5fd]"
+                    >
+                      {header}
+                    </code>
+                  ))}
                 </div>
 
                 <div className="mt-4 grid gap-4 xl:grid-cols-2">
                   <CodeBlock
                     label={`Example request (${snippetLang === 'curl' ? 'cURL' : snippetLang === 'javascript' ? 'JavaScript' : 'Python'})`}
+                    language={snippetLang === 'curl' ? 'bash' : snippetLang}
                     code={buildRequestSnippet(ep, snippetLang, origin)}
                   />
-                  <CodeBlock label="Example response (200 OK)" code={ep.responseExample} />
+                  <CodeBlock
+                    label="Example response (200 OK)"
+                    language="json"
+                    code={ep.responseExample}
+                  />
                 </div>
 
                 {ep.errors.length > 0 && (
-                  <div className="mt-5 overflow-x-auto">
+                  <div className="mt-5 overflow-x-auto rounded-xl border border-black/[0.07] dark:border-white/[0.09]">
                     <table className="w-full text-left text-xs">
                       <thead>
-                        <tr className="border-b border-slate-200 text-slate-500 dark:border-slate-800 dark:text-slate-400">
-                          <th className="py-2 pr-4 font-semibold">Status</th>
-                          <th className="py-2 pr-4 font-semibold">Code</th>
-                          <th className="py-2 font-semibold">Meaning</th>
+                        <tr className="border-b border-black/[0.07] bg-black/[0.02] text-[#565872] dark:border-white/[0.09] dark:bg-white/[0.03] dark:text-[#a8acc8]">
+                          <th className="px-3.5 py-2.5 font-semibold">Status</th>
+                          <th className="px-3.5 py-2.5 font-semibold">Code</th>
+                          <th className="px-3.5 py-2.5 font-semibold">Meaning</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                      <tbody className="divide-y divide-black/[0.06] dark:divide-white/[0.07]">
                         {ep.errors.map((err) => (
-                          <tr key={err.status}>
-                            <td className="py-2 pr-4 font-mono font-semibold tabular-nums text-slate-900 dark:text-white">
-                              {err.status}
+                          <tr
+                            key={err.status}
+                            className="transition-colors hover:bg-black/[0.015] dark:hover:bg-white/[0.025]"
+                          >
+                            <td className="px-3.5 py-2.5 whitespace-nowrap">
+                              <span
+                                className={`inline-flex rounded-md border px-2 py-0.5 font-mono font-semibold tabular-nums ${errorStatusBadgeClass(err.status)}`}
+                              >
+                                {err.status}
+                              </span>
                             </td>
-                            <td className="py-2 pr-4 font-mono text-slate-700 dark:text-slate-300">
+                            <td className="px-3.5 py-2.5 font-mono font-medium text-[#4c35c7] dark:text-[#c4b5fd] whitespace-nowrap">
                               {err.code}
                             </td>
-                            <td className="py-2 text-slate-600 dark:text-slate-400">
+                            <td className="px-3.5 py-2.5 text-[#4a4d66] dark:text-[#c4c7df]">
                               {err.meaning}
                             </td>
                           </tr>
@@ -497,6 +566,7 @@ export function DocsPage() {
             ))}
           </div>
         </div>
+      </div>
       </div>
     </div>
   );

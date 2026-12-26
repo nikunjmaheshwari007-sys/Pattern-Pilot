@@ -44,10 +44,10 @@ export function CopyMarkdownButton({
       whileTap={{ scale: 0.97 }}
       onClick={() => void handleCopy()}
       aria-label={copied ? 'Copied Markdown note' : label}
-      className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 ${
+      className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8b73ff] ${
         copied
           ? 'border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-700/80 dark:bg-emerald-950/50 dark:text-emerald-300'
-          : 'hairline-rule bg-[var(--surface-subtle)] text-slate-700 hover:border-violet-400/70 hover:text-violet-700 dark:text-slate-300 dark:hover:border-violet-500/60 dark:hover:text-violet-300'
+          : 'hairline-rule bg-[var(--surface-subtle)] text-neutral-700 hover:border-[#6d4aff]/60 hover:text-[#5b3df5] dark:text-neutral-300 dark:hover:border-[#6d4aff]/55 dark:hover:text-[#dcd5ff]'
       }`}
     >
       <AnimatePresence mode="wait" initial={false}>

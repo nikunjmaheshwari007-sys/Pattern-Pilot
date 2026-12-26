@@ -1,14 +1,16 @@
 import { useEffect, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import { PREMIUM_EASE } from './MotionPrimitives';
+import { SpotlightCard } from './SpotlightCard';
+import { useTheme } from '../context/ThemeContext';
 
-type BlueprintId = 'strategy' | 'observer' | 'factory';
+type BlueprintId = 'factory' | 'facade' | 'strategy';
 
 interface BlueprintExample {
   id: BlueprintId;
   name: string;
-  family: 'Behavioral' | 'Creational';
+  family: 'Creational' | 'Structural' | 'Behavioral';
   useCase: string;
   callerLabel: string;
   callerSub: string;
@@ -20,50 +22,19 @@ interface BlueprintExample {
   accentDot: string;
   accentBorder: string;
   accentSoftBg: string;
-  lineColor: string;
-  glowRgba: string;
-  topBar: string;
+  haloBgDark: string;
+  haloBgLight: string;
+  lineColorDark: string;
+  lineColorLight: string;
+  glowColorDark: string;
+  glowColorLight: string;
+  cardShadowDark: string;
+  cardShadowLight: string;
+  progressGradientDark: string;
+  progressGradientLight: string;
 }
 
 const BLUEPRINTS: BlueprintExample[] = [
-  {
-    id: 'strategy',
-    name: 'Strategy',
-    family: 'Behavioral',
-    useCase: 'Checkout payments',
-    callerLabel: 'Checkout',
-    callerSub: 'calls pay()',
-    interfaceLabel: 'PaymentRule',
-    interfaceSub: 'reusable blueprint',
-    variants: ['Card', 'PayPal', 'Crypto'],
-    takeaway: 'Swap payment methods without rewriting checkout',
-    accentText: 'text-orange-700 dark:text-orange-300',
-    accentDot: 'bg-orange-500',
-    accentBorder: 'border-orange-500/40 dark:border-orange-400/40',
-    accentSoftBg: 'bg-orange-50/90 dark:bg-orange-500/12',
-    lineColor: '#f97316',
-    glowRgba: 'rgba(249, 115, 22, 0.16)',
-    topBar: 'from-orange-500/15 via-orange-500 to-orange-500/15',
-  },
-  {
-    id: 'observer',
-    name: 'Observer',
-    family: 'Behavioral',
-    useCase: 'Live notifications',
-    callerLabel: 'OrderFeed',
-    callerSub: 'emits event',
-    interfaceLabel: 'Subscriber',
-    interfaceSub: 'reusable blueprint',
-    variants: ['Email', 'SMS', 'Push'],
-    takeaway: 'Notify every channel whenever new data arrives',
-    accentText: 'text-violet-700 dark:text-violet-300',
-    accentDot: 'bg-violet-500',
-    accentBorder: 'border-violet-500/40 dark:border-violet-400/40',
-    accentSoftBg: 'bg-violet-50/90 dark:bg-violet-500/12',
-    lineColor: '#8b5cf6',
-    glowRgba: 'rgba(139, 92, 246, 0.18)',
-    topBar: 'from-violet-500/15 via-violet-500 to-violet-500/15',
-  },
   {
     id: 'factory',
     name: 'Factory',
@@ -75,298 +46,374 @@ const BLUEPRINTS: BlueprintExample[] = [
     interfaceSub: 'reusable blueprint',
     variants: ['PDF', 'CSV', 'HTML'],
     takeaway: 'Create new formats without changing app logic',
-    accentText: 'text-blue-700 dark:text-blue-300',
-    accentDot: 'bg-blue-500',
-    accentBorder: 'border-blue-500/40 dark:border-blue-400/40',
-    accentSoftBg: 'bg-blue-50/90 dark:bg-blue-500/12',
-    lineColor: '#3b82f6',
-    glowRgba: 'rgba(59, 130, 246, 0.18)',
-    topBar: 'from-blue-500/15 via-blue-500 to-blue-500/15',
+    accentText: 'text-[#5b3df5] dark:text-[#c4b5fd]',
+    accentDot: 'bg-[#6d4aff] dark:bg-[#8b73ff]',
+    accentBorder: 'border-[#6d4aff]/45 dark:border-[#8b73ff]/55',
+    accentSoftBg: 'bg-[#f4f1ff] dark:bg-[#140f36]/90',
+    haloBgDark:
+      'radial-gradient(ellipse at 50% 50%, rgba(139,115,255,0.24) 0%, rgba(109,74,255,0.08) 48%, transparent 74%)',
+    haloBgLight:
+      'radial-gradient(ellipse at 50% 50%, rgba(109,74,255,0.13) 0%, rgba(139,115,255,0.04) 50%, transparent 76%)',
+    lineColorDark: '#8b73ff',
+    lineColorLight: '#6d4aff',
+    glowColorDark: 'rgba(139, 115, 255, 0.24)',
+    glowColorLight: 'rgba(91, 61, 245, 0.12)',
+    cardShadowDark: '0 22px 58px -18px rgba(109, 74, 255, 0.5)',
+    cardShadowLight: '0 18px 42px -20px rgba(91, 61, 245, 0.3)',
+    progressGradientDark: 'linear-gradient(90deg, transparent 0%, rgba(139,115,255,0.9) 50%, transparent 100%)',
+    progressGradientLight: 'linear-gradient(90deg, transparent 0%, rgba(109,74,255,0.75) 50%, transparent 100%)',
+  },
+  {
+    id: 'facade',
+    name: 'Facade',
+    family: 'Structural',
+    useCase: 'Order fulfillment',
+    callerLabel: 'OrderAPI',
+    callerSub: 'calls place()',
+    interfaceLabel: 'OrderFacade',
+    interfaceSub: 'reusable blueprint',
+    variants: ['Billing', 'Inventory', 'Shipping'],
+    takeaway: 'Hide complex subsystems behind one simple entry point',
+    accentText: 'text-cyan-700 dark:text-cyan-300',
+    accentDot: 'bg-cyan-600 dark:bg-cyan-400',
+    accentBorder: 'border-cyan-500/45 dark:border-cyan-400/55',
+    accentSoftBg: 'bg-cyan-50/90 dark:bg-[#072230]/90',
+    haloBgDark:
+      'radial-gradient(ellipse at 50% 50%, rgba(34,211,238,0.22) 0%, rgba(6,182,212,0.08) 48%, transparent 74%)',
+    haloBgLight:
+      'radial-gradient(ellipse at 50% 50%, rgba(8,145,178,0.12) 0%, rgba(34,211,238,0.04) 50%, transparent 76%)',
+    lineColorDark: '#22d3ee',
+    lineColorLight: '#0891b2',
+    glowColorDark: 'rgba(34, 211, 238, 0.22)',
+    glowColorLight: 'rgba(8, 145, 178, 0.12)',
+    cardShadowDark: '0 22px 58px -18px rgba(6, 182, 212, 0.46)',
+    cardShadowLight: '0 18px 42px -20px rgba(8, 145, 178, 0.28)',
+    progressGradientDark: 'linear-gradient(90deg, transparent 0%, rgba(34,211,238,0.9) 50%, transparent 100%)',
+    progressGradientLight: 'linear-gradient(90deg, transparent 0%, rgba(8,145,178,0.75) 50%, transparent 100%)',
+  },
+  {
+    id: 'strategy',
+    name: 'Strategy',
+    family: 'Behavioral',
+    useCase: 'Checkout payments',
+    callerLabel: 'Checkout',
+    callerSub: 'calls pay()',
+    interfaceLabel: 'PaymentRule',
+    interfaceSub: 'reusable blueprint',
+    variants: ['Card', 'PayPal', 'Crypto'],
+    takeaway: 'Swap payment methods without rewriting checkout',
+    accentText: 'text-amber-700 dark:text-amber-300',
+    accentDot: 'bg-amber-500 dark:bg-amber-400',
+    accentBorder: 'border-amber-500/45 dark:border-amber-400/55',
+    accentSoftBg: 'bg-amber-50/90 dark:bg-[#241908]/90',
+    haloBgDark:
+      'radial-gradient(ellipse at 50% 50%, rgba(251,191,36,0.2) 0%, rgba(245,158,11,0.07) 48%, transparent 74%)',
+    haloBgLight:
+      'radial-gradient(ellipse at 50% 50%, rgba(217,119,6,0.12) 0%, rgba(251,191,36,0.04) 50%, transparent 76%)',
+    lineColorDark: '#fbbf24',
+    lineColorLight: '#d97706',
+    glowColorDark: 'rgba(251, 191, 36, 0.22)',
+    glowColorLight: 'rgba(217, 119, 6, 0.12)',
+    cardShadowDark: '0 22px 58px -18px rgba(245, 158, 11, 0.42)',
+    cardShadowLight: '0 18px 42px -20px rgba(217, 119, 6, 0.28)',
+    progressGradientDark: 'linear-gradient(90deg, transparent 0%, rgba(251,191,36,0.9) 50%, transparent 100%)',
+    progressGradientLight: 'linear-gradient(90deg, transparent 0%, rgba(217,119,6,0.75) 50%, transparent 100%)',
   },
 ];
 
 const VARIANT_Y = [46, 120, 194] as const;
+const AUTO_MS = 4800;
 
 export function PatternBlueprintShowcase() {
+  const prefersReduced = useReducedMotion();
+  const { theme } = useTheme();
+  const isDark = theme === 'dark';
   const [activeIdx, setActiveIdx] = useState(0);
   const [paused, setPaused] = useState(false);
 
   const active = BLUEPRINTS[activeIdx];
+  const cardShadow = isDark ? active.cardShadowDark : active.cardShadowLight;
+  const stageHalo = isDark ? active.haloBgDark : active.haloBgLight;
+  const lineColor = isDark ? active.lineColorDark : active.lineColorLight;
+  const glowColor = isDark ? active.glowColorDark : active.glowColorLight;
+  const progressGradient = isDark ? active.progressGradientDark : active.progressGradientLight;
 
   useEffect(() => {
-    if (paused) return;
+    if (paused || prefersReduced) return;
     const id = window.setInterval(() => {
       setActiveIdx((prev) => (prev + 1) % BLUEPRINTS.length);
-    }, 4600);
+    }, AUTO_MS);
     return () => window.clearInterval(id);
-  }, [paused]);
+  }, [paused, prefersReduced, activeIdx]);
 
   return (
     <div
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
-      className="relative overflow-hidden rounded-2xl border hairline-rule bg-[var(--surface-elevated)] shadow-xl shadow-slate-900/6 dark:shadow-black/50"
     >
-      {/* Top chromatic accent hairline */}
-      <div
-        aria-hidden="true"
-        className={`h-[2px] w-full bg-gradient-to-r transition-all duration-500 ${active.topBar}`}
-      />
-
-      {/* Header: Blueprint switcher tabs */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b hairline-rule px-5 py-3.5">
+      <SpotlightCard
+        glowColor={glowColor}
+        className="ev-panel-card overflow-hidden"
+      >
+        {/* Top specular hairline */}
         <div
-          role="tablist"
-          aria-label="Design pattern examples"
-          className="flex items-center gap-1"
-        >
-          {BLUEPRINTS.map((bp, idx) => {
-            const isSelected = idx === activeIdx;
-            return (
-              <button
-                key={bp.id}
-                type="button"
-                role="tab"
-                aria-selected={isSelected}
-                onClick={() => setActiveIdx(idx)}
-                className={`relative rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-                  isSelected
-                    ? 'text-slate-950 dark:text-white'
-                    : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
-                }`}
-              >
-                {isSelected && (
-                  <motion.span
-                    layoutId="blueprint-tab-bg"
-                    transition={{ type: 'spring', stiffness: 460, damping: 34 }}
-                    className="absolute inset-0 rounded-lg border hairline-rule bg-[var(--surface-subtle)]"
-                  />
-                )}
-                <span className="relative z-10 inline-flex items-center gap-1.5">
-                  <span
-                    aria-hidden="true"
-                    className={`h-1.5 w-1.5 rounded-full transition-opacity ${bp.accentDot} ${
-                      isSelected ? 'opacity-100' : 'opacity-35'
-                    }`}
-                  />
-                  <span>{bp.name}</span>
-                </span>
-              </button>
-            );
-          })}
-        </div>
-
-        <span className="hidden font-mono text-[11px] text-slate-500 sm:inline dark:text-slate-400">
-          {active.useCase}
-        </span>
-      </div>
-
-      {/* Main Architectural Stage */}
-      <div className="relative overflow-hidden bg-drafting-grid px-5 py-8 sm:px-8 sm:py-10 lg:px-14 lg:py-12">
-        {/* Soft radial spotlight tied to active pattern accent */}
-        <motion.div
           aria-hidden="true"
-          animate={{
-            background: `radial-gradient(480px circle at 50% 50%, ${active.glowRgba}, transparent 72%)`,
-          }}
-          transition={{ duration: 0.45 }}
-          className="pointer-events-none absolute inset-0"
+          className="pointer-events-none absolute inset-x-12 top-0 z-[2] h-px opacity-75 transition-all duration-300"
+          style={{ background: progressGradient }}
         />
 
-        {/* Corner registration ticks matching Hero stage */}
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute left-3.5 top-3.5 h-3 w-3 border-l border-t border-slate-400/35"
-        />
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute right-3.5 top-3.5 h-3 w-3 border-r border-t border-slate-400/35"
-        />
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute bottom-3.5 left-3.5 h-3 w-3 border-b border-l border-slate-400/35"
-        />
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute bottom-3.5 right-3.5 h-3 w-3 border-b border-r border-slate-400/35"
-        />
-
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={active.id}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.28, ease: PREMIUM_EASE }}
-            className="relative z-10 mx-auto max-w-4xl"
-          >
-            {/* Desktop interactive node-flow schematic */}
-            <div className="hidden h-[248px] w-full items-center justify-between gap-0 sm:flex">
-              {/* Column 1: Caller Node */}
-              <div className="relative z-10 w-[164px] shrink-0 rounded-xl border hairline-rule bg-[var(--surface-elevated)]/95 p-4 shadow-sm backdrop-blur-sm lg:w-[196px] lg:p-5">
-                <p className="font-mono text-[10px] uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                  Your code
-                </p>
-                <p className="mt-1.5 font-display text-base font-bold text-slate-950 dark:text-white">
-                  {active.callerLabel}
-                </p>
-                <p className="mt-0.5 font-mono text-xs text-slate-500 dark:text-slate-400">
-                  {active.callerSub}
-                </p>
-              </div>
-
-              {/* Connector 1: Caller -> Blueprint */}
-              <svg
-                viewBox="0 0 96 248"
-                fill="none"
-                aria-hidden="true"
-                className="h-[248px] flex-1 min-w-[36px] overflow-visible"
-                preserveAspectRatio="none"
-              >
-                <path
-                  d="M 0 124 L 96 124"
-                  stroke={active.lineColor}
-                  strokeOpacity="0.3"
-                  strokeWidth="1.5"
-                />
-                <motion.path
-                  d="M 0 124 L 96 124"
-                  stroke={active.lineColor}
-                  strokeWidth="2.2"
-                  strokeLinecap="round"
-                  strokeDasharray="16 80"
-                  animate={{ strokeDashoffset: [96, 0] }}
-                  transition={{ duration: 1.6, repeat: Infinity, ease: 'linear' }}
-                />
-              </svg>
-
-              {/* Column 2: Shared Blueprint Interface Node (hero focal point) */}
-              <div
-                className={`relative z-10 w-[196px] shrink-0 rounded-2xl border-[1.5px] p-5 shadow-lg shadow-slate-950/5 backdrop-blur-md dark:shadow-black/40 lg:w-[236px] lg:p-6 ${active.accentBorder} ${active.accentSoftBg}`}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className={`font-mono text-[10.5px] font-semibold uppercase tracking-wider ${active.accentText}`}>
-                    Pattern
-                  </span>
-                  <span className={`h-2 w-2 rounded-full ${active.accentDot}`} />
-                </div>
-                <p className="mt-2 font-display text-xl font-extrabold tracking-tight text-slate-950 dark:text-white">
-                  {active.interfaceLabel}
-                </p>
-                <p className="mt-1 text-xs font-medium text-slate-600 dark:text-slate-300">
-                  {active.interfaceSub}
-                </p>
-              </div>
-
-              {/* Connector 2: Blueprint -> 3 Interchangeable Variants */}
-              <svg
-                viewBox="0 0 128 248"
-                fill="none"
-                aria-hidden="true"
-                className="h-[248px] flex-[1.3] min-w-[48px] overflow-visible"
-                preserveAspectRatio="none"
-              >
-                {VARIANT_Y.map((ty, idx) => {
-                  const targetY = ty + 4;
-                  const d = `M 0 124 C 64 124, 64 ${targetY}, 128 ${targetY}`;
-                  return (
-                    <g key={ty}>
-                      <path
-                        d={d}
-                        stroke={active.lineColor}
-                        strokeOpacity="0.28"
-                        strokeWidth="1.5"
-                      />
-                      <motion.path
-                        d={d}
-                        stroke={active.lineColor}
-                        strokeWidth="2.2"
-                        strokeLinecap="round"
-                        strokeDasharray="22 126"
-                        animate={{ strokeDashoffset: [148, 0] }}
-                        transition={{
-                          duration: 1.9,
-                          delay: idx * 0.28,
-                          repeat: Infinity,
-                          ease: 'linear',
-                        }}
-                      />
-                    </g>
-                  );
-                })}
-              </svg>
-
-              {/* Column 3: 3 Interchangeable Concrete Modules */}
-              <div className="relative z-10 flex h-[248px] w-[148px] shrink-0 flex-col justify-between py-[23px] lg:w-[176px]">
-                {active.variants.map((label, idx) => (
-                  <motion.div
-                    key={label}
-                    initial={{ opacity: 0, x: 10 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ duration: 0.28, delay: 0.08 + idx * 0.07, ease: PREMIUM_EASE }}
-                    className="flex h-[54px] items-center justify-between rounded-xl border hairline-rule bg-[var(--surface-elevated)]/95 px-4 shadow-sm backdrop-blur-sm"
-                  >
-                    <span className="font-mono text-sm font-semibold text-slate-900 dark:text-slate-100">
-                      {label}
-                    </span>
+        {/* Header: Blueprint switcher tabs */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b hairline-rule px-5 py-3">
+          <div role="tablist" aria-label="Design pattern examples" className="inline-flex items-center gap-1 rounded-full border hairline-rule bg-[var(--surface-subtle)] p-1 dark:bg-[#05081a]">
+            {BLUEPRINTS.map((bp, idx) => {
+              const isSelected = idx === activeIdx;
+              return (
+                <button
+                  key={bp.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  onClick={() => setActiveIdx(idx)}
+                  className={`relative overflow-hidden rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8b73ff] ${
+                    isSelected
+                      ? 'text-[#0c0e1f] dark:text-white'
+                      : 'text-[#565872] hover:text-[#0c0e1f] dark:text-[#8f92b2] dark:hover:text-white'
+                  }`}
+                >
+                  {isSelected && (
+                    <motion.span
+                      layoutId="blueprint-pill-bg"
+                      transition={{ type: 'spring', stiffness: 440, damping: 34 }}
+                      className="absolute inset-0 rounded-full border border-black/[0.06] bg-white shadow-xs dark:border-white/[0.14] dark:bg-white/[0.09]"
+                    />
+                  )}
+                  <span className="relative z-10 inline-flex items-center gap-1.5">
                     <span
                       aria-hidden="true"
-                      className={`h-2 w-2 rounded-full opacity-75 ${active.accentDot}`}
+                      className={`h-1.5 w-1.5 rounded-full transition-opacity ${bp.accentDot} ${
+                        isSelected ? 'opacity-100' : 'opacity-70'
+                      }`}
                     />
-                  </motion.div>
-                ))}
-              </div>
-            </div>
-
-            {/* Compact mobile stacked layout */}
-            <div className="flex flex-col items-center gap-3 sm:hidden">
-              <div className="w-full rounded-xl border hairline-rule bg-[var(--surface-elevated)] px-4 py-3 text-center">
-                <p className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
-                  Your code
-                </p>
-                <p className="mt-0.5 font-display text-sm font-bold text-slate-950 dark:text-white">
-                  {active.callerLabel}{' '}
-                  <span className="font-mono text-xs font-normal text-slate-500">
-                    · {active.callerSub}
+                    <span>{bp.name}</span>
                   </span>
-                </p>
-              </div>
+                </button>
+              );
+            })}
+          </div>
 
-              <ArrowRight className="h-4 w-4 rotate-90 text-slate-400" aria-hidden="true" />
+          <span className="hidden font-mono text-[11px] text-[#7f829c] sm:inline">
+            {active.useCase}
+          </span>
+        </div>
 
-              <div className={`w-full rounded-xl border-[1.5px] px-4 py-3.5 text-center ${active.accentBorder} ${active.accentSoftBg}`}>
-                <p className={`font-mono text-[10px] font-semibold uppercase tracking-wider ${active.accentText}`}>
-                  Reusable Blueprint · {active.name}
-                </p>
-                <p className="mt-0.5 font-display text-base font-extrabold text-slate-950 dark:text-white">
-                  {active.interfaceLabel}
-                </p>
-              </div>
+        {/* Main Luminous Architectural Drafting Stage */}
+        <div className="relative overflow-hidden bg-[#f4f2fc] px-5 py-10 sm:px-8 sm:py-12 lg:px-14 lg:py-14 dark:bg-[#020416]">
+          <div aria-hidden="true" className="ev-dot-field pointer-events-none absolute inset-0 opacity-65 dark:opacity-45" />
+          <motion.div
+            key={`halo-${active.id}-${isDark ? 'd' : 'l'}`}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.45 }}
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0"
+            style={{ background: stageHalo }}
+          />
 
-              <ArrowRight className="h-4 w-4 rotate-90 text-slate-400" aria-hidden="true" />
+          {/* Subtle auto-advance hairline along bottom of header */}
+          {!paused && !prefersReduced && (
+            <motion.span
+              key={`prog-${active.id}-${activeIdx}`}
+              initial={{ scaleX: 0 }}
+              animate={{ scaleX: 1 }}
+              transition={{ duration: AUTO_MS / 1000, ease: 'linear' }}
+              style={{ originX: 0, background: progressGradient }}
+              className="pointer-events-none absolute inset-x-0 top-0 h-[1.5px]"
+            />
+          )}
 
-              <div className="grid w-full grid-cols-3 gap-2">
-                {active.variants.map((label) => (
-                  <div
-                    key={label}
-                    className="rounded-xl border hairline-rule bg-[var(--surface-elevated)] px-2.5 py-2.5 text-center font-mono text-xs font-semibold text-slate-900 dark:text-slate-100"
-                  >
-                    {label}
+          {/* Hairline registration marks */}
+          <span aria-hidden="true" className="pointer-events-none absolute left-4 top-4 h-3 w-3 border-l border-t border-black/15 dark:border-white/15" />
+          <span aria-hidden="true" className="pointer-events-none absolute right-4 top-4 h-3 w-3 border-r border-t border-black/15 dark:border-white/15" />
+          <span aria-hidden="true" className="pointer-events-none absolute bottom-4 left-4 h-3 w-3 border-b border-l border-black/15 dark:border-white/15" />
+          <span aria-hidden="true" className="pointer-events-none absolute bottom-4 right-4 h-3 w-3 border-b border-r border-black/15 dark:border-white/15" />
+
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={active.id}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.25, ease: PREMIUM_EASE }}
+              className="relative z-10 mx-auto max-w-4xl"
+            >
+              {/* Desktop schematic */}
+              <div className="hidden h-[248px] w-full items-center justify-between gap-0 sm:flex">
+                <div className="relative z-10 w-[164px] shrink-0 rounded-2xl border hairline-rule bg-[var(--surface-elevated)] p-4 shadow-lg lg:w-[196px] lg:p-5 dark:bg-[#070a22]/90">
+                  <p className="font-mono text-[10px] uppercase tracking-wider text-[#7f829c]">
+                    Your code
+                  </p>
+                  <p className="mt-1.5 font-display text-base font-semibold text-[#0c0e1f] dark:text-white">
+                    {active.callerLabel}
+                  </p>
+                  <p className="mt-0.5 font-mono text-xs text-[#565872] dark:text-[#9c9eb8]">
+                    {active.callerSub}
+                  </p>
+                </div>
+
+                <svg
+                  viewBox="0 0 96 248"
+                  fill="none"
+                  aria-hidden="true"
+                  className="h-[248px] min-w-[36px] flex-1 overflow-visible"
+                  preserveAspectRatio="none"
+                >
+                  <path
+                    d="M 0 124 L 96 124"
+                    stroke={lineColor}
+                    strokeOpacity="0.28"
+                    strokeWidth="1.5"
+                  />
+                  {!prefersReduced && (
+                    <motion.path
+                      d="M 0 124 L 96 124"
+                      stroke={lineColor}
+                      strokeWidth="2.2"
+                      strokeLinecap="round"
+                      strokeDasharray="18 78"
+                      animate={{ strokeDashoffset: [96, 0] }}
+                      transition={{ duration: 1.55, repeat: Infinity, ease: 'linear' }}
+                    />
+                  )}
+                </svg>
+
+                <div
+                  style={{ boxShadow: cardShadow }}
+                  className={`relative z-10 w-[196px] shrink-0 rounded-2xl border p-5 backdrop-blur-md lg:w-[236px] lg:p-6 ${active.accentBorder} ${active.accentSoftBg}`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className={`font-mono text-[10.5px] font-semibold uppercase tracking-wider ${active.accentText}`}>
+                      Pattern
+                    </span>
+                    <span className={`h-1.5 w-1.5 rounded-full ${active.accentDot}`} />
                   </div>
-                ))}
-              </div>
-            </div>
-          </motion.div>
-        </AnimatePresence>
-      </div>
+                  <p className="mt-2 font-display text-xl font-semibold tracking-tight text-[#0c0e1f] dark:text-white">
+                    {active.interfaceLabel}
+                  </p>
+                  <p className="mt-1 text-xs font-medium text-[#565872] dark:text-white/72">
+                    {active.interfaceSub}
+                  </p>
+                </div>
 
-      {/* Crisp bottom hairline metadata bar matching HeroBlueprintStage */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t hairline-rule bg-[var(--surface-elevated)] px-5 py-3 text-xs text-slate-600 dark:text-slate-400">
-        <span>{active.takeaway}</span>
-        <span className={`font-mono text-[11px] font-medium ${active.accentText}`}>
-          {active.family}
-        </span>
-      </div>
+                <svg
+                  viewBox="0 0 128 248"
+                  fill="none"
+                  aria-hidden="true"
+                  className="h-[248px] min-w-[48px] flex-[1.3] overflow-visible"
+                  preserveAspectRatio="none"
+                >
+                  {VARIANT_Y.map((ty, idx) => {
+                    const targetY = ty + 4;
+                    const d = `M 0 124 C 64 124, 64 ${targetY}, 128 ${targetY}`;
+                    return (
+                      <g key={ty}>
+                        <path
+                          d={d}
+                          stroke={lineColor}
+                          strokeOpacity="0.26"
+                          strokeWidth="1.5"
+                        />
+                        {!prefersReduced && (
+                          <motion.path
+                            d={d}
+                            stroke={lineColor}
+                            strokeWidth="2.2"
+                            strokeLinecap="round"
+                            strokeDasharray="24 124"
+                            animate={{ strokeDashoffset: [148, 0] }}
+                            transition={{
+                              duration: 1.85,
+                              delay: idx * 0.28,
+                              repeat: Infinity,
+                              ease: 'linear',
+                            }}
+                          />
+                        )}
+                      </g>
+                    );
+                  })}
+                </svg>
+
+                <div className="relative z-10 flex h-[248px] w-[148px] shrink-0 flex-col justify-between py-[23px] lg:w-[176px]">
+                  {active.variants.map((label, idx) => (
+                    <motion.div
+                      key={label}
+                      initial={{ opacity: 0, x: 8 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ duration: 0.24, delay: 0.06 + idx * 0.06, ease: PREMIUM_EASE }}
+                      className="flex h-[54px] items-center justify-between rounded-xl border hairline-rule bg-[var(--surface-elevated)] px-4 shadow-md dark:bg-[#070a22]/90"
+                    >
+                      <span className="font-mono text-sm font-medium text-[#0c0e1f] dark:text-[#eef0ff]">
+                        {label}
+                      </span>
+                      <span
+                        aria-hidden="true"
+                        className={`h-1.5 w-1.5 rounded-full opacity-85 ${active.accentDot}`}
+                      />
+                    </motion.div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Compact mobile stacked layout */}
+              <div className="flex flex-col items-center gap-3 sm:hidden">
+                <div className="w-full rounded-xl border hairline-rule bg-[var(--surface-elevated)] px-4 py-3 text-center dark:bg-[#070a22]">
+                  <p className="font-mono text-[10px] uppercase tracking-wider text-[#7f829c]">
+                    Your code
+                  </p>
+                  <p className="mt-0.5 font-display text-sm font-semibold text-[#0c0e1f] dark:text-white">
+                    {active.callerLabel}{' '}
+                    <span className="font-mono text-xs font-normal text-[#7f829c]">
+                      · {active.callerSub}
+                    </span>
+                  </p>
+                </div>
+
+                <ArrowRight className="h-4 w-4 rotate-90 text-[#7f829c]" aria-hidden="true" />
+
+                <div className={`w-full rounded-xl border px-4 py-3.5 text-center ${active.accentBorder} ${active.accentSoftBg}`}>
+                  <p className={`font-mono text-[10px] font-semibold uppercase tracking-wider ${active.accentText}`}>
+                    Reusable Blueprint · {active.name}
+                  </p>
+                  <p className="mt-0.5 font-display text-base font-semibold text-[#0c0e1f] dark:text-white">
+                    {active.interfaceLabel}
+                  </p>
+                </div>
+
+                <ArrowRight className="h-4 w-4 rotate-90 text-[#7f829c]" aria-hidden="true" />
+
+                <div className="grid w-full grid-cols-3 gap-2">
+                  {active.variants.map((label) => (
+                    <div
+                      key={label}
+                      className="rounded-xl border hairline-rule bg-[var(--surface-elevated)] px-2.5 py-2.5 text-center font-mono text-xs font-medium text-[#0c0e1f] dark:bg-[#070a22] dark:text-[#eef0ff]"
+                    >
+                      {label}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </motion.div>
+          </AnimatePresence>
+        </div>
+
+        {/* Bottom hairline metadata bar */}
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t hairline-rule px-5 py-3.5 text-xs text-[#565872] dark:text-[#9c9eb8]">
+          <span>{active.takeaway}</span>
+          <span className={`font-mono text-[11px] font-medium ${active.accentText}`}>
+            {active.family}
+          </span>
+        </div>
+      </SpotlightCard>
     </div>
   );
 }

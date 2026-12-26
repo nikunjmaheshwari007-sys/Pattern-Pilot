@@ -163,7 +163,7 @@ export function InteractiveDraftingGrid({ containerRef }: InteractiveDraftingGri
           lineGrad.addColorStop(0.76, `rgba(56, 189, 248, ${0.22 * presence})`);
           lineGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
         } else {
-          lineGrad.addColorStop(0, `rgba(109, 40, 217, ${0.82 * presence})`);
+          lineGrad.addColorStop(0, `rgba(29, 78, 216, ${0.82 * presence})`);
           lineGrad.addColorStop(0.42, `rgba(79, 70, 229, ${0.52 * presence})`);
           lineGrad.addColorStop(0.78, `rgba(37, 99, 235, ${0.22 * presence})`);
           lineGrad.addColorStop(1, 'rgba(37, 99, 235, 0)');

@@ -125,23 +125,23 @@ export function CustomSelect<T extends string = string>({
         aria-label={ariaLabel}
         onClick={() => setOpen((prev) => !prev)}
         onKeyDown={handleTriggerKeyDown}
-        className={`group inline-flex w-full items-center justify-between border font-medium transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/35 ${sizeClasses} ${
+        className={`group inline-flex w-full items-center justify-between border font-medium transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8b73ff]/40 ${sizeClasses} ${
           open
-            ? 'border-violet-500/60 bg-[var(--surface-elevated)] text-slate-900 shadow-sm dark:border-violet-400/55 dark:bg-[#141722] dark:text-white'
-            : 'border-slate-200/95 bg-[var(--surface-elevated)] text-slate-800 hover:border-slate-300 hover:bg-slate-50/80 dark:border-white/10 dark:bg-[#11131a] dark:text-slate-100 dark:hover:border-white/20 dark:hover:bg-[#151822]'
+            ? 'border-[#6d4aff]/55 bg-[var(--surface-elevated)] text-neutral-900 shadow-sm dark:border-[#9e8aff]/55 dark:bg-[#0e1230] dark:text-white'
+            : 'border-neutral-200/95 bg-[var(--surface-elevated)] text-neutral-800 hover:border-neutral-300 hover:bg-neutral-50/80 dark:border-white/10 dark:bg-[#06081a] dark:text-neutral-100 dark:hover:border-white/20 dark:hover:bg-[#111536]'
         }`}
       >
         <span className="flex min-w-0 items-center gap-2">
           {leadingIcon && (
-            <span className="shrink-0 text-slate-400 transition-colors group-hover:text-violet-600 dark:text-slate-500 dark:group-hover:text-violet-400">
+            <span className="shrink-0 text-neutral-400 transition-colors group-hover:text-[#5b3df5] dark:text-neutral-500 dark:group-hover:text-[#b4a6ff]">
               {leadingIcon}
             </span>
           )}
           <span
             className={`truncate ${
               selectedOption
-                ? 'text-slate-900 dark:text-slate-100'
-                : 'text-slate-600 dark:text-slate-300'
+                ? 'text-neutral-900 dark:text-neutral-100'
+                : 'text-neutral-600 dark:text-neutral-300'
             }`}
           >
             {selectedOption ? selectedOption.label : placeholder}
@@ -150,8 +150,8 @@ export function CustomSelect<T extends string = string>({
 
         <ChevronDown
           aria-hidden="true"
-          className={`h-3.5 w-3.5 shrink-0 text-slate-400 transition-transform duration-200 ease-out group-hover:text-slate-700 dark:text-slate-500 dark:group-hover:text-slate-200 ${
-            open ? 'rotate-180 text-violet-600 dark:text-violet-400' : ''
+          className={`h-3.5 w-3.5 shrink-0 text-neutral-400 transition-transform duration-200 ease-out group-hover:text-neutral-700 dark:text-neutral-500 dark:group-hover:text-neutral-200 ${
+            open ? 'rotate-180 text-[#5b3df5] dark:text-[#a796ff]' : ''
           }`}
         />
       </button>
@@ -165,7 +165,7 @@ export function CustomSelect<T extends string = string>({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -4, scale: 0.98 }}
             transition={{ duration: 0.16, ease: PREMIUM_EASE }}
-            className={`absolute top-[calc(100%+8px)] z-50 min-w-full max-w-[calc(100vw-2.5rem)] overflow-hidden rounded-xl border border-slate-200/90 bg-white/95 p-1.5 backdrop-blur-xl shadow-[0_18px_40px_-14px_rgba(14,16,21,0.18)] dark:border-white/10 dark:bg-[#12151e]/95 dark:shadow-[0_24px_56px_-12px_rgba(0,0,0,0.75)] ${
+            className={`absolute top-[calc(100%+8px)] z-50 min-w-full max-w-[calc(100vw-2.5rem)] overflow-hidden rounded-xl border border-neutral-200/90 bg-white/95 p-1.5 backdrop-blur-xl shadow-[0_18px_40px_-14px_rgba(14,16,21,0.18)] dark:border-white/10 dark:bg-[#080a1f]/95 dark:shadow-[0_24px_56px_-12px_rgba(0,0,0,0.75)] ${
               align === 'left'
                 ? 'left-0'
                 : align === 'responsive'
@@ -186,10 +186,10 @@ export function CustomSelect<T extends string = string>({
                     onClick={() => handleSelect(option.value)}
                     className={`flex w-full items-start justify-between gap-3 rounded-lg px-3 py-2 text-left transition-colors duration-100 cursor-pointer ${
                       isSelected
-                        ? 'bg-violet-50 text-violet-950 dark:bg-violet-500/14 dark:text-white'
+                        ? 'bg-[#f2efff] text-[#1d1450] dark:bg-[#8b73ff]/16 dark:text-white'
                         : isHighlighted
-                          ? 'bg-slate-100/85 text-slate-900 dark:bg-white/[0.06] dark:text-white'
-                          : 'text-slate-700 dark:text-slate-200'
+                          ? 'bg-neutral-100/85 text-neutral-900 dark:bg-white/[0.06] dark:text-white'
+                          : 'text-neutral-700 dark:text-neutral-200'
                     }`}
                   >
                     <div className="min-w-0 flex-1">
@@ -198,13 +198,13 @@ export function CustomSelect<T extends string = string>({
                           {option.label}
                         </span>
                         {option.meta && (
-                          <span className="shrink-0 font-mono text-[11px] text-slate-400 dark:text-slate-500">
+                          <span className="shrink-0 font-mono text-[11px] text-neutral-400 dark:text-neutral-500">
                             {option.meta}
                           </span>
                         )}
                       </div>
                       {option.description && (
-                        <p className="mt-0.5 line-clamp-2 text-[12px] leading-relaxed text-slate-500 dark:text-slate-400">
+                        <p className="mt-0.5 line-clamp-2 text-[12px] leading-relaxed text-neutral-500 dark:text-neutral-400">
                           {option.description}
                         </p>
                       )}
@@ -214,7 +214,7 @@ export function CustomSelect<T extends string = string>({
                       {isSelected && (
                         <Check
                           aria-hidden="true"
-                          className="h-3.5 w-3.5 text-violet-600 dark:text-violet-400"
+                          className="h-3.5 w-3.5 text-[#5b3df5] dark:text-[#a796ff]"
                         />
                       )}
                     </span>

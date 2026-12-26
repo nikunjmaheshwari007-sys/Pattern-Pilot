@@ -129,12 +129,12 @@ const SHOWCASE_ITEMS: ShowcaseItem[] = [
 ];
 
 const TOKEN_CLASSES: Record<NonNullable<CodeToken['tone']>, string> = {
-  keyword: 'text-violet-400',
-  fn: 'text-sky-300',
+  keyword: 'text-[#a796ff]',
+  fn: 'text-[#dcd5ff]',
   type: 'text-amber-300',
   string: 'text-emerald-300',
-  plain: 'text-slate-100',
-  punct: 'text-slate-400',
+  plain: 'text-[#e8e9f8]',
+  punct: 'text-[#7f82a0]',
 };
 
 const AUTO_ADVANCE_MS = 4800;
@@ -190,7 +190,7 @@ function CornerCrosshair({ className }: { className: string }) {
   return (
     <span
       aria-hidden="true"
-      className={`pointer-events-none absolute z-10 h-3.5 w-3.5 text-slate-400/80 dark:text-slate-600 ${className}`}
+      className={`pointer-events-none absolute z-10 h-3.5 w-3.5 text-neutral-400/80 dark:text-neutral-600 ${className}`}
     >
       <svg viewBox="0 0 14 14" className="h-full w-full" fill="none" stroke="currentColor" strokeWidth="1.2">
         <path d="M7 0v14M0 7h14" />
@@ -205,7 +205,7 @@ function FamilyGlyphs() {
       <motion.div
         whileHover={{ y: -2 }}
         transition={{ type: 'spring', stiffness: 420, damping: 24 }}
-        className="text-violet-600/75 dark:text-violet-400/80"
+        className="text-emerald-600/80 dark:text-emerald-400/80"
       >
         <svg width="20" height="20" viewBox="0 0 28 28" fill="none" stroke="currentColor" strokeWidth="1.75">
           <rect x="3" y="13" width="9" height="9" rx="2" />
@@ -286,7 +286,7 @@ function LoginMenuButton({
         onClick={() => setOpen((v) => !v)}
         aria-label={open ? 'Close menu' : 'Open menu'}
         aria-expanded={open}
-        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border hairline-rule bg-[var(--surface-elevated)] text-slate-700 transition-colors hover:bg-[var(--surface-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 dark:text-slate-200"
+        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border hairline-rule bg-[var(--surface-elevated)] text-neutral-700 transition-colors hover:bg-[var(--surface-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8b73ff] dark:text-[#e2e3f4]"
       >
         {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
       </motion.button>
@@ -300,7 +300,7 @@ function LoginMenuButton({
             transition={{ duration: 0.16, ease: PREMIUM_EASE }}
             className="absolute right-0 top-full z-30 mt-2 w-52 overflow-hidden rounded-xl border hairline-rule bg-[var(--surface-elevated)] p-3 shadow-xl"
           >
-            <p className="mb-2 px-1 text-xs font-medium text-slate-500 dark:text-slate-400">
+            <p className="mb-2 px-1 text-xs font-medium text-neutral-500 dark:text-neutral-400">
               Appearance
             </p>
             <div
@@ -314,8 +314,8 @@ function LoginMenuButton({
                 aria-pressed={theme === 'light'}
                 className={`flex h-8 items-center justify-center gap-1.5 rounded-md text-xs font-semibold transition-colors ${
                   theme === 'light'
-                    ? 'bg-white text-slate-950 shadow-xs'
-                    : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
+                    ? 'bg-white text-neutral-950 shadow-xs'
+                    : 'text-neutral-500 hover:text-neutral-800 dark:text-neutral-400 dark:hover:text-neutral-200'
                 }`}
               >
                 <Sun className="h-3.5 w-3.5" />
@@ -327,8 +327,8 @@ function LoginMenuButton({
                 aria-pressed={theme === 'dark'}
                 className={`flex h-8 items-center justify-center gap-1.5 rounded-md text-xs font-semibold transition-colors ${
                   theme === 'dark'
-                    ? 'bg-slate-900 text-white shadow-xs'
-                    : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
+                    ? 'bg-[#1a1f45] text-white shadow-xs'
+                    : 'text-neutral-500 hover:text-neutral-800 dark:text-neutral-400 dark:hover:text-neutral-200'
                 }`}
               >
                 <Moon className="h-3.5 w-3.5" />
@@ -388,7 +388,7 @@ export function LoginPage({ onBackHome }: LoginPageProps = {}) {
   const mouseY = useMotionValue(320);
   const smoothX = useSpring(mouseX, { stiffness: 120, damping: 24 });
   const smoothY = useSpring(mouseY, { stiffness: 120, damping: 24 });
-  const spotlight = useMotionTemplate`radial-gradient(500px circle at ${smoothX}px ${smoothY}px, rgba(124, 58, 237, 0.13), rgba(37, 99, 235, 0.05) 45%, transparent 72%)`;
+  const spotlight = useMotionTemplate`radial-gradient(520px circle at ${smoothX}px ${smoothY}px, rgba(109, 74, 255, 0.16), rgba(139, 115, 255, 0.05) 45%, transparent 72%)`;
 
   useEffect(() => {
     const id = window.setInterval(() => {
@@ -494,6 +494,10 @@ export function LoginPage({ onBackHome }: LoginPageProps = {}) {
         onMouseMove={handleMouseMove}
         className="relative flex flex-col overflow-hidden bg-drafting-grid lg:col-span-7"
       >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-[55%] opacity-55 dark:opacity-100 ev-bottom-horizon"
+        />
         <motion.div
           aria-hidden="true"
           style={{ background: spotlight }}
@@ -515,12 +519,12 @@ export function LoginPage({ onBackHome }: LoginPageProps = {}) {
             <button
               type="button"
               onClick={() => onBackHome?.()}
-              className="inline-flex items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
+              className="inline-flex items-center gap-2.5 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8b73ff]"
             >
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-violet-600 to-blue-600 text-white shadow-sm shadow-violet-600/25">
-                <BrandGlyph size={17} />
+              <span className="flex h-7 w-7 items-center justify-center rounded-md bg-[#0c0e1f] text-white dark:bg-white dark:text-[#010314]">
+                <BrandGlyph size={14} />
               </span>
-              <span className="font-display text-[17px] font-bold tracking-tight text-slate-950 dark:text-white">
+              <span className="font-display text-[16px] font-semibold tracking-[-0.025em] text-[#0c0e1f] dark:text-white">
                 PatternPilot
               </span>
             </button>
@@ -534,7 +538,7 @@ export function LoginPage({ onBackHome }: LoginPageProps = {}) {
         {/* Main Centerpiece Band */}
         <div className="relative z-10 flex flex-1 flex-col justify-center px-6 py-12 sm:px-10 lg:px-12 lg:py-10 xl:pl-20 xl:pr-16">
           <div className="max-w-xl">
-            <h1 className="font-display text-[clamp(2.45rem,4.6vw,4rem)] font-bold leading-[1.03] tracking-[-0.036em] text-slate-950 [text-wrap:balance] dark:text-white">
+            <h1 className="font-display text-[clamp(2.45rem,4.6vw,4rem)] font-bold leading-[1.03] tracking-[-0.036em] text-neutral-950 [text-wrap:balance] dark:text-white">
               <span className="block overflow-hidden pb-1">
                 <motion.span
                   initial={{ y: '110%', opacity: 0 }}
@@ -550,7 +554,7 @@ export function LoginPage({ onBackHome }: LoginPageProps = {}) {
                   initial={{ y: '110%', opacity: 0 }}
                   animate={{ y: 0, opacity: 1 }}
                   transition={{ duration: 0.62, delay: 0.08, ease: PREMIUM_EASE }}
-                  className="block bg-gradient-to-r from-violet-600 via-blue-600 to-violet-600 bg-clip-text pb-[0.06em] text-transparent animate-gradient-drift dark:from-violet-400 dark:via-blue-400 dark:to-violet-400"
+                  className="block pb-[0.06em] text-[#5b3df5] dark:text-[#b4a6ff]"
                 >
                   instantly.
                 </motion.span>
@@ -578,10 +582,10 @@ export function LoginPage({ onBackHome }: LoginPageProps = {}) {
                       role="tab"
                       aria-selected={active}
                       onClick={() => setActiveIndex(idx)}
-                      className={`relative flex items-center gap-2 pb-3 pt-1 text-[13px] font-semibold tracking-tight transition-colors focus-visible:outline-none focus-visible:text-violet-700 dark:focus-visible:text-violet-300 ${
+                      className={`relative flex items-center gap-2 pb-3 pt-1 text-[13px] font-semibold tracking-tight transition-colors focus-visible:outline-none focus-visible:text-[#5b3df5] dark:focus-visible:text-[#c8bcff] ${
                         active
-                          ? 'text-slate-950 dark:text-white'
-                          : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
+                          ? 'text-neutral-950 dark:text-white'
+                          : 'text-neutral-500 hover:text-neutral-800 dark:text-neutral-400 dark:hover:text-neutral-200'
                       }`}
                     >
                       <span className="font-mono text-[11px] tabular-nums opacity-60">
@@ -592,7 +596,7 @@ export function LoginPage({ onBackHome }: LoginPageProps = {}) {
                         <>
                           <span
                             aria-hidden="true"
-                            className="absolute inset-x-0 -bottom-px h-[2px] bg-slate-200 dark:bg-slate-800"
+                            className="absolute inset-x-0 -bottom-px h-[2px] bg-neutral-200 dark:bg-white/10"
                           />
                           <motion.span
                             key={`progress-${current.id}`}
@@ -601,7 +605,7 @@ export function LoginPage({ onBackHome }: LoginPageProps = {}) {
                             animate={{ scaleX: 1 }}
                             transition={{ duration: AUTO_ADVANCE_MS / 1000, ease: 'linear' }}
                             style={{ transformOrigin: '0% 50%' }}
-                            className="absolute inset-x-0 -bottom-px h-[2px] bg-gradient-to-r from-violet-600 to-blue-600"
+                            className="absolute inset-x-0 -bottom-px h-[2px] bg-[#5b3df5] dark:bg-[#9e8aff]"
                           />
                         </>
                       )}
@@ -616,7 +620,7 @@ export function LoginPage({ onBackHome }: LoginPageProps = {}) {
                 <CornerCrosshair className="-bottom-[7px] -left-[7px]" />
                 <CornerCrosshair className="-bottom-[7px] -right-[7px]" />
 
-                <div className="overflow-hidden rounded-xl border hairline-rule bg-[var(--surface-elevated)] shadow-2xl shadow-slate-900/[0.06] dark:shadow-black/45">
+                <div className="overflow-hidden rounded-xl border hairline-rule bg-[var(--surface-elevated)] shadow-2xl shadow-neutral-900/[0.06] dark:shadow-black/45">
                   <AnimatePresence mode="wait">
                     <motion.div
                       key={current.id}
@@ -625,23 +629,23 @@ export function LoginPage({ onBackHome }: LoginPageProps = {}) {
                       exit={{ opacity: 0, y: -6 }}
                       transition={{ duration: 0.24, ease: PREMIUM_EASE }}
                     >
-                      <div className="relative overflow-hidden border-b hairline-rule bg-[#0b0d14] px-5 pb-5 pt-3.5">
+                      <div className="relative overflow-hidden border-b hairline-rule bg-[#06081a] px-5 pb-5 pt-3.5">
                         <motion.div
                           key={`scan-${current.id}`}
                           aria-hidden="true"
                           initial={{ y: '-100%', opacity: 0 }}
-                          animate={{ y: '280%', opacity: [0, 0.85, 0] }}
+                          animate={{ y: '280%', opacity: [0, 0.7, 0] }}
                           transition={{ duration: 1.35, ease: 'easeInOut' }}
-                          className="pointer-events-none absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-transparent via-violet-500/20 to-transparent"
+                          className="pointer-events-none absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-transparent via-[#8b73ff]/20 to-transparent"
                         />
-                        <div className="mb-3.5 flex items-center justify-between border-b border-white/[0.06] pb-2.5 font-mono text-[11px] text-slate-400">
+                        <div className="mb-3.5 flex items-center justify-between border-b border-white/[0.06] pb-2.5 font-mono text-[11px] text-neutral-400">
                           <span>{current.language}</span>
                           <span className="tabular-nums">{current.lines.length} lines</span>
                         </div>
                         <div className="overflow-x-auto font-mono text-[12.5px] leading-[1.75]">
                           {current.lines.map((tokens, lineIdx) => (
                             <div key={lineIdx} className="flex min-w-max">
-                              <span className="mr-4 w-5 select-none text-right tabular-nums text-slate-600">
+                              <span className="mr-4 w-5 select-none text-right tabular-nums text-neutral-600">
                                 {String(lineIdx + 1).padStart(2, '0')}
                               </span>
                               <span>
@@ -661,39 +665,39 @@ export function LoginPage({ onBackHome }: LoginPageProps = {}) {
 
                       <div className="grid grid-cols-1 divide-y hairline-rule sm:grid-cols-12 sm:divide-x sm:divide-y-0">
                         <div className="flex flex-col justify-between p-5 sm:col-span-5">
-                          <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+                          <div className="flex items-center gap-2 text-xs text-neutral-500 dark:text-neutral-400">
                             <span>{current.category}</span>
                             <span aria-hidden="true">·</span>
-                            <span className="font-mono tabular-nums text-violet-700 dark:text-violet-300">
+                            <span className="font-mono tabular-nums text-[#5b3df5] dark:text-[#b4a6ff]">
                               {current.confidence}%
                             </span>
                           </div>
-                          <p className="mt-1 font-display text-xl font-bold tracking-tight text-slate-950 dark:text-white">
+                          <p className="mt-1 font-display text-xl font-bold tracking-tight text-neutral-950 dark:text-white">
                             {current.name}
                           </p>
-                          <div className="mt-3.5 h-1 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+                          <div className="mt-3.5 h-1 overflow-hidden rounded-full bg-neutral-100 dark:bg-white/10">
                             <motion.div
                               key={`bar-${current.id}`}
                               initial={{ width: 0 }}
                               animate={{ width: `${current.confidence}%` }}
                               transition={{ duration: 0.65, ease: PREMIUM_EASE }}
-                              className="h-full rounded-full bg-gradient-to-r from-violet-600 to-blue-600"
+                              className="h-full rounded-full bg-gradient-to-r from-[#5b3df5] to-[#b4a6ff]"
                             />
                           </div>
                         </div>
 
                         <div className="flex items-center p-5 sm:col-span-7">
-                          <div className="flex w-full items-center gap-3 font-mono text-[11.5px] text-slate-600 dark:text-slate-300">
-                            <span className="shrink-0 font-semibold text-slate-900 dark:text-white">
+                          <div className="flex w-full items-center gap-3 font-mono text-[11.5px] text-neutral-600 dark:text-neutral-300">
+                            <span className="shrink-0 font-semibold text-neutral-900 dark:text-white">
                               {current.nodes.from}
                             </span>
                             <span className="relative flex flex-1 flex-col items-center">
-                              <span className="mb-1 text-[10px] tracking-wide text-slate-400 dark:text-slate-500">
+                              <span className="mb-1 text-[10px] tracking-wide text-neutral-400 dark:text-neutral-500">
                                 {current.nodes.relation}
                               </span>
                               <svg
                                 viewBox="0 0 120 12"
-                                className="h-3 w-full text-violet-500 dark:text-violet-400"
+                                className="h-3 w-full text-[#6d4aff] dark:text-[#9e8aff]"
                                 fill="none"
                                 aria-hidden="true"
                               >
@@ -719,7 +723,7 @@ export function LoginPage({ onBackHome }: LoginPageProps = {}) {
                                 />
                               </svg>
                             </span>
-                            <span className="shrink-0 font-semibold text-slate-900 dark:text-white">
+                            <span className="shrink-0 font-semibold text-neutral-900 dark:text-white">
                               {current.nodes.to}
                             </span>
                           </div>
@@ -734,7 +738,7 @@ export function LoginPage({ onBackHome }: LoginPageProps = {}) {
         </div>
 
         {/* Bottom Aligned Rail (h-14) */}
-        <footer className="relative z-10 flex h-14 shrink-0 items-center justify-between border-t hairline-rule bg-[var(--surface-canvas)]/70 px-6 text-xs text-slate-500 backdrop-blur-sm sm:px-10 lg:px-12 xl:pl-20 dark:text-slate-400">
+        <footer className="relative z-10 flex h-14 shrink-0 items-center justify-between border-t hairline-rule bg-[var(--surface-canvas)]/70 px-6 text-xs text-neutral-500 backdrop-blur-sm sm:px-10 lg:px-12 xl:pl-20 dark:text-neutral-400">
           <div className="flex items-center gap-2 font-mono tabular-nums">
             <span>23 GoF</span>
             <span aria-hidden="true">·</span>
@@ -747,10 +751,10 @@ export function LoginPage({ onBackHome }: LoginPageProps = {}) {
                 type="button"
                 onClick={() => setActiveIndex(idx)}
                 aria-label={`Show ${item.name}`}
-                className={`h-8 w-8 rounded-md font-mono text-[11px] tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 ${
+                className={`h-8 w-8 rounded-full font-mono text-[11px] tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8b73ff] ${
                   idx === activeIndex
-                    ? 'bg-slate-950 text-white dark:bg-white dark:text-slate-950'
-                    : 'text-slate-500 hover:bg-[var(--surface-subtle)] hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                    ? 'bg-[#0c0e1f] text-white dark:bg-white dark:text-[#06081a]'
+                    : 'text-neutral-500 hover:bg-[var(--surface-subtle)] hover:text-[#0c0e1f] dark:text-[#9c9eb8] dark:hover:text-white'
                 }`}
               >
                 {item.index}
@@ -771,13 +775,6 @@ export function LoginPage({ onBackHome }: LoginPageProps = {}) {
           className="pointer-events-none absolute inset-0 bg-drafting-grid opacity-55 [mask-image:radial-gradient(circle_at_50%_50%,black_0%,transparent_72%)]"
         />
 
-        <motion.div
-          aria-hidden="true"
-          animate={{ scale: [1, 1.07, 1], opacity: [0.42, 0.68, 0.42] }}
-          transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut' }}
-          className="pointer-events-none absolute left-1/2 top-1/2 h-80 w-80 -translate-x-1/2 -translate-y-1/2 rounded-full bg-gradient-to-tr from-violet-500/20 via-blue-500/15 to-transparent blur-3xl dark:from-violet-600/25 dark:via-blue-600/20"
-        />
-
         {/* Top Aligned Rail (h-16) */}
         <div className="relative z-20 hidden h-16 shrink-0 items-center justify-end border-b hairline-rule px-6 sm:px-10 lg:flex lg:px-12">
           <LoginMenuButton theme={theme} onToggle={toggleTheme} />
@@ -796,14 +793,14 @@ export function LoginPage({ onBackHome }: LoginPageProps = {}) {
             <CornerCrosshair className="-bottom-[7px] -left-[7px]" />
             <CornerCrosshair className="-bottom-[7px] -right-[7px]" />
 
-            <div className="overflow-hidden rounded-xl border hairline-rule bg-[var(--surface-elevated)]/95 shadow-2xl shadow-slate-900/[0.06] backdrop-blur-sm dark:shadow-black/50">
+            <div className="overflow-hidden rounded-xl border hairline-rule bg-[var(--surface-elevated)]/95 shadow-2xl shadow-neutral-900/[0.06] backdrop-blur-sm dark:shadow-black/50">
               {/* Header datum */}
               <div className="flex items-center justify-between border-b hairline-rule px-7 py-5">
-                <h2 className="font-display text-xl font-bold tracking-[-0.025em] text-slate-950 dark:text-white">
+                <h2 className="font-display text-xl font-bold tracking-[-0.025em] text-neutral-950 dark:text-white">
                   {mode === 'login' ? 'Sign in' : 'Create account'}
                 </h2>
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-violet-600 to-blue-600 text-white shadow-sm">
-                  <BrandGlyph size={16} />
+                <span className="flex h-8 w-8 items-center justify-center rounded-md bg-[#0c0e1f] text-white dark:bg-white dark:text-[#010314]">
+                  <BrandGlyph size={15} />
                 </span>
               </div>
 
@@ -812,7 +809,7 @@ export function LoginPage({ onBackHome }: LoginPageProps = {}) {
                 <div
                   role="tablist"
                   aria-label="Account mode"
-                  className="mb-5 grid grid-cols-2 rounded-lg border hairline-rule bg-[var(--surface-subtle)] p-1"
+                  className="mb-5 grid grid-cols-2 rounded-full border hairline-rule bg-[var(--surface-subtle)] p-1"
                 >
                   {(['login', 'register'] as const).map((tab) => {
                     const active = mode === tab;
@@ -823,17 +820,17 @@ export function LoginPage({ onBackHome }: LoginPageProps = {}) {
                         role="tab"
                         aria-selected={active}
                         onClick={() => switchMode(tab)}
-                        className={`relative h-9 rounded-md text-xs font-semibold transition-colors ${
+                        className={`relative h-9 rounded-full text-xs font-semibold transition-colors ${
                           active
-                            ? 'text-slate-950 dark:text-white'
-                            : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
+                            ? 'text-[#0c0e1f] dark:text-white'
+                            : 'text-neutral-500 hover:text-neutral-800 dark:text-[#9c9eb8] dark:hover:text-white'
                         }`}
                       >
                         {active && (
                           <motion.span
                             layoutId="auth-mode-pill"
                             transition={{ type: 'spring', stiffness: 460, damping: 34 }}
-                            className="absolute inset-0 rounded-md bg-[var(--surface-elevated)] shadow-xs"
+                            className="absolute inset-0 rounded-full bg-[var(--surface-elevated)] shadow-xs"
                           />
                         )}
                         <span className="relative z-10">
@@ -857,12 +854,12 @@ export function LoginPage({ onBackHome }: LoginPageProps = {}) {
                       >
                         <label
                           htmlFor="auth-name"
-                          className="mb-1.5 block text-xs font-medium text-slate-600 dark:text-slate-400"
+                          className="mb-1.5 block text-xs font-medium text-neutral-600 dark:text-neutral-400"
                         >
                           Full name
                         </label>
                         <div className="relative">
-                          <UserIcon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                          <UserIcon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />
                           <input
                             ref={nameInputRef}
                             id="auth-name"
@@ -874,7 +871,7 @@ export function LoginPage({ onBackHome }: LoginPageProps = {}) {
                               clearError();
                               setNameInput(e.target.value);
                             }}
-                            className="h-11 w-full rounded-lg border border-slate-200 bg-[var(--surface-canvas)] pl-9 pr-3 text-sm text-slate-950 placeholder:text-slate-400 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20 dark:border-slate-800 dark:bg-slate-900/70 dark:text-white"
+                            className="h-11 w-full rounded-lg border border-neutral-200 bg-[var(--surface-canvas)] pl-9 pr-3 text-sm text-[#0c0e1f] placeholder:text-neutral-400 focus:border-[#8b73ff] focus:outline-none focus:ring-2 focus:ring-[#8b73ff]/20 dark:border-white/10 dark:bg-[#0c0f28]/70 dark:text-white"
                           />
                         </div>
                       </motion.div>
@@ -884,12 +881,12 @@ export function LoginPage({ onBackHome }: LoginPageProps = {}) {
                   <div>
                     <label
                       htmlFor="auth-email"
-                      className="mb-1.5 block text-xs font-medium text-slate-600 dark:text-slate-400"
+                      className="mb-1.5 block text-xs font-medium text-neutral-600 dark:text-neutral-400"
                     >
                       Email address
                     </label>
                     <div className="relative">
-                      <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                      <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />
                       <input
                         id="auth-email"
                         type="email"
@@ -900,7 +897,7 @@ export function LoginPage({ onBackHome }: LoginPageProps = {}) {
                           clearError();
                           setEmailInput(e.target.value);
                         }}
-                        className="h-11 w-full rounded-lg border border-slate-200 bg-[var(--surface-canvas)] pl-9 pr-3 text-sm text-slate-950 placeholder:text-slate-400 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20 dark:border-slate-800 dark:bg-slate-900/70 dark:text-white"
+                        className="h-11 w-full rounded-lg border border-neutral-200 bg-[var(--surface-canvas)] pl-9 pr-3 text-sm text-[#0c0e1f] placeholder:text-neutral-400 focus:border-[#8b73ff] focus:outline-none focus:ring-2 focus:ring-[#8b73ff]/20 dark:border-white/10 dark:bg-[#0c0f28]/70 dark:text-white"
                       />
                     </div>
                   </div>
@@ -908,12 +905,12 @@ export function LoginPage({ onBackHome }: LoginPageProps = {}) {
                   <div>
                     <label
                       htmlFor="auth-password"
-                      className="mb-1.5 block text-xs font-medium text-slate-600 dark:text-slate-400"
+                      className="mb-1.5 block text-xs font-medium text-neutral-600 dark:text-neutral-400"
                     >
                       Password
                     </label>
                     <div className="relative">
-                      <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                      <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />
                       <input
                         ref={passwordInputRef}
                         id="auth-password"
@@ -925,13 +922,13 @@ export function LoginPage({ onBackHome }: LoginPageProps = {}) {
                           clearError();
                           setPasswordInput(e.target.value);
                         }}
-                        className="h-11 w-full rounded-lg border border-slate-200 bg-[var(--surface-canvas)] pl-9 pr-10 text-sm text-slate-950 placeholder:text-slate-400 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20 dark:border-slate-800 dark:bg-slate-900/70 dark:text-white"
+                        className="h-11 w-full rounded-lg border border-neutral-200 bg-[var(--surface-canvas)] pl-9 pr-10 text-sm text-[#0c0e1f] placeholder:text-neutral-400 focus:border-[#8b73ff] focus:outline-none focus:ring-2 focus:ring-[#8b73ff]/20 dark:border-white/10 dark:bg-[#0c0f28]/70 dark:text-white"
                       />
                       <button
                         type="button"
                         onClick={() => setShowPassword((v) => !v)}
                         aria-label={showPassword ? 'Hide password' : 'Show password'}
-                        className="absolute right-2.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+                        className="absolute right-2.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-md text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200"
                       >
                         {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                       </button>
@@ -948,7 +945,7 @@ export function LoginPage({ onBackHome }: LoginPageProps = {}) {
                                   : level <= 2
                                   ? 'bg-amber-500'
                                   : 'bg-emerald-500'
-                                : 'bg-slate-200 dark:bg-slate-800'
+                                : 'bg-neutral-200 dark:bg-white/10'
                             }`}
                           />
                         ))}
@@ -968,12 +965,12 @@ export function LoginPage({ onBackHome }: LoginPageProps = {}) {
                       >
                         <label
                           htmlFor="auth-confirm"
-                          className="mb-1.5 block text-xs font-medium text-slate-600 dark:text-slate-400"
+                          className="mb-1.5 block text-xs font-medium text-neutral-600 dark:text-neutral-400"
                         >
                           Confirm password
                         </label>
                         <div className="relative">
-                          <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                          <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />
                           <input
                             id="auth-confirm"
                             type={showPassword ? 'text' : 'password'}
@@ -984,7 +981,7 @@ export function LoginPage({ onBackHome }: LoginPageProps = {}) {
                               clearError();
                               setConfirmPasswordInput(e.target.value);
                             }}
-                            className="h-11 w-full rounded-lg border border-slate-200 bg-[var(--surface-canvas)] pl-9 pr-3 text-sm text-slate-950 placeholder:text-slate-400 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20 dark:border-slate-800 dark:bg-slate-900/70 dark:text-white"
+                            className="h-11 w-full rounded-lg border border-neutral-200 bg-[var(--surface-canvas)] pl-9 pr-3 text-sm text-[#0c0e1f] placeholder:text-neutral-400 focus:border-[#8b73ff] focus:outline-none focus:ring-2 focus:ring-[#8b73ff]/20 dark:border-white/10 dark:bg-[#0c0f28]/70 dark:text-white"
                           />
                         </div>
                       </motion.div>
@@ -1003,7 +1000,7 @@ export function LoginPage({ onBackHome }: LoginPageProps = {}) {
                         <button
                           type="button"
                           onClick={() => switchMode('register', 'name')}
-                          className="mt-1.5 inline-flex items-center gap-1 font-semibold text-violet-700 underline underline-offset-2 transition-colors hover:text-violet-900 dark:text-violet-300 dark:hover:text-violet-100"
+                          className="mt-1.5 inline-flex items-center gap-1 font-semibold text-[#5b3df5] underline underline-offset-2 transition-colors hover:text-[#3e22c8] dark:text-[#b4a6ff] dark:hover:text-white"
                         >
                           <span>Create account with this email</span>
                           <ArrowRight className="h-3 w-3" />
@@ -1013,7 +1010,7 @@ export function LoginPage({ onBackHome }: LoginPageProps = {}) {
                         <button
                           type="button"
                           onClick={() => switchMode('login', 'password')}
-                          className="mt-1.5 inline-flex items-center gap-1 font-semibold text-violet-700 underline underline-offset-2 transition-colors hover:text-violet-900 dark:text-violet-300 dark:hover:text-violet-100"
+                          className="mt-1.5 inline-flex items-center gap-1 font-semibold text-[#5b3df5] underline underline-offset-2 transition-colors hover:text-[#3e22c8] dark:text-[#b4a6ff] dark:hover:text-white"
                         >
                           <span>Sign in instead</span>
                           <ArrowRight className="h-3 w-3" />
@@ -1026,11 +1023,11 @@ export function LoginPage({ onBackHome }: LoginPageProps = {}) {
                     type="submit"
                     disabled={authBusy}
                     whileTap={{ scale: 0.985 }}
-                    className="group relative flex h-11 w-full items-center justify-center gap-2 overflow-hidden rounded-lg bg-slate-950 text-sm font-semibold text-white transition-colors hover:bg-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 disabled:opacity-60 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-100"
+                    className="group relative flex h-11 w-full items-center justify-center gap-2 overflow-hidden rounded-full bg-[#0c0e1f] text-sm font-medium text-white transition-all hover:opacity-92 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8b73ff] focus-visible:ring-offset-2 disabled:opacity-60 dark:bg-white dark:text-[#06081a]"
                   >
                     <span
                       aria-hidden="true"
-                      className="pointer-events-none absolute inset-y-0 -left-full w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-700 ease-out group-hover:translate-x-[350%] dark:via-slate-950/10"
+                      className="pointer-events-none absolute inset-y-0 -left-full w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-700 ease-out group-hover:translate-x-[350%] dark:via-neutral-950/10"
                     />
                     <span>
                       {authBusy
@@ -1049,7 +1046,7 @@ export function LoginPage({ onBackHome }: LoginPageProps = {}) {
 
                 <div className="my-5 flex items-center gap-3">
                   <span className="h-px flex-1 bg-[var(--rule-hairline)]" />
-                  <span className="text-[11px] font-medium text-slate-400">or</span>
+                  <span className="text-[11px] font-medium text-neutral-400">or</span>
                   <span className="h-px flex-1 bg-[var(--rule-hairline)]" />
                 </div>
 
@@ -1061,7 +1058,7 @@ export function LoginPage({ onBackHome }: LoginPageProps = {}) {
                     clearError();
                     void signInWithGoogle();
                   }}
-                  className="flex h-11 w-full items-center justify-center gap-2.5 rounded-lg border border-slate-200 bg-[var(--surface-elevated)] text-sm font-semibold text-slate-900 transition-colors hover:bg-[var(--surface-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 disabled:opacity-60 dark:border-slate-800 dark:text-white"
+                  className="flex h-11 w-full items-center justify-center gap-2.5 rounded-full border border-neutral-200 bg-[var(--surface-elevated)] text-sm font-medium text-[#0c0e1f] transition-colors hover:bg-[var(--surface-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8b73ff] disabled:opacity-60 dark:border-white/12 dark:text-white"
                 >
                   <GoogleIcon />
                   <span>Continue with Google</span>

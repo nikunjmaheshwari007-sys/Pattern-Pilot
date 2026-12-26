@@ -58,16 +58,16 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
                 toast.variant === 'error'
                   ? 'border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-900 dark:bg-rose-950 dark:text-rose-200'
                   : toast.variant === 'info'
-                    ? 'border-blue-200 bg-blue-50 text-blue-800 dark:border-blue-900 dark:bg-blue-950 dark:text-blue-200'
-                    : 'border-slate-200 bg-white text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100'
+                    ? 'border-[#d8d0ff] bg-[#f2efff] text-[#392796] dark:border-blue-900 dark:bg-blue-950 dark:text-[#dcd5ff]'
+                    : 'border-neutral-200 bg-white text-neutral-900 dark:border-white/[0.12] dark:bg-[#0c102d]/95 dark:text-[#eef0ff]'
               }`}
             >
               {toast.variant === 'error' ? (
                 <AlertCircle className="h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" />
               ) : toast.variant === 'info' ? (
-                <Info className="h-4 w-4 shrink-0 text-blue-600 dark:text-blue-400" />
+                <Info className="h-4 w-4 shrink-0 text-[#5b3df5] dark:text-[#a796ff]" />
               ) : (
-                <Check className="h-4 w-4 shrink-0 text-violet-600 dark:text-violet-400" />
+                <Check className="h-4 w-4 shrink-0 text-[#5b3df5] dark:text-[#a796ff]" />
               )}
               <span>{toast.message}</span>
             </motion.div>

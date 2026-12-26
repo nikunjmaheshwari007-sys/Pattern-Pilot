@@ -83,22 +83,22 @@ export function CustomPatternCompare({
     switch (key) {
       case 'oneLiner':
         return (
-          <p className="max-w-[46ch] text-[15px] font-medium leading-[1.5] text-slate-950 dark:text-white">
+          <p className="max-w-[46ch] text-[15px] font-medium leading-[1.5] text-neutral-950 dark:text-white">
             {pattern.oneLiner}
           </p>
         );
       case 'summary':
         return (
-          <p className="max-w-[48ch] text-[14px] leading-[1.6] text-slate-700 dark:text-[#dfe3ec]">
+          <p className="max-w-[48ch] text-[14px] leading-[1.6] text-neutral-700 dark:text-[#dfe3ec]">
             {pattern.summary}
           </p>
         );
       case 'whenToUse':
         return (
-          <ul className="max-w-[48ch] space-y-1.5 text-[14px] leading-[1.55] text-slate-700 dark:text-[#d5dae6]">
+          <ul className="max-w-[48ch] space-y-1.5 text-[14px] leading-[1.55] text-neutral-700 dark:text-[#d5dae6]">
             {pattern.whenToUse.map((item, idx) => (
               <li key={idx} className="flex items-start gap-2">
-                <span aria-hidden="true" className="mt-2 h-1 w-1 shrink-0 rounded-full bg-slate-400 dark:bg-slate-500" />
+                <span aria-hidden="true" className="mt-2 h-1 w-1 shrink-0 rounded-full bg-neutral-400 dark:bg-neutral-500" />
                 <span>{item}</span>
               </li>
             ))}
@@ -112,14 +112,14 @@ export function CustomPatternCompare({
         );
       case 'languageTip':
         return (
-          <p className="max-w-[48ch] text-[14px] leading-[1.6] text-indigo-950/90 dark:text-indigo-100/90">
+          <p className="max-w-[48ch] text-[14px] leading-[1.6] text-[#1d1450]/90 dark:text-[#f4f1ff]/90">
             {PATTERN_LANGUAGE_TIPS[pattern.id]?.[selectedLang] ??
               'Use idiomatic interfaces or functions matching this language.'}
           </p>
         );
       case 'analogy':
         return (
-          <p className="max-w-[48ch] text-[14px] italic leading-[1.6] text-slate-600 dark:text-slate-300">
+          <p className="max-w-[48ch] text-[14px] italic leading-[1.6] text-neutral-600 dark:text-neutral-300">
             {pattern.analogy}
           </p>
         );
@@ -132,10 +132,10 @@ export function CustomPatternCompare({
       <div className="border-b hairline-rule pb-5">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="font-mono text-xs tabular-nums text-slate-500 dark:text-slate-400">
+            <p className="font-mono text-xs tabular-nums text-neutral-500 dark:text-neutral-400">
               Custom comparison · Pick any 2 of {DESIGN_PATTERNS.length} patterns
             </p>
-            <h2 className="mt-1.5 font-display text-[1.75rem] font-extrabold tracking-[-0.03em] text-slate-950 [text-wrap:balance] sm:text-[2.1rem] sm:leading-[1.12] dark:text-white">
+            <h2 className="mt-1.5 font-display text-[1.75rem] font-extrabold tracking-[-0.03em] text-neutral-950 [text-wrap:balance] sm:text-[2.1rem] sm:leading-[1.12] dark:text-white">
               Compare any two patterns
             </h2>
           </div>
@@ -156,8 +156,8 @@ export function CustomPatternCompare({
                   onClick={() => setSelectedLang(lang)}
                   className={`relative z-10 rounded-md px-2.5 py-1 text-xs font-semibold transition-colors duration-150 cursor-pointer whitespace-nowrap ${
                     active
-                      ? 'text-slate-950 dark:text-white'
-                      : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
+                      ? 'text-neutral-950 dark:text-white'
+                      : 'text-neutral-500 hover:text-neutral-800 dark:text-neutral-400 dark:hover:text-neutral-200'
                   }`}
                 >
                   {active && (
@@ -173,7 +173,7 @@ export function CustomPatternCompare({
             })}
           </div>
         </div>
-        <p className="mt-2 max-w-[66ch] text-[15px] leading-[1.6] text-slate-700 dark:text-[#d4d9e5]">
+        <p className="mt-2 max-w-[66ch] text-[15px] leading-[1.6] text-neutral-700 dark:text-[#d4d9e5]">
           {describeRelationship(patternA, patternB)}
         </p>
 
@@ -197,7 +197,7 @@ export function CustomPatternCompare({
             transition={{ duration: 0.28, ease: PREMIUM_EASE }}
             aria-label={`Swap ${patternA.name} and ${patternB.name}`}
             title="Swap patterns"
-            className="mx-auto flex h-10 w-10 items-center justify-center rounded-full border hairline-rule bg-[var(--surface-elevated)] text-slate-600 transition-colors hover:border-violet-400/70 hover:text-violet-700 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 dark:text-slate-300 dark:hover:border-violet-500/60 dark:hover:text-violet-300"
+            className="mx-auto flex h-10 w-10 items-center justify-center rounded-full border hairline-rule bg-[var(--surface-elevated)] text-neutral-600 transition-colors hover:border-[#6d4aff]/60 hover:text-[#5b3df5] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8b73ff] dark:text-neutral-300 dark:hover:border-[#6d4aff]/55 dark:hover:text-[#dcd5ff]"
           >
             <ArrowLeftRight className="h-4 w-4" aria-hidden="true" />
           </motion.button>
@@ -215,7 +215,7 @@ export function CustomPatternCompare({
 
         {/* Popular Combo Quick Jumps */}
         <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
-          <span className="font-medium text-slate-500 dark:text-slate-400">Popular:</span>
+          <span className="font-medium text-neutral-500 dark:text-neutral-400">Popular:</span>
           {POPULAR_COMBOS.map((combo) => {
             const isCurrent =
               (patternA.id === combo.a && patternB.id === combo.b) ||
@@ -227,8 +227,8 @@ export function CustomPatternCompare({
                 onClick={() => onChangePair(combo.a, combo.b)}
                 className={`transition-colors duration-150 cursor-pointer whitespace-nowrap underline-offset-4 ${
                   isCurrent
-                    ? 'font-semibold text-violet-700 underline dark:text-violet-300'
-                    : 'text-slate-600 hover:text-slate-950 hover:underline dark:text-slate-400 dark:hover:text-white'
+                    ? 'font-semibold text-[#5b3df5] underline dark:text-[#c8bcff]'
+                    : 'text-neutral-600 hover:text-neutral-950 hover:underline dark:text-neutral-400 dark:hover:text-white'
                 }`}
               >
                 {combo.label}
@@ -250,7 +250,7 @@ export function CustomPatternCompare({
           {/* Column Headers */}
           <div className="grid border-b hairline-rule md:grid-cols-[148px_minmax(0,1fr)_minmax(0,1fr)]">
             <div className="hidden items-end px-5 py-4 md:flex">
-              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+              <span className="text-xs font-medium text-neutral-500 dark:text-neutral-400">
                 Dimension
               </span>
             </div>
@@ -265,16 +265,16 @@ export function CustomPatternCompare({
                   <button
                     type="button"
                     onClick={() => onSelectPatternId(pat.id)}
-                    className="group flex min-w-0 flex-col items-start gap-1 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 rounded-sm"
+                    className="group flex min-w-0 flex-col items-start gap-1 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8b73ff] rounded-sm"
                   >
                     <span className={`text-xs font-semibold ${catStyles.text}`}>
                       {pat.category}
                     </span>
-                    <span className="inline-flex items-center gap-1.5 font-display text-lg font-bold tracking-[-0.02em] text-slate-950 transition-colors group-hover:text-violet-700 sm:text-xl dark:text-white dark:group-hover:text-violet-300">
+                    <span className="inline-flex items-center gap-1.5 font-display text-lg font-bold tracking-[-0.02em] text-neutral-950 transition-colors group-hover:text-[#5b3df5] sm:text-xl dark:text-white dark:group-hover:text-[#dcd5ff]">
                       <span>{pat.name}</span>
                       <ArrowUpRight
                         aria-hidden="true"
-                        className="h-4 w-4 text-slate-400 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-violet-600 dark:text-slate-500 dark:group-hover:text-violet-400"
+                        className="h-4 w-4 text-neutral-400 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#5b3df5] dark:text-neutral-500 dark:group-hover:text-[#b4a6ff]"
                       />
                     </span>
                   </button>
@@ -283,7 +283,7 @@ export function CustomPatternCompare({
                     <button
                       type="button"
                       onClick={() => onTryInWorkbench(pat.name)}
-                      className="mt-1 inline-flex shrink-0 items-center gap-1 rounded-lg border hairline-rule px-2.5 py-1.5 text-xs font-medium text-slate-600 transition-colors hover:border-violet-400/70 hover:text-violet-700 cursor-pointer whitespace-nowrap dark:text-slate-300 dark:hover:border-violet-500/60 dark:hover:text-violet-300"
+                      className="mt-1 inline-flex shrink-0 items-center gap-1 rounded-lg border hairline-rule px-2.5 py-1.5 text-xs font-medium text-neutral-600 transition-colors hover:border-[#6d4aff]/60 hover:text-[#5b3df5] cursor-pointer whitespace-nowrap dark:text-neutral-300 dark:hover:border-[#6d4aff]/55 dark:hover:text-[#dcd5ff]"
                     >
                       <Sparkles className="h-3 w-3" aria-hidden="true" />
                       <span>Try</span>
@@ -311,13 +311,13 @@ export function CustomPatternCompare({
                       ? isTrapRow
                         ? 'bg-amber-500/[0.08] dark:bg-amber-400/[0.08]'
                         : isLangRow
-                          ? 'bg-indigo-500/[0.08] dark:bg-indigo-400/[0.09]'
-                          : 'bg-violet-500/[0.05] dark:bg-violet-400/[0.065]'
+                          ? 'bg-[#6d4aff]/[0.08] dark:bg-[#8b73ff]/[0.1]'
+                          : 'bg-[#6d4aff]/[0.05] dark:bg-[#8b73ff]/[0.07]'
                       : isTrapRow
                         ? 'bg-amber-500/[0.035] dark:bg-amber-400/[0.04]'
                         : isLangRow
-                          ? 'bg-indigo-500/[0.03] dark:bg-indigo-400/[0.04]'
-                          : 'even:bg-slate-950/[0.015] dark:even:bg-white/[0.018]'
+                          ? 'bg-[#6d4aff]/[0.03] dark:bg-[#8b73ff]/[0.045]'
+                          : 'even:bg-neutral-950/[0.015] dark:even:bg-white/[0.018]'
                   }`}
                 >
                   <div className="px-5 pt-4 pb-1 md:flex md:items-start md:py-4">
@@ -329,11 +329,11 @@ export function CustomPatternCompare({
                             : 'text-amber-700 dark:text-amber-300'
                           : isLangRow
                             ? isRowHovered
-                              ? 'text-indigo-800 dark:text-indigo-200'
-                              : 'text-indigo-700 dark:text-indigo-300'
+                              ? 'text-[#392796] dark:text-[#dcd5ff]'
+                              : 'text-[#5b3df5] dark:text-[#c8bcff]'
                             : isRowHovered
-                              ? 'text-violet-700 dark:text-violet-300'
-                              : 'text-slate-600 dark:text-slate-400'
+                              ? 'text-[#5b3df5] dark:text-[#c8bcff]'
+                              : 'text-neutral-600 dark:text-neutral-400'
                       }`}
                     >
                       {rowLabel}
@@ -345,7 +345,7 @@ export function CustomPatternCompare({
                       key={`${row.key}-${pat.id}`}
                       className="px-5 pb-4 pt-1 md:border-l md:hairline-rule md:py-4"
                     >
-                      <span className="mb-1 block text-xs font-medium text-slate-500 md:hidden dark:text-slate-400">
+                      <span className="mb-1 block text-xs font-medium text-neutral-500 md:hidden dark:text-neutral-400">
                         {pat.name}
                       </span>
                       {renderCellContent(pat, row.key)}
@@ -359,10 +359,10 @@ export function CustomPatternCompare({
           {/* Side-by-Side Real Code Examples */}
           <section className="pt-9">
             <div className="mb-4">
-              <h3 className="font-display text-xl font-bold tracking-tight text-slate-950 dark:text-white">
+              <h3 className="font-display text-xl font-bold tracking-tight text-neutral-950 dark:text-white">
                 Reference code side-by-side
               </h3>
-              <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+              <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-300">
                 Compare each pattern’s canonical implementation from the PatternPilot library.
               </p>
             </div>

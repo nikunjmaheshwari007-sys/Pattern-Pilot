@@ -314,11 +314,12 @@ export function PatternsPage({ search = '', onNavigate, onReplaceSearch }: Patte
   }, [filtered]);
 
   return (
-    <div
-      className={`mx-auto px-5 sm:px-6 transition-[max-width] duration-200 ${
-        viewMode === 'compare' ? 'max-w-7xl py-6 lg:py-8' : 'max-w-6xl py-12 lg:py-16'
-      }`}
-    >
+    <div className="ev-page-ambient">
+      <div
+        className={`relative z-10 mx-auto px-5 sm:px-6 transition-[max-width] duration-200 ${
+          viewMode === 'compare' ? 'max-w-7xl py-6 lg:py-8' : 'max-w-6xl py-12 lg:py-16'
+        }`}
+      >
       <div
         className={`grid ${
           viewMode === 'compare'
@@ -331,7 +332,7 @@ export function PatternsPage({ search = '', onNavigate, onReplaceSearch }: Patte
           <div className="lg:sticky lg:top-20">
             <AnimatedHeading
               text="Design patterns"
-              className="font-display text-3xl font-extrabold tracking-[-0.03em] text-slate-950 dark:text-white"
+              className="font-display text-3xl font-extrabold tracking-[-0.03em] text-neutral-950 dark:text-white"
             />
 
             <Reveal immediate delay={0.12} y={10} className="mt-7">
@@ -349,10 +350,10 @@ export function PatternsPage({ search = '', onNavigate, onReplaceSearch }: Patte
                       role="tab"
                       aria-selected={isActive}
                       onClick={() => handleSetViewMode(mode)}
-                      className={`relative z-10 rounded-lg py-1.5 text-xs font-semibold transition-colors duration-150 cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 ${
+                      className={`relative z-10 rounded-lg py-1.5 text-xs font-semibold transition-colors duration-150 cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8b73ff] ${
                         isActive
-                          ? 'text-slate-950 dark:text-white'
-                          : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
+                          ? 'text-neutral-950 dark:text-white'
+                          : 'text-neutral-500 hover:text-neutral-800 dark:text-neutral-400 dark:hover:text-neutral-200'
                       }`}
                     >
                       {isActive && (
@@ -378,14 +379,14 @@ export function PatternsPage({ search = '', onNavigate, onReplaceSearch }: Patte
                     transition={{ duration: 0.2, ease: PREMIUM_EASE }}
                   >
                     <div className="relative">
-                      <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                      <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />
                       <input
                         type="search"
                         value={query}
                         onChange={(e) => setQuery(e.target.value)}
                         placeholder="Search patterns..."
                         aria-label="Search design patterns"
-                        className="w-full rounded-xl border hairline-rule bg-[var(--surface-elevated)] py-2.5 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20 dark:text-slate-100 dark:placeholder:text-slate-500"
+                        className="w-full rounded-xl border hairline-rule bg-[var(--surface-elevated)] py-2.5 pl-9 pr-3 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-[#8b73ff] focus:outline-none focus:ring-2 focus:ring-[#8b73ff]/20 dark:text-neutral-100 dark:placeholder:text-neutral-500"
                       />
                     </div>
 
@@ -399,26 +400,26 @@ export function PatternsPage({ search = '', onNavigate, onReplaceSearch }: Patte
                           const active = filter === cat;
                           const dotClass =
                             cat === 'All'
-                              ? 'bg-slate-400'
+                              ? 'bg-neutral-400'
                               : cat === 'Saved'
-                                ? 'bg-violet-500'
+                                ? 'bg-[#8b73ff]'
                                 : getCategoryColorClasses(cat).dot;
                           return (
                             <button
                               key={cat}
                               type="button"
                               onClick={() => setFilter(cat)}
-                              className={`group relative z-10 flex items-center justify-between gap-4 rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-150 whitespace-nowrap cursor-pointer ${
+                              className={`group relative z-10 flex items-center justify-between gap-4 rounded-full px-3.5 py-2 text-sm font-medium transition-colors duration-150 whitespace-nowrap cursor-pointer ${
                                 active
-                                  ? 'text-white dark:text-slate-950'
-                                  : 'text-slate-600 hover:bg-slate-950/[0.04] hover:text-slate-950 dark:text-slate-400 dark:hover:bg-white/[0.05] dark:hover:text-white'
+                                  ? 'text-white dark:text-[#06081a]'
+                                  : 'text-neutral-600 hover:bg-black/[0.04] hover:text-[#0c0e1f] dark:text-[#9c9eb8] dark:hover:bg-white/[0.05] dark:hover:text-white'
                               }`}
                             >
                               {active && (
                                 <motion.span
                                   layoutId="patternsCategoryHighlight"
                                   transition={{ duration: 0.22, ease: PREMIUM_EASE }}
-                                  className="absolute inset-0 -z-10 rounded-lg bg-slate-950 dark:bg-white"
+                                  className="absolute inset-0 -z-10 rounded-full bg-[#0c0e1f] dark:bg-white"
                                 />
                               )}
                               <span className="inline-flex items-center gap-2">
@@ -427,7 +428,7 @@ export function PatternsPage({ search = '', onNavigate, onReplaceSearch }: Patte
                               </span>
                               <span
                                 className={`font-mono text-xs tabular-nums ${
-                                  active ? 'opacity-80' : 'text-slate-400'
+                                  active ? 'opacity-80' : 'text-neutral-400'
                                 }`}
                               >
                                 {String(counts[cat]).padStart(2, '0')}
@@ -446,7 +447,7 @@ export function PatternsPage({ search = '', onNavigate, onReplaceSearch }: Patte
                     exit={{ opacity: 0, y: -6 }}
                     transition={{ duration: 0.2, ease: PREMIUM_EASE }}
                   >
-                    <p className="mb-3 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+                    <p className="mb-3 text-xs leading-relaxed text-neutral-500 dark:text-neutral-400">
                       Side-by-side blueprint guides for the most commonly confused GoF patterns.
                     </p>
                     <nav
@@ -458,8 +459,8 @@ export function PatternsPage({ search = '', onNavigate, onReplaceSearch }: Patte
                         onClick={() => handleSelectComparison('custom')}
                         className={`relative z-10 mb-1.5 flex items-start gap-2.5 rounded-lg px-3 py-2.5 text-left transition-colors duration-150 cursor-pointer ${
                           !showAllComparisons && activeComparisonId === 'custom'
-                            ? 'text-slate-950 dark:text-white'
-                            : 'text-slate-600 hover:bg-slate-950/[0.04] hover:text-slate-950 dark:text-slate-400 dark:hover:bg-white/[0.05] dark:hover:text-white'
+                            ? 'text-neutral-950 dark:text-white'
+                            : 'text-neutral-600 hover:bg-neutral-950/[0.04] hover:text-neutral-950 dark:text-neutral-400 dark:hover:bg-white/[0.05] dark:hover:text-white'
                         }`}
                       >
                         {!showAllComparisons && activeComparisonId === 'custom' && (
@@ -473,21 +474,21 @@ export function PatternsPage({ search = '', onNavigate, onReplaceSearch }: Patte
                           aria-hidden="true"
                           className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${
                             !showAllComparisons && activeComparisonId === 'custom'
-                              ? 'text-violet-600 dark:text-violet-400'
-                              : 'text-slate-400 dark:text-slate-500'
+                              ? 'text-[#5b3df5] dark:text-[#a796ff]'
+                              : 'text-neutral-400 dark:text-neutral-500'
                           }`}
                         />
                         <span className="min-w-0 flex-1">
                           <span className="block text-[13.5px] font-semibold leading-snug">
                             Compare any two
                           </span>
-                          <span className="mt-0.5 block text-xs leading-snug text-slate-500 dark:text-slate-400">
+                          <span className="mt-0.5 block text-xs leading-snug text-neutral-500 dark:text-neutral-400">
                             Pick from all 23 patterns
                           </span>
                         </span>
                       </button>
 
-                      <div className="mb-1 px-3 pt-1.5 text-[11px] font-medium text-slate-400 dark:text-slate-500">
+                      <div className="mb-1 px-3 pt-1.5 text-[11px] font-medium text-neutral-400 dark:text-neutral-500">
                         Curated guides
                       </div>
 
@@ -500,8 +501,8 @@ export function PatternsPage({ search = '', onNavigate, onReplaceSearch }: Patte
                             onClick={() => handleSelectComparison(pair.id)}
                             className={`relative z-10 flex items-start gap-2.5 rounded-lg px-3 py-2.5 text-left transition-colors duration-150 cursor-pointer ${
                               isActive
-                                ? 'text-slate-950 dark:text-white'
-                                : 'text-slate-600 hover:bg-slate-950/[0.04] hover:text-slate-950 dark:text-slate-400 dark:hover:bg-white/[0.05] dark:hover:text-white'
+                                ? 'text-neutral-950 dark:text-white'
+                                : 'text-neutral-600 hover:bg-neutral-950/[0.04] hover:text-neutral-950 dark:text-neutral-400 dark:hover:bg-white/[0.05] dark:hover:text-white'
                             }`}
                           >
                             {isActive && (
@@ -514,8 +515,8 @@ export function PatternsPage({ search = '', onNavigate, onReplaceSearch }: Patte
                             <span
                               className={`mt-0.5 font-mono text-xs tabular-nums ${
                                 isActive
-                                  ? 'font-semibold text-violet-600 dark:text-violet-400'
-                                  : 'text-slate-400 dark:text-slate-500'
+                                  ? 'font-semibold text-[#5b3df5] dark:text-[#a796ff]'
+                                  : 'text-neutral-400 dark:text-neutral-500'
                               }`}
                             >
                               {String(idx + 1).padStart(2, '0')}
@@ -524,7 +525,7 @@ export function PatternsPage({ search = '', onNavigate, onReplaceSearch }: Patte
                               <span className="block text-[13.5px] font-semibold leading-snug">
                                 {pair.title}
                               </span>
-                              <span className="mt-0.5 block text-xs leading-snug text-slate-500 dark:text-slate-400">
+                              <span className="mt-0.5 block text-xs leading-snug text-neutral-500 dark:text-neutral-400">
                                 {pair.subtitle}
                               </span>
                             </span>
@@ -616,7 +617,7 @@ export function PatternsPage({ search = '', onNavigate, onReplaceSearch }: Patte
             <div className="rounded-2xl border border-dashed hairline-rule bg-[var(--surface-elevated)] px-6 py-16 text-center">
               <div
                 aria-hidden="true"
-                className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl border hairline-rule bg-[var(--surface-subtle)] text-slate-400"
+                className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl border hairline-rule bg-[var(--surface-subtle)] text-neutral-400"
               >
                 {filter === 'Saved' ? (
                   <Bookmark className="h-5 w-5" />
@@ -624,12 +625,12 @@ export function PatternsPage({ search = '', onNavigate, onReplaceSearch }: Patte
                   <Search className="h-5 w-5" />
                 )}
               </div>
-              <p className="text-base font-semibold text-slate-900 dark:text-white">
+              <p className="text-base font-semibold text-neutral-900 dark:text-white">
                 {filter === 'Saved' && !query
                   ? 'No saved patterns yet'
                   : `No patterns matched “${query}”`}
               </p>
-              <p className="mx-auto mt-1 max-w-xs text-xs text-slate-500 dark:text-slate-400">
+              <p className="mx-auto mt-1 max-w-xs text-xs text-neutral-500 dark:text-neutral-400">
                 {filter === 'Saved' && !query
                   ? 'Open any pattern and click Save to keep it bookmarked here.'
                   : 'Try a different keyword or reset the active category filter.'}
@@ -640,7 +641,7 @@ export function PatternsPage({ search = '', onNavigate, onReplaceSearch }: Patte
                   setQuery('');
                   setFilter('All');
                 }}
-                className="mt-4 inline-flex items-center gap-1.5 rounded-lg border hairline-rule bg-[var(--surface-subtle)] px-3.5 py-2 text-xs font-semibold text-violet-700 transition-colors hover:border-violet-300 dark:text-violet-300 dark:hover:border-violet-700"
+                className="mt-4 inline-flex items-center gap-1.5 rounded-lg border hairline-rule bg-[var(--surface-subtle)] px-3.5 py-2 text-xs font-semibold text-[#5b3df5] transition-colors hover:border-[#9e8aff]/70 dark:text-[#c8bcff] dark:hover:border-[#8b73ff]/60"
               >
                 Show all 23 patterns
               </button>
@@ -651,7 +652,7 @@ export function PatternsPage({ search = '', onNavigate, onReplaceSearch }: Patte
                 <section key={category}>
                   <div className="flex items-center gap-3 border-b hairline-rule pb-3">
                     <CategoryLabel category={category} />
-                    <span className="font-mono text-xs tabular-nums text-slate-400">
+                    <span className="font-mono text-xs tabular-nums text-neutral-400">
                       · {items.length}
                     </span>
                   </div>
@@ -670,22 +671,22 @@ export function PatternsPage({ search = '', onNavigate, onReplaceSearch }: Patte
                           ease: PREMIUM_EASE,
                         }}
                         onClick={() => setSelected(pattern)}
-                        className="group flex h-full flex-col justify-between bg-[var(--surface-elevated)] p-6 text-left transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-violet-500 dark:hover:bg-[#171a24]"
+                        className="group flex h-full flex-col justify-between bg-[var(--surface-elevated)] p-6 text-left transition-colors hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#8b73ff] dark:hover:bg-[#0c0f28]"
                       >
                         <div>
                           <div className="flex items-start justify-between gap-3">
-                            <h2 className="inline-flex items-center gap-2 font-display text-lg font-bold tracking-tight text-slate-950 transition-colors group-hover:text-violet-700 dark:text-white dark:group-hover:text-violet-300">
+                            <h2 className="inline-flex items-center gap-2 font-display text-lg font-bold tracking-tight text-neutral-950 transition-colors group-hover:text-[#5b3df5] dark:text-white dark:group-hover:text-[#dcd5ff]">
                               <span>{pattern.name}</span>
                               {bookmarkedIds.has(pattern.id) && (
                                 <Bookmark
-                                  className="h-3.5 w-3.5 shrink-0 fill-violet-600 text-violet-600 dark:fill-violet-400 dark:text-violet-400"
+                                  className="h-3.5 w-3.5 shrink-0 fill-blue-600 text-[#5b3df5] dark:fill-blue-400 dark:text-[#a796ff]"
                                   aria-label="Saved"
                                 />
                               )}
                             </h2>
-                            <ArrowUpRight className="mt-1 h-4 w-4 shrink-0 text-slate-300 transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-violet-600 dark:text-slate-600 dark:group-hover:text-violet-400" />
+                            <ArrowUpRight className="mt-1 h-4 w-4 shrink-0 text-neutral-300 transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#5b3df5] dark:text-neutral-600 dark:group-hover:text-[#b4a6ff]" />
                           </div>
-                          <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                          <p className="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
                             {pattern.oneLiner}
                           </p>
                         </div>
@@ -717,7 +718,7 @@ export function PatternsPage({ search = '', onNavigate, onReplaceSearch }: Patte
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.22 }}
                   onClick={closeDrawer}
-                  className="absolute inset-0 bg-slate-950/45 backdrop-blur-xs"
+                  className="absolute inset-0 bg-neutral-950/45 backdrop-blur-xs"
                 />
                 <motion.aside
                   role="dialog"
@@ -735,7 +736,7 @@ export function PatternsPage({ search = '', onNavigate, onReplaceSearch }: Patte
                         <CategoryLabel category={selected.category} />
                         <h2
                           id="pattern-drawer-title"
-                          className="mt-1.5 font-display text-3xl font-extrabold tracking-tight text-slate-950 dark:text-white"
+                          className="mt-1.5 font-display text-3xl font-extrabold tracking-tight text-neutral-950 dark:text-white"
                         >
                           {selected.name}
                         </h2>
@@ -752,8 +753,8 @@ export function PatternsPage({ search = '', onNavigate, onReplaceSearch }: Patte
                           }
                           className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-2 text-xs font-semibold transition-colors disabled:opacity-50 ${
                             bookmarkedIds.has(selected.id)
-                              ? 'border-violet-300 bg-violet-50 text-violet-700 dark:border-violet-800 dark:bg-violet-950/60 dark:text-violet-300'
-                              : 'hairline-rule text-slate-600 hover:bg-slate-100 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'
+                              ? 'border-[#c4b8ff] bg-[#f2efff] text-[#5b3df5] dark:border-[#4b38b3]/65 dark:bg-[#231a54]/60 dark:text-[#c8bcff]'
+                              : 'hairline-rule text-neutral-600 hover:bg-neutral-100 hover:text-neutral-950 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-white'
                           }`}
                         >
                           <Bookmark
@@ -767,36 +768,36 @@ export function PatternsPage({ search = '', onNavigate, onReplaceSearch }: Patte
                           type="button"
                           onClick={closeDrawer}
                           aria-label="Close pattern details"
-                          className="rounded-lg p-2 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-950 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
+                          className="rounded-lg p-2 text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-950 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-white"
                         >
                           <X className="h-5 w-5" />
                         </button>
                       </div>
                     </div>
 
-                    <p className="mt-6 text-base leading-relaxed text-slate-700 dark:text-slate-300">
+                    <p className="mt-6 text-base leading-relaxed text-neutral-700 dark:text-neutral-300">
                       {selected.summary}
                     </p>
 
-                    <div className="mt-6 rounded-xl bg-gradient-to-br from-violet-50 to-blue-50 p-5 dark:from-violet-950/35 dark:to-blue-950/35">
-                      <h3 className="text-xs font-semibold text-violet-700 dark:text-violet-300">
+                    <div className="mt-6 rounded-xl border hairline-rule bg-[var(--surface-subtle)] p-5">
+                      <h3 className="text-xs font-semibold text-[#5b3df5] dark:text-[#a796ff]">
                         Everyday analogy
                       </h3>
-                      <p className="mt-1.5 text-sm leading-relaxed text-slate-800 dark:text-slate-200">
+                      <p className="mt-1.5 text-sm leading-relaxed text-neutral-800 dark:text-neutral-200">
                         {selected.analogy}
                       </p>
                     </div>
 
                     <div className="mt-6 grid gap-5 sm:grid-cols-2">
                       <div>
-                        <h3 className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                        <h3 className="text-xs font-semibold text-neutral-500 dark:text-neutral-400">
                           When to use it
                         </h3>
                         <ul className="mt-2 space-y-2">
                           {selected.whenToUse.map((tip, i) => (
                             <li
                               key={i}
-                              className="flex items-start gap-2 text-sm text-slate-700 dark:text-slate-300"
+                              className="flex items-start gap-2 text-sm text-neutral-700 dark:text-neutral-300"
                             >
                               <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
                               <span>{tip}</span>
@@ -805,10 +806,10 @@ export function PatternsPage({ search = '', onNavigate, onReplaceSearch }: Patte
                         </ul>
                       </div>
                       <div>
-                        <h3 className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                        <h3 className="text-xs font-semibold text-neutral-500 dark:text-neutral-400">
                           When to skip it
                         </h3>
-                        <p className="mt-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+                        <p className="mt-2 text-sm leading-relaxed text-neutral-700 dark:text-neutral-300">
                           {selected.whenNotToUse}
                         </p>
                       </div>
@@ -824,7 +825,7 @@ export function PatternsPage({ search = '', onNavigate, onReplaceSearch }: Patte
 
                     {onNavigate && (
                       <div className="mt-7 flex items-center justify-between gap-4 border-t hairline-rule pt-5">
-                        <p className="text-xs text-slate-500 dark:text-slate-400">
+                        <p className="text-xs text-neutral-500 dark:text-neutral-400">
                           Want to see this pattern on a real problem?
                         </p>
                         <button
@@ -834,10 +835,10 @@ export function PatternsPage({ search = '', onNavigate, onReplaceSearch }: Patte
                             setSelected(null);
                             onNavigate(`/app?tab=recommend&pattern=${encodeURIComponent(name)}`);
                           }}
-                          className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-gradient-to-r from-violet-600 to-blue-600 px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition-opacity hover:opacity-95"
+                          className="ev-btn-primary inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2.5 text-xs font-medium cursor-pointer"
                         >
                           <Sparkles className="h-3.5 w-3.5" />
-                          <span>Try in workbench</span>
+                          <span>Open in Pattern Lab</span>
                         </button>
                       </div>
                     )}
@@ -848,6 +849,7 @@ export function PatternsPage({ search = '', onNavigate, onReplaceSearch }: Patte
           </AnimatePresence>,
           document.body
         )}
+      </div>
     </div>
   );
 }

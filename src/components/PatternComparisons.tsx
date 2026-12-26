@@ -51,15 +51,15 @@ function InteractiveSchematic({
   activePatternId: string | null;
   onHoverPattern: (patternId: string | null) => void;
 }) {
-  const strokePrimary = 'stroke-slate-700 dark:stroke-slate-200';
-  const strokeMuted = 'stroke-slate-300 dark:stroke-slate-600';
-  const strokeAccent = 'stroke-violet-600 dark:stroke-violet-400';
-  const strokeAlt = 'stroke-blue-600 dark:stroke-blue-400';
-  const strokeThird = 'stroke-emerald-600 dark:stroke-emerald-400';
-  const fillAccent = 'fill-violet-600/15 dark:fill-violet-400/20';
-  const fillAlt = 'fill-blue-600/15 dark:fill-blue-400/20';
-  const fillThird = 'fill-emerald-600/15 dark:fill-emerald-400/20';
-  const textClass = 'fill-slate-500 dark:fill-slate-400 text-[9px] font-mono';
+  const strokePrimary = 'stroke-[#232645] dark:stroke-[#e2e4f5]';
+  const strokeMuted = 'stroke-[#c7cae0] dark:stroke-[#43486e]';
+  const strokeAccent = 'stroke-[#6d4aff] dark:stroke-[#a796ff]';
+  const strokeAlt = 'stroke-amber-600 dark:stroke-amber-400';
+  const strokeThird = 'stroke-cyan-600 dark:stroke-cyan-400';
+  const fillAccent = 'fill-[#6d4aff]/14 dark:fill-[#8b73ff]/22';
+  const fillAlt = 'fill-amber-500/14 dark:fill-amber-400/20';
+  const fillThird = 'fill-cyan-500/14 dark:fill-cyan-400/20';
+  const textClass = 'fill-[#6c7090] dark:fill-[#9c9eb8] text-[9px] font-mono';
 
   const groupClass = (pid: string) => {
     const dimmed = activePatternId !== null && activePatternId !== pid;
@@ -284,8 +284,8 @@ function InteractiveSchematic({
         <path d="M264 32.5 L269 36 L264 39.5" fill="none" className={strokeAlt} strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" />
         <rect x="272" y="22" width="44" height="28" rx="4" className={`${fillAlt} ${strokeAlt}`} strokeWidth="1.25" />
         <rect x="279" y="28" width="16" height="3.5" rx="1.5" className="fill-blue-500/45" />
-        <rect x="279" y="34.5" width="28" height="2.5" rx="1.25" className="fill-slate-400/45" />
-        <rect x="279" y="40" width="22" height="2.5" rx="1.25" className="fill-slate-400/45" />
+        <rect x="279" y="34.5" width="28" height="2.5" rx="1.25" className="fill-neutral-400/45" />
+        <rect x="279" y="40" width="22" height="2.5" rx="1.25" className="fill-neutral-400/45" />
       </g>
     </svg>
   );
@@ -322,17 +322,17 @@ function ComparisonSheet({
   const cellTextClass = (key: (typeof MATRIX_ROWS)[number]['key']) => {
     switch (key) {
       case 'goal':
-        return 'text-[15px] font-medium leading-[1.5] text-slate-950 dark:text-white';
+        return 'text-[15px] font-medium leading-[1.5] text-neutral-950 dark:text-white';
       case 'whenToPick':
-        return 'text-[14px] leading-[1.6] text-slate-700 dark:text-[#dfe3ec]';
+        return 'text-[14px] leading-[1.6] text-neutral-700 dark:text-[#dfe3ec]';
       case 'keyClue':
-        return 'text-[14px] leading-[1.6] text-slate-700 dark:text-[#d5dae6]';
+        return 'text-[14px] leading-[1.6] text-neutral-700 dark:text-[#d5dae6]';
       case 'commonTrap':
         return 'text-[14px] leading-[1.6] text-amber-950/90 dark:text-amber-100/90';
       case 'languageNote':
-        return 'text-[14px] leading-[1.6] text-indigo-950/90 dark:text-indigo-100/90';
+        return 'text-[14px] leading-[1.6] text-[#1d1450]/90 dark:text-[#f4f1ff]/90';
       case 'analogy':
-        return 'text-[14px] italic leading-[1.6] text-slate-600 dark:text-slate-300';
+        return 'text-[14px] italic leading-[1.6] text-neutral-600 dark:text-neutral-300';
     }
   };
 
@@ -341,14 +341,14 @@ function ComparisonSheet({
       {/* Open Editorial Header + Interactive Linked Schematic */}
       <div className="relative flex flex-col gap-5 border-b hairline-rule pb-5 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
         <div className="min-w-0">
-          <p className="font-mono text-xs tabular-nums text-slate-500 dark:text-slate-400">
+          <p className="font-mono text-xs tabular-nums text-neutral-500 dark:text-neutral-400">
             Guide {String(index + 1).padStart(2, '0')} · {group.columns.length}-way guide ·{' '}
             {group.columns[0]?.category}
           </p>
-          <h2 className="mt-1.5 font-display text-[1.75rem] font-extrabold tracking-[-0.03em] text-slate-950 [text-wrap:balance] sm:text-[2.1rem] sm:leading-[1.12] dark:text-white">
+          <h2 className="mt-1.5 font-display text-[1.75rem] font-extrabold tracking-[-0.03em] text-neutral-950 [text-wrap:balance] sm:text-[2.1rem] sm:leading-[1.12] dark:text-white">
             {group.title}
           </h2>
-          <p className="mt-2 max-w-[64ch] text-[15px] leading-[1.6] text-slate-700 dark:text-[#d4d9e5]">
+          <p className="mt-2 max-w-[64ch] text-[15px] leading-[1.6] text-neutral-700 dark:text-[#d4d9e5]">
             {group.ruleOfThumb}
           </p>
         </div>
@@ -368,7 +368,7 @@ function ComparisonSheet({
         onMouseLeave={() => setLinkedPatternId(null)}
       >
         <div className="hidden items-end px-5 py-4 md:flex">
-          <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+          <span className="text-xs font-medium text-neutral-500 dark:text-neutral-400">
             Dimension
           </span>
         </div>
@@ -384,23 +384,23 @@ function ComparisonSheet({
               onFocus={() => setLinkedPatternId(col.patternId)}
               onBlur={() => setLinkedPatternId(null)}
               onClick={() => onSelectPatternId(col.patternId)}
-              className={`group flex items-start justify-between gap-3 border-t hairline-rule px-5 py-4 text-left transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-violet-500 md:border-l md:border-t-0 ${
+              className={`group flex items-start justify-between gap-3 border-t hairline-rule px-5 py-4 text-left transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#8b73ff] md:border-l md:border-t-0 ${
                 isLinked
-                  ? 'bg-violet-500/[0.06] dark:bg-violet-400/[0.08]'
-                  : 'hover:bg-slate-950/[0.02] dark:hover:bg-white/[0.03]'
+                  ? 'bg-[#6d4aff]/[0.06] dark:bg-[#8b73ff]/[0.085]'
+                  : 'hover:bg-neutral-950/[0.02] dark:hover:bg-white/[0.03]'
               }`}
             >
               <div className="flex min-w-0 flex-col gap-1">
                 <span className={`text-xs font-semibold ${catStyles.text}`}>
                   {col.category}
                 </span>
-                <span className="font-display text-lg font-bold tracking-[-0.02em] text-slate-950 transition-colors duration-150 group-hover:text-violet-700 sm:text-xl dark:text-white dark:group-hover:text-violet-300">
+                <span className="font-display text-lg font-bold tracking-[-0.02em] text-neutral-950 transition-colors duration-150 group-hover:text-[#5b3df5] sm:text-xl dark:text-white dark:group-hover:text-[#dcd5ff]">
                   {col.name}
                 </span>
               </div>
               <ArrowUpRight
                 aria-hidden="true"
-                className="mt-1 h-4 w-4 shrink-0 text-slate-400 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-violet-600 dark:text-slate-500 dark:group-hover:text-violet-400"
+                className="mt-1 h-4 w-4 shrink-0 text-neutral-400 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#5b3df5] dark:text-neutral-500 dark:group-hover:text-[#b4a6ff]"
               />
             </button>
           );
@@ -424,13 +424,13 @@ function ComparisonSheet({
                   ? isTrapRow
                     ? 'bg-amber-500/[0.08] dark:bg-amber-400/[0.08]'
                     : isLangRow
-                      ? 'bg-indigo-500/[0.08] dark:bg-indigo-400/[0.09]'
-                      : 'bg-violet-500/[0.05] dark:bg-violet-400/[0.065]'
+                      ? 'bg-[#6d4aff]/[0.08] dark:bg-[#8b73ff]/[0.1]'
+                      : 'bg-[#6d4aff]/[0.05] dark:bg-[#8b73ff]/[0.07]'
                   : isTrapRow
                     ? 'bg-amber-500/[0.035] dark:bg-amber-400/[0.04]'
                     : isLangRow
-                      ? 'bg-indigo-500/[0.03] dark:bg-indigo-400/[0.04]'
-                      : 'even:bg-slate-950/[0.015] dark:even:bg-white/[0.018]'
+                      ? 'bg-[#6d4aff]/[0.03] dark:bg-[#8b73ff]/[0.045]'
+                      : 'even:bg-neutral-950/[0.015] dark:even:bg-white/[0.018]'
               }`}
             >
               <div className="px-5 pt-4 pb-1 md:flex md:items-start md:py-4">
@@ -442,11 +442,11 @@ function ComparisonSheet({
                         : 'text-amber-700 dark:text-amber-300'
                       : isLangRow
                         ? isRowHovered
-                          ? 'text-indigo-800 dark:text-indigo-200'
-                          : 'text-indigo-700 dark:text-indigo-300'
+                          ? 'text-[#392796] dark:text-[#dcd5ff]'
+                          : 'text-[#5b3df5] dark:text-[#c8bcff]'
                         : isRowHovered
-                          ? 'text-violet-700 dark:text-violet-300'
-                          : 'text-slate-600 dark:text-slate-400'
+                          ? 'text-[#5b3df5] dark:text-[#c8bcff]'
+                          : 'text-neutral-600 dark:text-neutral-400'
                   }`}
                 >
                   {rowLabel}
@@ -461,7 +461,7 @@ function ComparisonSheet({
                     key={`${row.key}-${col.patternId}`}
                     className="px-5 pb-4 pt-1 md:border-l md:hairline-rule md:py-4"
                   >
-                    <span className="mb-1 block text-xs font-medium text-slate-500 md:hidden dark:text-slate-400">
+                    <span className="mb-1 block text-xs font-medium text-neutral-500 md:hidden dark:text-neutral-400">
                       {col.name}
                     </span>
                     <p className={`max-w-[46ch] ${cellTextClass(row.key)}`}>{textValue}</p>
@@ -476,7 +476,7 @@ function ComparisonSheet({
       {/* Clear Quick-Check Strip */}
       <div className="border-b hairline-rule py-5">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:gap-5">
-          <span className="shrink-0 text-[13px] font-semibold text-slate-700 dark:text-slate-200">
+          <span className="shrink-0 text-[13px] font-semibold text-neutral-700 dark:text-neutral-200">
             Quick check:
           </span>
           <div
@@ -497,17 +497,17 @@ function ComparisonSheet({
                     )
                   }
                   aria-pressed={selected}
-                  className={`flex items-center justify-between gap-2.5 rounded-lg border px-4 py-2.5 text-left text-[13.5px] leading-snug transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 ${
+                  className={`flex items-center justify-between gap-2.5 rounded-lg border px-4 py-2.5 text-left text-[13.5px] leading-snug transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8b73ff] ${
                     selected
-                      ? 'border-violet-500/70 bg-violet-500/[0.1] font-medium text-slate-950 dark:border-violet-400/65 dark:bg-violet-400/[0.14] dark:text-white'
-                      : 'hairline-rule bg-transparent text-slate-700 hover:border-slate-300 hover:text-slate-950 dark:text-slate-200 dark:hover:border-white/25 dark:hover:text-white'
+                      ? 'border-[#6d4aff]/65 bg-[#6d4aff]/[0.1] font-medium text-neutral-950 dark:border-[#9e8aff]/65 dark:bg-[#8b73ff]/[0.16] dark:text-white'
+                      : 'hairline-rule bg-transparent text-neutral-700 hover:border-neutral-300 hover:text-neutral-950 dark:text-neutral-200 dark:hover:border-white/25 dark:hover:text-white'
                   }`}
                 >
                   <span>{col.decisionCue}</span>
                   {selected && (
                     <Check
                       aria-hidden="true"
-                      className="h-4 w-4 shrink-0 text-violet-600 dark:text-violet-400"
+                      className="h-4 w-4 shrink-0 text-[#5b3df5] dark:text-[#a796ff]"
                     />
                   )}
                 </motion.button>
@@ -526,13 +526,13 @@ function ComparisonSheet({
               transition={{ duration: 0.18, ease: PREMIUM_EASE }}
               className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t hairline-rule pt-3.5 text-sm"
             >
-              <p className="text-slate-700 dark:text-slate-200">
+              <p className="text-neutral-700 dark:text-neutral-200">
                 Best fit:{' '}
-                <strong className="font-display font-bold text-slate-950 dark:text-white">
+                <strong className="font-display font-bold text-neutral-950 dark:text-white">
                   {pickedColumn.name}
                 </strong>
                 {' — '}
-                <span className="text-slate-600 dark:text-slate-300">
+                <span className="text-neutral-600 dark:text-neutral-300">
                   {pickedColumn.goal}
                 </span>
               </p>
@@ -541,16 +541,16 @@ function ComparisonSheet({
                   <button
                     type="button"
                     onClick={() => onTryInWorkbench(pickedColumn.name)}
-                    className="inline-flex items-center gap-1.5 rounded-lg border hairline-rule px-3.5 py-2 text-xs font-semibold text-slate-700 transition-colors hover:border-violet-400/70 hover:text-violet-700 cursor-pointer whitespace-nowrap dark:text-slate-200 dark:hover:border-violet-500/60 dark:hover:text-violet-300"
+                    className="inline-flex items-center gap-1.5 rounded-lg border hairline-rule px-3.5 py-2 text-xs font-semibold text-neutral-700 transition-colors hover:border-[#6d4aff]/60 hover:text-[#5b3df5] cursor-pointer whitespace-nowrap dark:text-neutral-200 dark:hover:border-[#6d4aff]/55 dark:hover:text-[#dcd5ff]"
                   >
                     <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Try in workbench</span>
+                    <span>Open in Pattern Lab</span>
                   </button>
                 )}
                 <button
                   type="button"
                   onClick={() => onSelectPatternId(pickedColumn.patternId)}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-slate-950 px-3.5 py-2 text-xs font-semibold text-white transition-opacity hover:opacity-90 cursor-pointer whitespace-nowrap dark:bg-white dark:text-slate-950"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#0c0e1f] px-4 py-2 text-xs font-medium text-white transition-opacity hover:opacity-90 cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8b73ff] dark:bg-white dark:text-[#06081a]"
                 >
                   <span>Open {pickedColumn.name}</span>
                   <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -565,10 +565,10 @@ function ComparisonSheet({
       <section className="pt-9">
         <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h3 className="font-display text-xl font-bold tracking-tight text-slate-950 dark:text-white">
+            <h3 className="font-display text-xl font-bold tracking-tight text-neutral-950 dark:text-white">
               Same problem, side-by-side in code
             </h3>
-            <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+            <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-300">
               {group.codeScenario}
             </p>
           </div>
@@ -589,8 +589,8 @@ function ComparisonSheet({
                   onClick={() => onChangeCodeLang(lang)}
                   className={`relative z-10 rounded-md px-2.5 py-1 text-xs font-semibold transition-colors duration-150 cursor-pointer whitespace-nowrap ${
                     active
-                      ? 'text-slate-950 dark:text-white'
-                      : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
+                      ? 'text-neutral-950 dark:text-white'
+                      : 'text-neutral-500 hover:text-neutral-800 dark:text-neutral-400 dark:hover:text-neutral-200'
                   }`}
                 >
                   {active && (
@@ -690,8 +690,8 @@ export function PatternComparisons({
     <div className="space-y-4">
       {/* Ultra-slim Single-Row Toolbar so the Matrix Starts High in the Viewport */}
       <div className="flex flex-wrap items-center justify-between gap-2.5 border-b hairline-rule pb-2.5">
-        <div className="flex items-center gap-2.5 text-xs text-slate-500 dark:text-slate-400">
-          <span className="font-mono font-medium tabular-nums text-slate-900 dark:text-white">
+        <div className="flex items-center gap-2.5 text-xs text-neutral-500 dark:text-neutral-400">
+          <span className="font-mono font-medium tabular-nums text-neutral-900 dark:text-white">
             {showAll
               ? `All ${PATTERN_COMPARISONS.length} guides`
               : `${String(activeIndex + 1).padStart(2, '0')} / ${String(PATTERN_COMPARISONS.length).padStart(2, '0')}`}
@@ -700,10 +700,10 @@ export function PatternComparisons({
             <>
               <span aria-hidden="true">·</span>
               <span className="hidden items-center gap-1 sm:inline-flex">
-                <kbd className="rounded border hairline-rule bg-[var(--surface-subtle)] px-1.5 py-0.5 font-mono text-[10px] text-slate-600 dark:text-slate-300">
+                <kbd className="rounded border hairline-rule bg-[var(--surface-subtle)] px-1.5 py-0.5 font-mono text-[10px] text-neutral-600 dark:text-neutral-300">
                   ←
                 </kbd>
-                <kbd className="rounded border hairline-rule bg-[var(--surface-subtle)] px-1.5 py-0.5 font-mono text-[10px] text-slate-600 dark:text-slate-300">
+                <kbd className="rounded border hairline-rule bg-[var(--surface-subtle)] px-1.5 py-0.5 font-mono text-[10px] text-neutral-600 dark:text-neutral-300">
                   →
                 </kbd>
                 <span className="ml-0.5">to flip</span>
@@ -729,8 +729,8 @@ export function PatternComparisons({
                   onClick={() => setCodeLang(lang)}
                   className={`relative z-10 rounded-md px-2 py-1 text-[11.5px] font-semibold transition-colors duration-150 cursor-pointer whitespace-nowrap ${
                     active
-                      ? 'text-slate-950 dark:text-white'
-                      : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
+                      ? 'text-neutral-950 dark:text-white'
+                      : 'text-neutral-500 hover:text-neutral-800 dark:text-neutral-400 dark:hover:text-neutral-200'
                   }`}
                 >
                   {active && (
@@ -749,7 +749,7 @@ export function PatternComparisons({
           <button
             type="button"
             onClick={() => onToggleShowAll(!showAll)}
-            className="inline-flex items-center gap-1.5 rounded-lg border hairline-rule bg-[var(--surface-elevated)] px-2.5 py-1 text-xs font-medium text-slate-700 transition-colors hover:border-slate-300 hover:text-slate-950 cursor-pointer whitespace-nowrap dark:text-slate-300 dark:hover:border-white/20 dark:hover:text-white"
+            className="inline-flex items-center gap-1.5 rounded-lg border hairline-rule bg-[var(--surface-elevated)] px-2.5 py-1 text-xs font-medium text-neutral-700 transition-colors hover:border-neutral-300 hover:text-neutral-950 cursor-pointer whitespace-nowrap dark:text-neutral-300 dark:hover:border-white/20 dark:hover:text-white"
           >
             {showAll ? (
               <>
@@ -770,7 +770,7 @@ export function PatternComparisons({
                 type="button"
                 onClick={() => onSelectActiveId(prevGroup.id)}
                 aria-label={`Previous comparison: ${prevGroup.title}`}
-                className="flex h-7 w-7 items-center justify-center rounded-lg border hairline-rule bg-[var(--surface-elevated)] text-slate-600 transition-colors hover:border-slate-300 hover:text-slate-950 cursor-pointer dark:text-slate-300 dark:hover:border-white/20 dark:hover:text-white"
+                className="flex h-7 w-7 items-center justify-center rounded-lg border hairline-rule bg-[var(--surface-elevated)] text-neutral-600 transition-colors hover:border-neutral-300 hover:text-neutral-950 cursor-pointer dark:text-neutral-300 dark:hover:border-white/20 dark:hover:text-white"
               >
                 <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
@@ -778,7 +778,7 @@ export function PatternComparisons({
                 type="button"
                 onClick={() => onSelectActiveId(nextGroup.id)}
                 aria-label={`Next comparison: ${nextGroup.title}`}
-                className="flex h-7 w-7 items-center justify-center rounded-lg border hairline-rule bg-[var(--surface-elevated)] text-slate-600 transition-colors hover:border-slate-300 hover:text-slate-950 cursor-pointer dark:text-slate-300 dark:hover:border-white/20 dark:hover:text-white"
+                className="flex h-7 w-7 items-center justify-center rounded-lg border hairline-rule bg-[var(--surface-elevated)] text-neutral-600 transition-colors hover:border-neutral-300 hover:text-neutral-950 cursor-pointer dark:text-neutral-300 dark:hover:border-white/20 dark:hover:text-white"
               >
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
@@ -832,20 +832,20 @@ export function PatternComparisons({
               <button
                 type="button"
                 onClick={() => onSelectActiveId(prevGroup.id)}
-                className="group flex items-start gap-3 rounded-xl px-4 py-3 text-left transition-colors hover:bg-[var(--surface-subtle)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
+                className="group flex items-start gap-3 rounded-xl px-4 py-3 text-left transition-colors hover:bg-[var(--surface-subtle)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8b73ff]"
               >
                 <ArrowLeft
                   aria-hidden="true"
-                  className="mt-1 h-4 w-4 shrink-0 text-slate-400 transition-transform duration-150 group-hover:-translate-x-0.5 group-hover:text-violet-600 dark:group-hover:text-violet-400"
+                  className="mt-1 h-4 w-4 shrink-0 text-neutral-400 transition-transform duration-150 group-hover:-translate-x-0.5 group-hover:text-[#5b3df5] dark:group-hover:text-[#b4a6ff]"
                 />
                 <span className="min-w-0">
-                  <span className="block font-mono text-[11px] tabular-nums text-slate-400 dark:text-slate-500">
+                  <span className="block font-mono text-[11px] tabular-nums text-neutral-400 dark:text-neutral-500">
                     Previous guide
                   </span>
-                  <span className="mt-0.5 block font-display text-sm font-bold text-slate-900 group-hover:text-violet-700 dark:text-white dark:group-hover:text-violet-300">
+                  <span className="mt-0.5 block font-display text-sm font-bold text-neutral-900 group-hover:text-[#5b3df5] dark:text-white dark:group-hover:text-[#dcd5ff]">
                     {prevGroup.title}
                   </span>
-                  <span className="mt-0.5 block truncate text-xs text-slate-500 dark:text-slate-400">
+                  <span className="mt-0.5 block truncate text-xs text-neutral-500 dark:text-neutral-400">
                     {prevGroup.subtitle}
                   </span>
                 </span>
@@ -854,22 +854,22 @@ export function PatternComparisons({
               <button
                 type="button"
                 onClick={() => onSelectActiveId(nextGroup.id)}
-                className="group flex items-start justify-end gap-3 rounded-xl px-4 py-3 text-right transition-colors hover:bg-[var(--surface-subtle)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
+                className="group flex items-start justify-end gap-3 rounded-xl px-4 py-3 text-right transition-colors hover:bg-[var(--surface-subtle)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8b73ff]"
               >
                 <span className="min-w-0">
-                  <span className="block font-mono text-[11px] tabular-nums text-slate-400 dark:text-slate-500">
+                  <span className="block font-mono text-[11px] tabular-nums text-neutral-400 dark:text-neutral-500">
                     Next guide
                   </span>
-                  <span className="mt-0.5 block font-display text-sm font-bold text-slate-900 group-hover:text-violet-700 dark:text-white dark:group-hover:text-violet-300">
+                  <span className="mt-0.5 block font-display text-sm font-bold text-neutral-900 group-hover:text-[#5b3df5] dark:text-white dark:group-hover:text-[#dcd5ff]">
                     {nextGroup.title}
                   </span>
-                  <span className="mt-0.5 block truncate text-xs text-slate-500 dark:text-slate-400">
+                  <span className="mt-0.5 block truncate text-xs text-neutral-500 dark:text-neutral-400">
                     {nextGroup.subtitle}
                   </span>
                 </span>
                 <ArrowRight
                   aria-hidden="true"
-                  className="mt-1 h-4 w-4 shrink-0 text-slate-400 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-violet-600 dark:group-hover:text-violet-400"
+                  className="mt-1 h-4 w-4 shrink-0 text-neutral-400 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-[#5b3df5] dark:group-hover:text-[#b4a6ff]"
                 />
               </button>
             </div>

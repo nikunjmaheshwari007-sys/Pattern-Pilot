@@ -15,7 +15,7 @@ export function ScrollProgressBar() {
     <motion.div
       aria-hidden="true"
       style={{ scaleX }}
-      className="fixed inset-x-0 top-0 z-50 h-[2px] origin-left bg-gradient-to-r from-violet-600 via-indigo-500 to-blue-500"
+      className="fixed inset-x-0 top-0 z-50 h-[2px] origin-left bg-gradient-to-r from-[#5b3df5] via-[#9e8aff] to-[#dcd5ff]"
     />
   );
 }
@@ -40,7 +40,7 @@ export function Reveal({
       <motion.div
         initial={{ opacity: 0, y }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.55, delay, ease: PREMIUM_EASE }}
+        transition={{ duration: 0.58, delay, ease: PREMIUM_EASE }}
         className={className}
       >
         {children}
@@ -52,8 +52,8 @@ export function Reveal({
     <motion.div
       initial={{ opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.2 }}
-      transition={{ duration: 0.55, delay, ease: PREMIUM_EASE }}
+      viewport={{ once: true, amount: 0.18 }}
+      transition={{ duration: 0.58, delay, ease: PREMIUM_EASE }}
       className={className}
     >
       {children}
@@ -65,13 +65,38 @@ interface MaskedWordProps {
   children: React.ReactNode;
   delay?: number;
   className?: string;
+  inView?: boolean;
 }
 
-export function MaskedWord({ children, delay = 0, className = '' }: MaskedWordProps) {
+export function MaskedWord({
+  children,
+  delay = 0,
+  className = '',
+  inView = false,
+}: MaskedWordProps) {
+  const wrapperClass =
+    'inline-block overflow-hidden align-bottom pt-[0.08em] -mt-[0.08em] pb-[0.22em] -mb-[0.22em] pr-[0.04em] -mr-[0.04em]';
+
+  if (inView) {
+    return (
+      <span className={wrapperClass}>
+        <motion.span
+          initial={{ y: '106%', opacity: 0 }}
+          whileInView={{ y: '0%', opacity: 1 }}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: 0.65, delay, ease: PREMIUM_EASE }}
+          className={`inline-block pb-[0.14em] -mb-[0.14em] ${className}`}
+        >
+          {children}
+        </motion.span>
+      </span>
+    );
+  }
+
   return (
-    <span className="inline-block overflow-hidden align-bottom pt-[0.08em] -mt-[0.08em] pb-[0.22em] -mb-[0.22em] pr-[0.04em] -mr-[0.04em]">
+    <span className={wrapperClass}>
       <motion.span
-        initial={{ y: '105%', opacity: 0 }}
+        initial={{ y: '106%', opacity: 0 }}
         animate={{ y: '0%', opacity: 1 }}
         transition={{ duration: 0.65, delay, ease: PREMIUM_EASE }}
         className={`inline-block pb-[0.14em] -mb-[0.14em] ${className}`}
@@ -98,23 +123,15 @@ export function AnimatedHeading({
   const words = text.split(' ');
   const content = words.map((word, index) => (
     <React.Fragment key={`${word}-${index}`}>
-      <MaskedWord delay={delay + index * 0.055}>{word}</MaskedWord>
+      <MaskedWord delay={delay + index * 0.05} inView={as === 'h2'}>
+        {word}
+      </MaskedWord>
       {index < words.length - 1 ? ' ' : null}
     </React.Fragment>
   ));
 
   if (as === 'h2') {
-    return (
-      <motion.h2
-        initial={{ opacity: 0, y: 14 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.3 }}
-        transition={{ duration: 0.5, delay, ease: PREMIUM_EASE }}
-        className={className}
-      >
-        {text}
-      </motion.h2>
-    );
+    return <h2 className={className}>{content}</h2>;
   }
 
   return <h1 className={className}>{content}</h1>;

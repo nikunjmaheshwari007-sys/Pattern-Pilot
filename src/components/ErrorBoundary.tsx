@@ -28,16 +28,16 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
             <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-rose-50 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400">
               <AlertCircle className="h-6 w-6" />
             </div>
-            <h1 className="font-display text-xl font-bold text-slate-950 dark:text-white">
+            <h1 className="font-display text-xl font-semibold tracking-[-0.025em] text-[#0c0e1f] dark:text-white">
               Something went wrong
             </h1>
-            <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
+            <p className="mt-2 text-sm text-[#565872] dark:text-[#9c9eb8]">
               An unexpected error interrupted this screen. Refreshing usually fixes it.
             </p>
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="mt-6 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:opacity-95"
+              className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#0c0e1f] px-5 py-2.5 text-sm font-medium text-white transition-opacity hover:opacity-88 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8b73ff] dark:bg-white dark:text-[#06081a]"
             >
               <RefreshCw className="h-4 w-4" />
               <span>Reload page</span>

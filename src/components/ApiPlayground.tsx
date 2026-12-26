@@ -38,20 +38,20 @@ function statusMeta(status: number): { label: string; className: string } {
     return {
       label: 'Forbidden',
       className:
-        'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-800/70 dark:bg-amber-950/50 dark:text-amber-300',
+        'border-rose-300 bg-rose-50 text-rose-800 dark:border-rose-400/40 dark:bg-rose-500/15 dark:text-rose-200',
     };
   }
   if (status === 422 || status === 400) {
     return {
       label: 'Rejected input',
       className:
-        'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-800/70 dark:bg-amber-950/50 dark:text-amber-300',
+        'border-sky-300 bg-sky-50 text-sky-800 dark:border-sky-400/40 dark:bg-sky-500/15 dark:text-sky-200',
     };
   }
   return {
     label: 'Error',
     className:
-      'border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-900 dark:bg-rose-950/50 dark:text-rose-300',
+      'border-rose-300 bg-rose-50 text-rose-800 dark:border-rose-400/40 dark:bg-rose-500/15 dark:text-rose-200',
   };
 }
 
@@ -199,50 +199,61 @@ export function ApiPlayground({ endpoints }: ApiPlaygroundProps) {
   return (
     <section
       id="playground"
-      className="scroll-mt-24 overflow-hidden rounded-2xl border hairline-rule bg-[var(--surface-elevated)]"
+      className="scroll-mt-24 overflow-hidden rounded-2xl border border-black/[0.09] bg-[var(--surface-elevated)] shadow-[0_18px_48px_-32px_rgba(12,14,31,0.2)] dark:border-white/[0.12] dark:shadow-[0_24px_64px_-32px_rgba(109,74,255,0.28)]"
     >
       {/* Header Band */}
-      <div className="relative overflow-hidden border-b hairline-rule bg-[var(--surface-subtle)]/55 px-6 py-5 sm:px-7">
+      <div className="relative overflow-hidden border-b border-black/[0.07] bg-[var(--surface-subtle)]/70 px-6 py-5 sm:px-7 dark:border-white/[0.09] dark:bg-[#0b1029]/90">
         <div
           aria-hidden="true"
-          className="bg-drafting-grid pointer-events-none absolute inset-0 opacity-35 [mask-image:linear-gradient(to_left,black_10%,transparent_75%)]"
+          className="pointer-events-none absolute -top-20 left-1/4 h-48 w-96 rounded-full bg-[#6d4aff]/14 blur-3xl dark:bg-[#6d4aff]/24"
+        />
+        <div
+          aria-hidden="true"
+          className="bg-drafting-grid pointer-events-none absolute inset-0 opacity-30 [mask-image:linear-gradient(to_left,black_10%,transparent_75%)]"
         />
         <div className="relative flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-xs font-medium text-violet-700 dark:text-violet-300">
+            <p className="text-xs font-semibold tracking-wide text-[#5b3df5] dark:text-[#b7a9ff]">
               Interactive runner
             </p>
-            <h2 className="mt-1 font-display text-xl font-bold tracking-tight text-slate-950 dark:text-white">
+            <h2 className="mt-1 font-display text-xl font-bold tracking-tight text-neutral-950 dark:text-white">
               Live API Playground
             </h2>
-            <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-              Send real requests to <code className="font-mono text-xs">/api/v1/*</code> right from this page. Keys stay in memory only.
+            <p className="mt-1 text-sm text-neutral-600 dark:text-[#c4c7df]">
+              Send real requests to{' '}
+              <code className="rounded bg-[#6d4aff]/10 px-1.5 py-0.5 font-mono text-xs text-[#5b3df5] dark:bg-[#6d4aff]/22 dark:text-[#d4caff]">
+                /api/v1/*
+              </code>{' '}
+              right from this page. Keys stay in memory only.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               disabled={sending}
               onClick={() => runQuickPreset('health')}
-              className="rounded-lg border hairline-rule bg-[var(--surface-elevated)] px-2.5 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:border-slate-300 hover:text-slate-950 disabled:opacity-50 cursor-pointer whitespace-nowrap dark:text-slate-300 dark:hover:border-white/20 dark:hover:text-white"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300/60 bg-emerald-50/70 px-2.5 py-1.5 text-xs font-medium text-emerald-800 transition-colors hover:border-emerald-400 hover:bg-emerald-100/80 disabled:opacity-50 cursor-pointer whitespace-nowrap dark:border-emerald-400/25 dark:bg-emerald-500/10 dark:text-emerald-200 dark:hover:border-emerald-400/50 dark:hover:bg-emerald-500/18"
             >
+              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400" />
               Try 200 health
             </button>
             <button
               type="button"
               disabled={sending}
               onClick={() => runQuickPreset('401')}
-              className="rounded-lg border hairline-rule bg-[var(--surface-elevated)] px-2.5 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:border-slate-300 hover:text-slate-950 disabled:opacity-50 cursor-pointer whitespace-nowrap dark:text-slate-300 dark:hover:border-white/20 dark:hover:text-white"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300/70 bg-amber-50/70 px-2.5 py-1.5 text-xs font-medium text-amber-800 transition-colors hover:border-amber-400 hover:bg-amber-100/80 disabled:opacity-50 cursor-pointer whitespace-nowrap dark:border-amber-400/25 dark:bg-amber-500/10 dark:text-amber-200 dark:hover:border-amber-400/50 dark:hover:bg-amber-500/18"
             >
+              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-500 dark:bg-amber-400" />
               Try 401
             </button>
             <button
               type="button"
               disabled={sending}
               onClick={() => runQuickPreset('403')}
-              className="rounded-lg border hairline-rule bg-[var(--surface-elevated)] px-2.5 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:border-slate-300 hover:text-slate-950 disabled:opacity-50 cursor-pointer whitespace-nowrap dark:text-slate-300 dark:hover:border-white/20 dark:hover:text-white"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-rose-300/70 bg-rose-50/70 px-2.5 py-1.5 text-xs font-medium text-rose-800 transition-colors hover:border-rose-400 hover:bg-rose-100/80 disabled:opacity-50 cursor-pointer whitespace-nowrap dark:border-rose-400/25 dark:bg-rose-500/10 dark:text-rose-200 dark:hover:border-rose-400/50 dark:hover:bg-rose-500/18"
             >
+              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-rose-500 dark:bg-rose-400" />
               Try 403
             </button>
           </div>
@@ -255,7 +266,7 @@ export function ApiPlayground({ endpoints }: ApiPlaygroundProps) {
           <div>
             <label
               htmlFor="playground-endpoint"
-              className="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-400"
+              className="mb-1.5 block text-xs font-semibold text-neutral-700 dark:text-[#cdd0e8]"
             >
               Endpoint
             </label>
@@ -273,12 +284,15 @@ export function ApiPlayground({ endpoints }: ApiPlaygroundProps) {
           <div>
             <label
               htmlFor="playground-api-key"
-              className="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-400"
+              className="mb-1.5 block text-xs font-semibold text-neutral-700 dark:text-[#cdd0e8]"
             >
-              x-api-key header {active.authRequired ? '(required for 200)' : '(optional)'}
+              x-api-key header{' '}
+              <span className="font-normal text-neutral-500 dark:text-[#989cbd]">
+                {active.authRequired ? '(required for 200)' : '(optional)'}
+              </span>
             </label>
             <div className="relative">
-              <KeyRound className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <KeyRound className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />
               <input
                 id="playground-api-key"
                 type={showKey ? 'text' : 'password'}
@@ -287,13 +301,13 @@ export function ApiPlayground({ endpoints }: ApiPlaygroundProps) {
                 value={apiKey}
                 onChange={(e) => setApiKey(e.target.value)}
                 placeholder="Paste a valid API key (never stored)"
-                className="h-10 w-full rounded-xl border hairline-rule bg-[var(--surface-canvas)] pl-9 pr-10 font-mono text-xs text-slate-900 placeholder:text-slate-400 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20 dark:text-slate-100"
+                className="ev-input-surface h-10 w-full rounded-xl pl-9 pr-10 font-mono text-xs"
               />
               <button
                 type="button"
                 onClick={() => setShowKey((v) => !v)}
                 aria-label={showKey ? 'Hide API key' : 'Show API key'}
-                className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-md text-slate-400 transition-colors hover:text-slate-700 cursor-pointer dark:hover:text-slate-200"
+                className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-md text-neutral-400 transition-colors hover:text-neutral-700 cursor-pointer dark:hover:text-neutral-200"
               >
                 {showKey ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
               </button>
@@ -314,7 +328,7 @@ export function ApiPlayground({ endpoints }: ApiPlaygroundProps) {
               <div className="mb-1.5 flex items-center justify-between gap-2">
                 <label
                   htmlFor="playground-body"
-                  className="text-xs font-semibold text-slate-600 dark:text-slate-400"
+                  className="text-xs font-semibold text-neutral-700 dark:text-[#cdd0e8]"
                 >
                   JSON request body
                 </label>
@@ -324,7 +338,7 @@ export function ApiPlayground({ endpoints }: ApiPlaygroundProps) {
                     setBodyText(active.bodyExample || '');
                     setClientError(null);
                   }}
-                  className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-slate-500 transition-colors hover:bg-[var(--surface-subtle)] hover:text-slate-900 cursor-pointer dark:text-slate-400 dark:hover:text-white"
+                  className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-neutral-600 transition-colors hover:bg-[var(--surface-subtle)] hover:text-neutral-950 cursor-pointer dark:text-[#a8acc8] dark:hover:text-white"
                 >
                   <RotateCcw className="h-3 w-3" />
                   <span>Reset example</span>
@@ -339,7 +353,7 @@ export function ApiPlayground({ endpoints }: ApiPlaygroundProps) {
                   setBodyText(e.target.value);
                   if (clientError) setClientError(null);
                 }}
-                className="w-full rounded-xl border hairline-rule bg-[var(--surface-canvas)] p-3.5 font-mono text-xs leading-relaxed text-slate-900 transition-colors focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20 dark:text-slate-100"
+                className="ev-input-surface w-full resize-none rounded-xl border-[#dedbf2] bg-[#f7f6fc] p-3.5 font-mono text-[12.5px] leading-relaxed text-[#161830] dark:border-white/[0.12] dark:bg-[#060b21] dark:text-[#e6e9ff]"
               />
             </motion.div>
           )}
@@ -349,7 +363,7 @@ export function ApiPlayground({ endpoints }: ApiPlaygroundProps) {
           <button
             type="button"
             onClick={() => void handleCopyCurl()}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 transition-colors hover:text-slate-900 cursor-pointer dark:text-slate-400 dark:hover:text-white"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-neutral-500 transition-colors hover:text-neutral-900 cursor-pointer dark:text-neutral-400 dark:hover:text-white"
           >
             {copiedCurl ? (
               <>
@@ -369,7 +383,7 @@ export function ApiPlayground({ endpoints }: ApiPlaygroundProps) {
             whileTap={{ scale: 0.98 }}
             disabled={sending}
             onClick={() => void runRequest(active)}
-            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-blue-600 px-5 py-2 text-sm font-semibold text-white shadow-sm transition-opacity hover:opacity-95 disabled:opacity-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
+            className="ev-btn-primary inline-flex items-center gap-2 rounded-full px-5 py-2 text-sm font-medium cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8b73ff]"
           >
             <Play className="h-3.5 w-3.5 fill-current" />
             <span>{sending ? 'Sending...' : 'Send request'}</span>
@@ -411,15 +425,20 @@ export function ApiPlayground({ endpoints }: ApiPlaygroundProps) {
                     <span aria-hidden="true">·</span>
                     <span className="font-sans font-medium">{badge.label}</span>
                   </span>
-                  <span className="font-mono text-slate-500 dark:text-slate-400">
+                  <span className="font-mono text-neutral-500 dark:text-neutral-400">
                     {result.endpointPath}
                   </span>
                 </div>
-                <span className="font-mono tabular-nums text-slate-500 dark:text-slate-400">
+                <span className="font-mono tabular-nums text-neutral-500 dark:text-neutral-400">
                   {result.durationMs} ms
                 </span>
               </div>
-              <CodeBlock label="Live response body" code={result.body} maxHeightClass="max-h-[340px]" />
+              <CodeBlock
+                label="Live response body"
+                language="json"
+                code={result.body}
+                maxHeightClass="max-h-[340px]"
+              />
             </motion.div>
           )}
         </AnimatePresence>

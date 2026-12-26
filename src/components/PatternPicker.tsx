@@ -136,16 +136,16 @@ export function PatternPicker({
         aria-expanded={open}
         aria-controls={open ? listboxId : undefined}
         onClick={() => setOpen((prev) => !prev)}
-        className={`group flex w-full items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 ${
+        className={`group flex w-full items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8b73ff] ${
           open
-            ? 'border-violet-500/70 bg-[var(--surface-elevated)] shadow-sm dark:border-violet-400/60 dark:bg-[#151824]'
-            : 'hairline-rule bg-[var(--surface-elevated)] hover:border-slate-300 dark:hover:border-white/20'
+            ? 'border-[#6d4aff]/65 bg-[var(--surface-elevated)] shadow-sm dark:border-[#9e8aff]/60 dark:bg-[#0e1230]'
+            : 'hairline-rule bg-[var(--surface-elevated)] hover:border-neutral-300 dark:hover:border-white/20'
         }`}
       >
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2 text-xs">
-            <span className="font-medium text-slate-400 dark:text-slate-500">{label}</span>
-            <span aria-hidden="true" className="text-slate-300 dark:text-slate-600">
+            <span className="font-medium text-neutral-400 dark:text-neutral-500">{label}</span>
+            <span aria-hidden="true" className="text-neutral-300 dark:text-neutral-600">
               ·
             </span>
             <span className={`font-semibold ${selectedStyles.text}`}>{selected.category}</span>
@@ -157,7 +157,7 @@ export function PatternPicker({
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -4 }}
               transition={{ duration: 0.16, ease: PREMIUM_EASE }}
-              className="mt-0.5 block truncate font-display text-lg font-bold tracking-[-0.02em] text-slate-950 dark:text-white"
+              className="mt-0.5 block truncate font-display text-lg font-bold tracking-[-0.02em] text-neutral-950 dark:text-white"
             >
               {selected.name}
             </motion.span>
@@ -166,8 +166,8 @@ export function PatternPicker({
 
         <ChevronDown
           aria-hidden="true"
-          className={`h-4 w-4 shrink-0 text-slate-400 transition-transform duration-200 ease-out group-hover:text-slate-700 dark:text-slate-500 dark:group-hover:text-slate-200 ${
-            open ? 'rotate-180 text-violet-600 dark:text-violet-400' : ''
+          className={`h-4 w-4 shrink-0 text-neutral-400 transition-transform duration-200 ease-out group-hover:text-neutral-700 dark:text-neutral-500 dark:group-hover:text-neutral-200 ${
+            open ? 'rotate-180 text-[#5b3df5] dark:text-[#a796ff]' : ''
           }`}
         />
       </button>
@@ -182,14 +182,14 @@ export function PatternPicker({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -6, scale: 0.98 }}
             transition={{ duration: 0.18, ease: PREMIUM_EASE }}
-            className={`absolute top-[calc(100%+8px)] z-50 w-full min-w-[300px] max-w-[min(420px,calc(100vw-2.5rem))] overflow-hidden rounded-2xl border border-slate-200/95 bg-white/98 shadow-[0_24px_60px_-16px_rgba(14,16,21,0.28)] backdrop-blur-xl dark:border-white/12 dark:bg-[#12151f]/98 dark:shadow-[0_28px_72px_-16px_rgba(0,0,0,0.82)] ${
+            className={`absolute top-[calc(100%+8px)] z-50 w-full min-w-[300px] max-w-[min(420px,calc(100vw-2.5rem))] overflow-hidden rounded-2xl border border-neutral-200/95 bg-white/98 shadow-[0_24px_60px_-16px_rgba(14,16,21,0.28)] backdrop-blur-xl dark:border-white/12 dark:bg-[#06081a]/98 dark:shadow-[0_28px_72px_-16px_rgba(0,0,0,0.82)] ${
               align === 'right' ? 'right-0' : 'left-0'
             }`}
           >
             {/* Search Input */}
             <div className="border-b hairline-rule p-3">
               <div className="relative">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />
                 <input
                   ref={searchInputRef}
                   type="text"
@@ -198,7 +198,7 @@ export function PatternPicker({
                   onKeyDown={handleSearchKeyDown}
                   placeholder="Search 23 patterns..."
                   aria-label="Search patterns"
-                  className="w-full rounded-lg border hairline-rule bg-[var(--surface-canvas)] py-2 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20 dark:text-slate-100 dark:placeholder:text-slate-500"
+                  className="w-full rounded-lg border hairline-rule bg-[var(--surface-canvas)] py-2 pl-9 pr-3 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-[#8b73ff] focus:outline-none focus:ring-2 focus:ring-[#8b73ff]/20 dark:text-neutral-100 dark:placeholder:text-neutral-500"
                 />
               </div>
 
@@ -219,15 +219,15 @@ export function PatternPicker({
                       onClick={() => setCatFilter(cat)}
                       className={`relative z-10 rounded-md px-2.5 py-1 text-xs font-medium transition-colors duration-150 cursor-pointer whitespace-nowrap ${
                         isActive
-                          ? 'text-slate-950 dark:text-white'
-                          : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
+                          ? 'text-neutral-950 dark:text-white'
+                          : 'text-neutral-500 hover:text-neutral-800 dark:text-neutral-400 dark:hover:text-neutral-200'
                       }`}
                     >
                       {isActive && (
                         <motion.span
                           layoutId={`pickerCat-${generatedId}`}
                           transition={{ duration: 0.18, ease: PREMIUM_EASE }}
-                          className="absolute inset-0 -z-10 rounded-md bg-slate-950/[0.06] dark:bg-white/[0.1]"
+                          className="absolute inset-0 -z-10 rounded-md bg-neutral-950/[0.06] dark:bg-white/[0.1]"
                         />
                       )}
                       {cat}
@@ -240,7 +240,7 @@ export function PatternPicker({
             {/* Scrollable Pattern List */}
             <div ref={listRef} role="listbox" className="max-h-[300px] overflow-y-auto p-1.5">
               {filtered.length === 0 ? (
-                <p className="px-3 py-8 text-center text-sm text-slate-500 dark:text-slate-400">
+                <p className="px-3 py-8 text-center text-sm text-neutral-500 dark:text-neutral-400">
                   No patterns matched “{query}”.
                 </p>
               ) : (
@@ -259,32 +259,32 @@ export function PatternPicker({
                       onClick={() => handleChoose(pattern)}
                       className={`flex w-full items-start justify-between gap-3 rounded-xl px-3 py-2.5 text-left transition-colors duration-100 cursor-pointer ${
                         isCurrent
-                          ? 'bg-violet-500/[0.1] dark:bg-violet-400/[0.14]'
+                          ? 'bg-[#6d4aff]/[0.1] dark:bg-[#8b73ff]/[0.16]'
                           : isHighlighted
-                            ? 'bg-slate-100 dark:bg-white/[0.06]'
+                            ? 'bg-neutral-100 dark:bg-white/[0.06]'
                             : ''
                       }`}
                     >
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2">
                           <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${catStyles.dot}`} aria-hidden="true" />
-                          <span className="truncate font-display text-sm font-semibold text-slate-950 dark:text-white">
+                          <span className="truncate font-display text-sm font-semibold text-neutral-950 dark:text-white">
                             {pattern.name}
                           </span>
-                          <span className="shrink-0 text-[11px] text-slate-400 dark:text-slate-500">
+                          <span className="shrink-0 text-[11px] text-neutral-400 dark:text-neutral-500">
                             {pattern.category}
                           </span>
                         </div>
-                        <p className="mt-0.5 line-clamp-1 pl-3.5 text-xs text-slate-500 dark:text-slate-400">
+                        <p className="mt-0.5 line-clamp-1 pl-3.5 text-xs text-neutral-500 dark:text-neutral-400">
                           {pattern.oneLiner}
                         </p>
                       </div>
 
-                      <span className="mt-1 shrink-0 text-slate-400">
+                      <span className="mt-1 shrink-0 text-neutral-400">
                         {isCurrent ? (
-                          <Check className="h-4 w-4 text-violet-600 dark:text-violet-400" aria-hidden="true" />
+                          <Check className="h-4 w-4 text-[#5b3df5] dark:text-[#a796ff]" aria-hidden="true" />
                         ) : isOther ? (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-violet-600 dark:text-violet-400">
+                          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#5b3df5] dark:text-[#a796ff]">
                             <ArrowLeftRight className="h-3 w-3" aria-hidden="true" />
                             <span>Swap</span>
                           </span>

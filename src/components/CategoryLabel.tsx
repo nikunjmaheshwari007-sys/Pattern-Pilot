@@ -4,35 +4,35 @@ export function getCategoryColorClasses(category: PatternCategory | 'None' | str
   switch (category) {
     case 'Creational':
       return {
-        text: 'text-purple-700 dark:text-purple-300',
-        dot: 'bg-purple-600 dark:bg-purple-400',
-        border: 'border-purple-200 dark:border-purple-800/70',
-        softBg: 'bg-purple-50 dark:bg-purple-950/50',
-        bar: 'bg-gradient-to-r from-purple-600 to-violet-500',
+        text: 'text-[#5b3df5] dark:text-[#c4b5fd]',
+        dot: 'bg-[#6d4aff] dark:bg-[#8b73ff]',
+        border: 'border-[#8b73ff]/30 dark:border-[#8b73ff]/35',
+        softBg: 'bg-[#f3f0ff] dark:bg-[#6d4aff]/16',
+        bar: 'bg-[#6d4aff] dark:bg-[#8b73ff]',
       };
     case 'Structural':
       return {
-        text: 'text-blue-700 dark:text-blue-300',
-        dot: 'bg-blue-600 dark:bg-blue-400',
-        border: 'border-blue-200 dark:border-blue-800/70',
-        softBg: 'bg-blue-50 dark:bg-blue-950/50',
-        bar: 'bg-gradient-to-r from-blue-600 to-sky-500',
+        text: 'text-cyan-700 dark:text-cyan-300',
+        dot: 'bg-cyan-600 dark:bg-cyan-400',
+        border: 'border-cyan-300/75 dark:border-cyan-400/35',
+        softBg: 'bg-cyan-50 dark:bg-cyan-500/14',
+        bar: 'bg-cyan-600 dark:bg-cyan-400',
       };
     case 'Behavioral':
       return {
-        text: 'text-orange-700 dark:text-orange-300',
-        dot: 'bg-orange-600 dark:bg-orange-400',
-        border: 'border-orange-200 dark:border-orange-800/70',
-        softBg: 'bg-orange-50 dark:bg-orange-950/50',
-        bar: 'bg-gradient-to-r from-orange-500 to-amber-500',
+        text: 'text-amber-700 dark:text-amber-300',
+        dot: 'bg-amber-500 dark:bg-amber-400',
+        border: 'border-amber-300/75 dark:border-amber-400/35',
+        softBg: 'bg-amber-50 dark:bg-amber-500/14',
+        bar: 'bg-amber-500 dark:bg-amber-400',
       };
     default:
       return {
-        text: 'text-slate-600 dark:text-slate-400',
-        dot: 'bg-slate-400',
-        border: 'border-slate-200 dark:border-slate-700',
-        softBg: 'bg-slate-100 dark:bg-slate-800',
-        bar: 'bg-slate-400',
+        text: 'text-[#565872] dark:text-[#9c9eb8]',
+        dot: 'bg-[#8c90ad]',
+        border: 'border-black/10 dark:border-white/12',
+        softBg: 'bg-[#f0eff8] dark:bg-white/[0.05]',
+        bar: 'bg-[#8c90ad]',
       };
   }
 }
@@ -41,7 +41,7 @@ export function CategoryLabel({ category }: { category: PatternCategory | 'None'
   const styles = getCategoryColorClasses(category);
   return (
     <span className={`inline-flex items-center gap-1.5 text-xs font-semibold ${styles.text}`}>
-      <span className={`h-2 w-2 rounded-full ${styles.dot}`} aria-hidden="true" />
+      <span className={`h-1.5 w-1.5 rounded-full ${styles.dot}`} aria-hidden="true" />
       <span>{category}</span>
     </span>
   );
