@@ -71,8 +71,8 @@ export function Navbar({ currentPath, onNavigate, onOpenCommandPalette }: Navbar
     onNavigate(path);
   };
 
-  const setThemeMode = (target: 'light' | 'dark') => {
-    if (theme !== target) toggleTheme();
+  const setThemeMode = (target: 'light' | 'dark', e: React.MouseEvent<HTMLButtonElement>) => {
+    if (theme !== target) toggleTheme(e);
   };
 
   const displayName =
@@ -259,7 +259,7 @@ export function Navbar({ currentPath, onNavigate, onOpenCommandPalette }: Navbar
                     >
                       <button
                         type="button"
-                        onClick={() => setThemeMode('light')}
+                        onClick={(e) => setThemeMode('light', e)}
                         aria-pressed={theme === 'light'}
                         className={`relative flex h-7 items-center justify-center gap-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
                           theme === 'light'
@@ -279,7 +279,7 @@ export function Navbar({ currentPath, onNavigate, onOpenCommandPalette }: Navbar
                       </button>
                       <button
                         type="button"
-                        onClick={() => setThemeMode('dark')}
+                        onClick={(e) => setThemeMode('dark', e)}
                         aria-pressed={theme === 'dark'}
                         className={`relative flex h-7 items-center justify-center gap-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
                           theme === 'dark'

@@ -253,7 +253,7 @@ function LoginMenuButton({
   onToggle,
 }: {
   theme: 'light' | 'dark';
-  onToggle: () => void;
+  onToggle: (e: React.MouseEvent<HTMLButtonElement>) => void;
 }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -274,8 +274,8 @@ function LoginMenuButton({
     };
   }, [open]);
 
-  const setMode = (target: 'light' | 'dark') => {
-    if (theme !== target) onToggle();
+  const setMode = (target: 'light' | 'dark', e: React.MouseEvent<HTMLButtonElement>) => {
+    if (theme !== target) onToggle(e);
   };
 
   return (
@@ -310,7 +310,7 @@ function LoginMenuButton({
             >
               <button
                 type="button"
-                onClick={() => setMode('light')}
+                onClick={(e) => setMode('light', e)}
                 aria-pressed={theme === 'light'}
                 className={`flex h-8 items-center justify-center gap-1.5 rounded-md text-xs font-semibold transition-colors ${
                   theme === 'light'
@@ -323,7 +323,7 @@ function LoginMenuButton({
               </button>
               <button
                 type="button"
-                onClick={() => setMode('dark')}
+                onClick={(e) => setMode('dark', e)}
                 aria-pressed={theme === 'dark'}
                 className={`flex h-8 items-center justify-center gap-1.5 rounded-md text-xs font-semibold transition-colors ${
                   theme === 'dark'

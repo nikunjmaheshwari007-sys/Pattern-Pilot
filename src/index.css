@@ -56,6 +56,61 @@
   }
 }
 
+/* Signature instant-start radial light/dark View Transition */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 2;
+}
+
+html[data-theme-switching='true'] *,
+html[data-theme-switching='true'] *::before,
+html[data-theme-switching='true'] *::after {
+  transition-duration: 0s !important;
+  transition-delay: 0s !important;
+}
+
+.theme-iris-ring {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+  border-radius: 9999px;
+  border-width: 1.5px;
+  border-style: solid;
+  will-change: transform, opacity;
+  box-shadow: 0 0 24px -4px rgba(139, 115, 255, 0.35);
+}
+
+/* Crisp fallback for browsers without View Transitions API */
+html[data-theme-transitioning] body,
+html[data-theme-transitioning] header,
+html[data-theme-transitioning] main,
+html[data-theme-transitioning] footer,
+html[data-theme-transitioning] section,
+html[data-theme-transitioning] article,
+html[data-theme-transitioning] div,
+html[data-theme-transitioning] button,
+html[data-theme-transitioning] a,
+html[data-theme-transitioning] p,
+html[data-theme-transitioning] h1,
+html[data-theme-transitioning] h2,
+html[data-theme-transitioning] h3,
+html[data-theme-transitioning] span,
+html[data-theme-transitioning] svg {
+  transition-property: background-color, border-color, color, fill, stroke !important;
+  transition-duration: 240ms !important;
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1) !important;
+  transition-delay: 0s !important;
+}
+
 /* Precision architectural grid texture */
 .bg-drafting-grid {
   background-image:

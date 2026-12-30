@@ -42,8 +42,8 @@ export function Footer({ onNavigate }: FooterProps) {
     onNavigate(path);
   };
 
-  const setThemeMode = (target: 'light' | 'dark') => {
-    if (theme !== target) toggleTheme();
+  const setThemeMode = (target: 'light' | 'dark', e: React.MouseEvent<HTMLButtonElement>) => {
+    if (theme !== target) toggleTheme(e);
   };
 
   return (
@@ -134,7 +134,7 @@ export function Footer({ onNavigate }: FooterProps) {
           >
             <button
               type="button"
-              onClick={() => setThemeMode('light')}
+              onClick={(e) => setThemeMode('light', e)}
               aria-label="Light mode"
               aria-pressed={theme === 'light'}
               className={`flex h-7 w-7 items-center justify-center rounded-full transition-colors cursor-pointer ${
@@ -147,7 +147,7 @@ export function Footer({ onNavigate }: FooterProps) {
             </button>
             <button
               type="button"
-              onClick={() => setThemeMode('dark')}
+              onClick={(e) => setThemeMode('dark', e)}
               aria-label="Dark mode"
               aria-pressed={theme === 'dark'}
               className={`flex h-7 w-7 items-center justify-center rounded-full transition-colors cursor-pointer ${

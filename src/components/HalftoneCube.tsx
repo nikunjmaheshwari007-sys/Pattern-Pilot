@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { useTheme } from '../context/ThemeContext';
 
 /**
@@ -11,7 +11,7 @@ export function HalftoneCube({ className = '' }: { className?: string }) {
   const { theme } = useTheme();
   const isDark = theme === 'dark';
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -263,7 +263,7 @@ export function HalftoneCube({ className = '' }: { className?: string }) {
     window.addEventListener('resize', resize);
     window.addEventListener('pointermove', onMove, { passive: true });
     document.addEventListener('pointerleave', onLeave);
-    rafId = requestAnimationFrame(render);
+    render(performance.now());
 
     return () => {
       cancelAnimationFrame(rafId);

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { useTheme } from '../context/ThemeContext';
 
 interface FluidIrisCanvasProps {
@@ -82,7 +82,7 @@ export function FluidIrisCanvas({ variant = 'hero', className = '' }: FluidIrisC
   const { theme } = useTheme();
   const isDark = theme === 'dark';
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d', { alpha: true });
@@ -345,7 +345,7 @@ export function FluidIrisCanvas({ variant = 'hero', className = '' }: FluidIrisC
       parent.addEventListener('pointerleave', onPointerLeave, { passive: true });
     }
     window.addEventListener('resize', resize);
-    rafId = requestAnimationFrame(drawFrame);
+    drawFrame(performance.now());
 
     return () => {
       cancelAnimationFrame(rafId);
