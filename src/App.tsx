@@ -37,6 +37,15 @@ function AppShell() {
   }, []);
 
   useEffect(() => {
+    const normalized = normalizePath(window.location.pathname);
+    if (normalized === '/' && window.location.pathname !== '/') {
+      window.history.replaceState({}, '', '/');
+      setCurrentPath('/');
+      setRouteSearch('');
+    }
+  }, []);
+
+  useEffect(() => {
     const onPopState = () => {
       setCurrentPath(normalizePath(window.location.pathname));
       setRouteSearch(window.location.search);

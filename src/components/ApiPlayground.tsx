@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Check, Copy, Eye, EyeOff, KeyRound, Play, RotateCcw } from 'lucide-react';
 import { CustomSelect, type CustomSelectOption } from './CustomSelect';
@@ -82,11 +82,15 @@ export function ApiPlayground({ endpoints }: ApiPlaygroundProps) {
 
   const active = endpoints.find((e) => e.id === selectedId) || endpoints[0];
 
-  const options: CustomSelectOption<string>[] = endpoints.map((ep) => ({
-    value: ep.id,
-    label: `${ep.method} ${ep.path}`,
-    description: ep.authRequired ? 'API key required' : 'Public endpoint',
-  }));
+  const options: CustomSelectOption<string>[] = useMemo(
+    () =>
+      endpoints.map((ep) => ({
+        value: ep.id,
+        label: `${ep.method} ${ep.path}`,
+        description: ep.authRequired ? 'API key required' : 'Public endpoint',
+      })),
+    [endpoints]
+  );
 
   const handleSelectEndpoint = (nextId: string) => {
     const next = endpoints.find((e) => e.id === nextId);
@@ -202,16 +206,8 @@ export function ApiPlayground({ endpoints }: ApiPlaygroundProps) {
       className="scroll-mt-24 overflow-hidden rounded-2xl border border-black/[0.09] bg-[var(--surface-elevated)] shadow-[0_18px_48px_-32px_rgba(12,14,31,0.2)] dark:border-white/[0.12] dark:shadow-[0_24px_64px_-32px_rgba(109,74,255,0.28)]"
     >
       {/* Header Band */}
-      <div className="relative overflow-hidden border-b border-black/[0.07] bg-[var(--surface-subtle)]/70 px-6 py-5 sm:px-7 dark:border-white/[0.09] dark:bg-[#0b1029]/90">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-20 left-1/4 h-48 w-96 rounded-full bg-[#6d4aff]/14 blur-3xl dark:bg-[#6d4aff]/24"
-        />
-        <div
-          aria-hidden="true"
-          className="bg-drafting-grid pointer-events-none absolute inset-0 opacity-30 [mask-image:linear-gradient(to_left,black_10%,transparent_75%)]"
-        />
-        <div className="relative flex flex-wrap items-end justify-between gap-4">
+      <div className="border-b hairline-rule bg-[var(--surface-subtle)]/70 px-6 py-5 sm:px-7 dark:bg-[#090d22]/90">
+        <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="text-xs font-semibold tracking-wide text-[#5b3df5] dark:text-[#b7a9ff]">
               Interactive runner
@@ -233,27 +229,24 @@ export function ApiPlayground({ endpoints }: ApiPlaygroundProps) {
               type="button"
               disabled={sending}
               onClick={() => runQuickPreset('health')}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300/60 bg-emerald-50/70 px-2.5 py-1.5 text-xs font-medium text-emerald-800 transition-colors hover:border-emerald-400 hover:bg-emerald-100/80 disabled:opacity-50 cursor-pointer whitespace-nowrap dark:border-emerald-400/25 dark:bg-emerald-500/10 dark:text-emerald-200 dark:hover:border-emerald-400/50 dark:hover:bg-emerald-500/18"
+              className="inline-flex items-center rounded-lg border border-emerald-300/60 bg-emerald-50/70 px-2.5 py-1.5 text-xs font-medium text-emerald-800 transition-colors hover:border-emerald-400 hover:bg-emerald-100/80 disabled:opacity-50 cursor-pointer whitespace-nowrap dark:border-emerald-400/25 dark:bg-emerald-500/10 dark:text-emerald-200 dark:hover:border-emerald-400/50 dark:hover:bg-emerald-500/18"
             >
-              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400" />
               Try 200 health
             </button>
             <button
               type="button"
               disabled={sending}
               onClick={() => runQuickPreset('401')}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300/70 bg-amber-50/70 px-2.5 py-1.5 text-xs font-medium text-amber-800 transition-colors hover:border-amber-400 hover:bg-amber-100/80 disabled:opacity-50 cursor-pointer whitespace-nowrap dark:border-amber-400/25 dark:bg-amber-500/10 dark:text-amber-200 dark:hover:border-amber-400/50 dark:hover:bg-amber-500/18"
+              className="inline-flex items-center rounded-lg border border-amber-300/70 bg-amber-50/70 px-2.5 py-1.5 text-xs font-medium text-amber-800 transition-colors hover:border-amber-400 hover:bg-amber-100/80 disabled:opacity-50 cursor-pointer whitespace-nowrap dark:border-amber-400/25 dark:bg-amber-500/10 dark:text-amber-200 dark:hover:border-amber-400/50 dark:hover:bg-amber-500/18"
             >
-              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-500 dark:bg-amber-400" />
               Try 401
             </button>
             <button
               type="button"
               disabled={sending}
               onClick={() => runQuickPreset('403')}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-rose-300/70 bg-rose-50/70 px-2.5 py-1.5 text-xs font-medium text-rose-800 transition-colors hover:border-rose-400 hover:bg-rose-100/80 disabled:opacity-50 cursor-pointer whitespace-nowrap dark:border-rose-400/25 dark:bg-rose-500/10 dark:text-rose-200 dark:hover:border-rose-400/50 dark:hover:bg-rose-500/18"
+              className="inline-flex items-center rounded-lg border border-rose-300/70 bg-rose-50/70 px-2.5 py-1.5 text-xs font-medium text-rose-800 transition-colors hover:border-rose-400 hover:bg-rose-100/80 disabled:opacity-50 cursor-pointer whitespace-nowrap dark:border-rose-400/25 dark:bg-rose-500/10 dark:text-rose-200 dark:hover:border-rose-400/50 dark:hover:bg-rose-500/18"
             >
-              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-rose-500 dark:bg-rose-400" />
               Try 403
             </button>
           </div>

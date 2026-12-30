@@ -8,12 +8,12 @@ import {
   Clock,
   Code2,
   Home,
+  Layers,
   Lightbulb,
   LogIn,
   LogOut,
   Moon,
   Search,
-  Sparkles,
   Sun,
   Wrench,
 } from 'lucide-react';
@@ -59,7 +59,7 @@ export function CommandPalette({ open, onClose, onNavigate }: CommandPaletteProp
       { id: 'nav-identify', group: 'Navigation', label: 'Pattern Lab — Identify pattern', subtitle: 'Paste code to detect its pattern', icon: Code2, action: go('/app?tab=identify') },
       { id: 'nav-recommend', group: 'Navigation', label: 'Pattern Lab — Recommend pattern', subtitle: 'Describe a problem in plain English', icon: Lightbulb, action: go('/app?tab=recommend') },
       { id: 'nav-messy', group: 'Navigation', label: 'Pattern Lab — Messy code & Refactor', subtitle: 'Spot anti-patterns and rewrite cleanly', icon: Wrench, action: go('/app?tab=antipatterns') },
-      { id: 'nav-patterns', group: 'Navigation', label: 'All 23 Design Patterns', subtitle: 'Browse Creational, Structural, Behavioral', icon: Sparkles, action: go('/patterns') },
+      { id: 'nav-patterns', group: 'Navigation', label: 'All 23 Design Patterns', subtitle: 'Browse Creational, Structural, Behavioral', icon: Layers, action: go('/patterns') },
       { id: 'nav-docs', group: 'Navigation', label: 'API Docs', subtitle: 'REST endpoints, auth, OpenAPI spec', icon: BookOpen, action: go('/docs') },
     ];
 
@@ -131,7 +131,7 @@ export function CommandPalette({ open, onClose, onNavigate }: CommandPaletteProp
       label: p.name,
       subtitle: `${p.category} · ${p.oneLiner}`,
       keywords: `${p.category} ${p.analogy} ${p.summary}`,
-      icon: Sparkles,
+      icon: Layers,
       dotClass: getCategoryColorClasses(p.category).dot,
       action: go(`/patterns?pattern=${p.id}`),
     }));

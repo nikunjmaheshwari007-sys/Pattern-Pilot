@@ -7,7 +7,6 @@ import {
   Check,
   LayoutGrid,
   Layers,
-  Sparkles,
 } from 'lucide-react';
 import {
   PATTERN_COMPARISONS,
@@ -283,7 +282,7 @@ function InteractiveSchematic({
         <line x1="236" y1="36" x2="268" y2="36" className={strokeAlt} strokeWidth="1.25" strokeDasharray="3 2" />
         <path d="M264 32.5 L269 36 L264 39.5" fill="none" className={strokeAlt} strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" />
         <rect x="272" y="22" width="44" height="28" rx="4" className={`${fillAlt} ${strokeAlt}`} strokeWidth="1.25" />
-        <rect x="279" y="28" width="16" height="3.5" rx="1.5" className="fill-blue-500/45" />
+        <rect x="279" y="28" width="16" height="3.5" rx="1.5" className="fill-amber-500/45 dark:fill-amber-400/45" />
         <rect x="279" y="34.5" width="28" height="2.5" rx="1.25" className="fill-neutral-400/45" />
         <rect x="279" y="40" width="22" height="2.5" rx="1.25" className="fill-neutral-400/45" />
       </g>
@@ -543,7 +542,7 @@ function ComparisonSheet({
                     onClick={() => onTryInWorkbench(pickedColumn.name)}
                     className="inline-flex items-center gap-1.5 rounded-lg border hairline-rule px-3.5 py-2 text-xs font-semibold text-neutral-700 transition-colors hover:border-[#6d4aff]/60 hover:text-[#5b3df5] cursor-pointer whitespace-nowrap dark:text-neutral-200 dark:hover:border-[#6d4aff]/55 dark:hover:text-[#dcd5ff]"
                   >
-                    <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Open in Pattern Lab</span>
                   </button>
                 )}
@@ -813,10 +812,10 @@ export function PatternComparisons({
         ) : (
           <motion.div
             key={activeGroup.id}
-            initial={{ opacity: 0, y: 12, filter: 'blur(2px)' }}
-            animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-            exit={{ opacity: 0, y: -8, filter: 'blur(2px)' }}
-            transition={{ duration: 0.24, ease: PREMIUM_EASE }}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.2, ease: PREMIUM_EASE }}
           >
             <ComparisonSheet
               group={activeGroup}

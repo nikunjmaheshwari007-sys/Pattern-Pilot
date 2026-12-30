@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Clock, Code2, Lightbulb, Sparkles, Trash2, Wrench, X, LogIn } from 'lucide-react';
+import { Clock, Code2, Lightbulb, ShieldAlert, Trash2, Wrench, X, LogIn } from 'lucide-react';
 import type { AnalysisKind, AnalysisRecord } from '../lib/userData';
 import { CategoryLabel } from './CategoryLabel';
 import { PREMIUM_EASE } from './MotionPrimitives';
@@ -25,7 +25,7 @@ const KIND_META: Record<
 > = {
   identify: { label: 'Identify', icon: Code2 },
   recommend: { label: 'Recommend', icon: Lightbulb },
-  antipatterns: { label: 'Anti-patterns', icon: Sparkles },
+  antipatterns: { label: 'Anti-patterns', icon: ShieldAlert },
   refactor: { label: 'Refactor', icon: Wrench },
 };
 
@@ -180,7 +180,7 @@ export function HistoryDrawer({
                       {[1, 2, 3].map((n) => (
                         <div
                           key={n}
-                          className="h-24 animate-pulse rounded-xl bg-[var(--surface-subtle)]"
+                          className="ev-shimmer h-24 rounded-xl border hairline-rule"
                         />
                       ))}
                     </div>

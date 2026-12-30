@@ -86,7 +86,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
       <section ref={heroRef} className="mx-auto max-w-[1280px] px-3 pt-2 sm:px-5 sm:pt-3">
         <motion.div
           style={{ scale: heroCardScale, y: heroCardY }}
-          className="relative overflow-hidden rounded-[24px] bg-[#f8f6ff] text-[#0c0e1f] ring-1 ring-inset ring-[#6d4aff]/14 shadow-[0_32px_90px_-38px_rgba(91,61,245,0.28)] sm:rounded-[28px] dark:bg-[#020416] dark:text-white dark:ring-white/[0.13] dark:shadow-[0_38px_120px_-44px_rgba(109,74,255,0.44)] will-change-transform"
+          className="relative overflow-hidden rounded-[24px] bg-[#f8f6ff] text-[#0c0e1f] ring-1 ring-inset ring-black/[0.08] shadow-[0_24px_60px_-34px_rgba(12,14,31,0.16)] sm:rounded-[28px] dark:bg-[#020416] dark:text-white dark:ring-white/[0.11] dark:shadow-[0_28px_72px_-36px_rgba(0,0,0,0.68)] will-change-transform"
         >
           {/* Real-time pointer-reactive fluid iris aurora canvas */}
           <FluidIrisCanvas variant="hero" />
@@ -111,7 +111,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
                 <span className="block">
                   <MaskedWord
                     delay={0.14}
-                    className="bg-gradient-to-r from-[#4f2de8] via-[#7c5cff] to-[#9333ea] bg-clip-text text-transparent dark:from-[#d6cbff] dark:via-[#a796ff] dark:to-[#c8bcff]"
+                    className="text-[#4f32e6] dark:text-[#b4a4ff]"
                   >
                     design pattern,
                   </MaskedWord>
@@ -128,7 +128,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
                   whileTap={{ scale: 0.97 }}
                   transition={{ type: 'spring', stiffness: 420, damping: 24 }}
                   onClick={() => onNavigate('/app')}
-                  className="group inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#0c0e1f] px-6 text-[14px] font-semibold text-white shadow-[0_14px_34px_-10px_rgba(91,61,245,0.45)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5b3df5] focus-visible:ring-offset-2 focus-visible:ring-offset-[#f8f6ff] dark:bg-white dark:text-[#06081a] dark:shadow-[0_12px_32px_-8px_rgba(255,255,255,0.5)] dark:focus-visible:ring-white dark:focus-visible:ring-offset-[#1a1448]"
+                  className="group inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#0c0e1f] px-6 text-[14px] font-semibold text-white shadow-[0_10px_24px_-10px_rgba(12,14,31,0.38)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5b3df5] focus-visible:ring-offset-2 focus-visible:ring-offset-[#f8f6ff] dark:bg-white dark:text-[#06081a] dark:shadow-[0_8px_22px_-10px_rgba(0,0,0,0.55)] dark:focus-visible:ring-white dark:focus-visible:ring-offset-[#1a1448]"
                 >
                   <span>Open Pattern Lab</span>
                   <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
@@ -170,7 +170,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
           viewport={{ once: true, amount: 0.25 }}
           transition={{ duration: 0.75, ease: PREMIUM_EASE }}
           style={{ originX: 0 }}
-          className="mb-14 h-px w-full bg-gradient-to-r from-[#8b73ff]/55 via-black/10 to-transparent dark:via-white/10"
+          className="mb-14 h-px w-full bg-[var(--rule-hairline)]"
         />
 
         <Reveal className="max-w-2xl">
@@ -212,9 +212,9 @@ export function HomePage({ onNavigate }: HomePageProps) {
                 viewport={{ once: true, amount: 0.3 }}
                 transition={{ delay: idx * 0.08, duration: 0.7, ease: PREMIUM_EASE }}
                 style={{ originX: 0 }}
-                className="mb-5 h-px w-full bg-gradient-to-r from-[#8b73ff]/60 via-black/10 to-transparent dark:via-white/12"
+                className="mb-5 h-px w-full bg-[var(--rule-hairline)]"
               />
-              <span className="font-mono text-[12px] font-medium text-[#6d4aff] dark:text-[#a796ff]">
+              <span className="font-mono text-[12px] font-medium tabular-nums text-[#5b3df5] dark:text-[#a796ff]">
                 {step.num}
               </span>
               <h3 className="mt-2 font-display text-[18px] font-semibold tracking-[-0.02em] text-[#0c0e1f] dark:text-white">
@@ -251,7 +251,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
                   className="group flex w-full items-center justify-between gap-4 px-3 py-6 text-left transition-colors duration-200 hover:bg-[#5b3df5]/[0.04] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8b73ff] sm:px-4 dark:hover:bg-white/[0.03]"
                 >
                   <div className="flex items-start gap-5">
-                    <span className="mt-1 font-mono text-[11.5px] text-[#7f829c] transition-colors group-hover:text-[#6d4aff] dark:group-hover:text-[#a796ff]">
+                    <span className="mt-1 font-mono text-[11.5px] tabular-nums text-[#7f829c] transition-colors group-hover:text-[#5b3df5] dark:group-hover:text-[#a796ff]">
                       {item.num}
                     </span>
                     <div>

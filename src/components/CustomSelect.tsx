@@ -46,10 +46,15 @@ export function CustomSelect<T extends string = string>({
 
   const selectedOption = options.find((opt) => opt.value === value);
 
+  const optionsRef = useRef(options);
+  optionsRef.current = options;
+  const valueRef = useRef(value);
+  valueRef.current = value;
+
   useEffect(() => {
     if (!open) return;
 
-    const currentIdx = options.findIndex((opt) => opt.value === value);
+    const currentIdx = optionsRef.current.findIndex((opt) => opt.value === valueRef.current);
     setActiveIndex(currentIdx >= 0 ? currentIdx : 0);
 
     const onPointerDown = (e: MouseEvent) => {
@@ -80,7 +85,7 @@ export function CustomSelect<T extends string = string>({
       document.removeEventListener('keydown', onKeyDown);
       containerEl?.removeEventListener('focusout', onFocusOut);
     };
-  }, [open, options, value]);
+  }, [open]);
 
   const handleSelect = (nextValue: T) => {
     onChange(nextValue);

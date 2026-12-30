@@ -6,9 +6,11 @@ import {
   CheckCircle2,
   Clock,
   Code2,
+  Compass,
   FileCode2,
   Info,
-  Sparkles,
+  ScanSearch,
+  ShieldAlert,
   ArrowRight,
 } from 'lucide-react';
 import { ALLOWED_LANGUAGES, DESIGN_PATTERNS, type SupportedLanguage } from '../../shared/patterns';
@@ -360,9 +362,10 @@ export function TryItPage({ search = '', onNavigate, onReplaceSearch }: TryItPag
       setIdentifyCode(record.inputText);
       setIdentifyLang(record.language);
       setIdentifyError(null);
+      setIdentifyErrorCode(null);
       setIdentifyResult({
         pattern: record.resultPattern || record.title,
-        category: record.resultCategory || 'Behavioral',
+        category: record.resultCategory || 'None',
         confidence: record.confidence ?? 0,
         summary: record.resultSummary,
         why: record.why || '',
@@ -374,6 +377,7 @@ export function TryItPage({ search = '', onNavigate, onReplaceSearch }: TryItPag
       setProblemText(record.inputText);
       setRecommendLang(record.language);
       setRecommendError(null);
+      setRecommendErrorCode(null);
       setRecommendResult({
         recommendations: record.recommendations || [],
         beginnerTip: record.beginnerTip,
@@ -384,6 +388,7 @@ export function TryItPage({ search = '', onNavigate, onReplaceSearch }: TryItPag
       setMessyCode(record.inputText);
       setMessyLang(record.language);
       setMessyError(null);
+      setMessyErrorCode(null);
       setRefactorResult(null);
       setMessyResult({
         summary: record.resultSummary,
@@ -396,6 +401,7 @@ export function TryItPage({ search = '', onNavigate, onReplaceSearch }: TryItPag
       setMessyCode(record.inputText);
       setMessyLang(record.language);
       setMessyError(null);
+      setMessyErrorCode(null);
       setMessyResult({
         summary: record.resultSummary,
         issues: record.issues || [],
@@ -695,7 +701,7 @@ export function TryItPage({ search = '', onNavigate, onReplaceSearch }: TryItPag
                   <motion.span
                     layoutId="pattern-lab-tab-underline"
                     transition={{ type: 'spring', stiffness: 460, damping: 36 }}
-                    className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-gradient-to-r from-[#5b3df5] via-[#8b73ff] to-[#c8bcff]"
+                    className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-[#5b3df5] dark:bg-[#a796ff]"
                   />
                 )}
               </button>
@@ -782,7 +788,7 @@ export function TryItPage({ search = '', onNavigate, onReplaceSearch }: TryItPag
                       onClick={runIdentify}
                       className="ev-btn-primary inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8b73ff]"
                     >
-                      <Sparkles className="h-4 w-4" />
+                      <ScanSearch className="h-4 w-4" />
                       <span>{identifyLoading ? 'Analyzing...' : 'Analyze code'}</span>
                     </button>
                   </div>
@@ -999,7 +1005,7 @@ export function TryItPage({ search = '', onNavigate, onReplaceSearch }: TryItPag
                       onClick={runRecommend}
                       className="ev-btn-primary inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8b73ff]"
                     >
-                      <Sparkles className="h-4 w-4" />
+                      <Compass className="h-4 w-4" />
                       <span>{recommendLoading ? 'Searching patterns...' : 'Find best pattern'}</span>
                     </button>
                   </div>
@@ -1210,7 +1216,7 @@ export function TryItPage({ search = '', onNavigate, onReplaceSearch }: TryItPag
                       onClick={runAntiPatterns}
                       className="ev-btn-primary inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8b73ff]"
                     >
-                      <Sparkles className="h-4 w-4" />
+                      <ShieldAlert className="h-4 w-4" />
                       <span>{messyLoading ? 'Checking code...' : 'Spot bad habits'}</span>
                     </button>
                   </div>

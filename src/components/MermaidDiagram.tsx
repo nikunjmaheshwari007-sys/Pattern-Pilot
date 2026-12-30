@@ -54,8 +54,10 @@ export function MermaidDiagram({ chart, title = 'Pattern structure diagram' }: M
       return;
     }
 
+    let activeRenderId = '';
     (async () => {
       const renderId = `${safeId}-${Date.now()}`;
+      activeRenderId = renderId;
       try {
         const mermaidModule = await import('mermaid');
         const mermaid = mermaidModule.default;
@@ -63,19 +65,22 @@ export function MermaidDiagram({ chart, title = 'Pattern structure diagram' }: M
           startOnLoad: false,
           securityLevel: 'strict',
           theme: theme === 'dark' ? 'dark' : 'default',
-          fontFamily: '"Inter", system-ui, sans-serif',
+          fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif',
         });
 
         const { svg: rendered } = await mermaid.render(renderId, cleaned);
+        if (cancelled) {
+          document.getElementById(`d${renderId}`)?.remove();
+          document.getElementById(renderId)?.remove();
+          return;
+        }
         const sanitized = DOMPurify.sanitize(rendered, {
           USE_PROFILES: { svg: true, svgFilters: true },
           ADD_TAGS: ['foreignObject'],
           FORBID_TAGS: ['script', 'iframe', 'object', 'embed'],
         });
-        if (!cancelled) {
-          setSvg(sanitized);
-          setZoom(1);
-        }
+        setSvg(sanitized);
+        setZoom(1);
       } catch {
         document.getElementById(`d${renderId}`)?.remove();
         document.getElementById(renderId)?.remove();
@@ -87,6 +92,10 @@ export function MermaidDiagram({ chart, title = 'Pattern structure diagram' }: M
 
     return () => {
       cancelled = true;
+      if (activeRenderId) {
+        document.getElementById(`d${activeRenderId}`)?.remove();
+        document.getElementById(activeRenderId)?.remove();
+      }
     };
   }, [chart, theme, safeId]);
 

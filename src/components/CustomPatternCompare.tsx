@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowLeftRight, ArrowUpRight, Sparkles } from 'lucide-react';
+import { ArrowLeftRight, ArrowUpRight } from 'lucide-react';
 import {
   ALLOWED_LANGUAGES,
   CATEGORY_META,
@@ -242,10 +242,10 @@ export function CustomPatternCompare({
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
           key={`${patternA.id}-vs-${patternB.id}`}
-          initial={{ opacity: 0, y: 10, filter: 'blur(2px)' }}
-          animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-          exit={{ opacity: 0, y: -6, filter: 'blur(2px)' }}
-          transition={{ duration: 0.22, ease: PREMIUM_EASE }}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -6 }}
+          transition={{ duration: 0.2, ease: PREMIUM_EASE }}
         >
           {/* Column Headers */}
           <div className="grid border-b hairline-rule md:grid-cols-[148px_minmax(0,1fr)_minmax(0,1fr)]">
@@ -285,7 +285,7 @@ export function CustomPatternCompare({
                       onClick={() => onTryInWorkbench(pat.name)}
                       className="mt-1 inline-flex shrink-0 items-center gap-1 rounded-lg border hairline-rule px-2.5 py-1.5 text-xs font-medium text-neutral-600 transition-colors hover:border-[#6d4aff]/60 hover:text-[#5b3df5] cursor-pointer whitespace-nowrap dark:text-neutral-300 dark:hover:border-[#6d4aff]/55 dark:hover:text-[#dcd5ff]"
                     >
-                      <Sparkles className="h-3 w-3" aria-hidden="true" />
+                      <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
                       <span>Try</span>
                     </button>
                   )}

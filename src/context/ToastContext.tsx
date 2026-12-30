@@ -58,7 +58,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
                 toast.variant === 'error'
                   ? 'border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-900 dark:bg-rose-950 dark:text-rose-200'
                   : toast.variant === 'info'
-                    ? 'border-[#d8d0ff] bg-[#f2efff] text-[#392796] dark:border-blue-900 dark:bg-blue-950 dark:text-[#dcd5ff]'
+                    ? 'border-[#d8d0ff] bg-[#f2efff] text-[#392796] dark:border-[#8b73ff]/35 dark:bg-[#120e2e] dark:text-[#dcd5ff]'
                     : 'border-neutral-200 bg-white text-neutral-900 dark:border-white/[0.12] dark:bg-[#0c102d]/95 dark:text-[#eef0ff]'
               }`}
             >

@@ -481,7 +481,7 @@ export function PatternFamilyCards({ onNavigate }: { onNavigate: (path: string) 
                 layoutId="family-active-aura"
                 aria-hidden="true"
                 transition={{ type: 'spring', stiffness: 260, damping: 28, mass: 0.9 }}
-                className="pointer-events-none absolute -inset-2.5 -z-10 rounded-[28px] blur-2xl"
+                className="pointer-events-none absolute -inset-1.5 -z-10 rounded-[26px] opacity-70 blur-xl"
                 style={{ background: isDark ? family.outerHalo : family.outerHaloLight }}
               />
             )}

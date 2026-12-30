@@ -237,10 +237,15 @@ console.log(data);`;
   if (endpoint.method === 'GET') {
     return `import requests\n\nres = requests.get("${url}")\nprint(res.json())`;
   }
-  const pyBody = (endpoint.bodyExample || '{}')
-    .replace(/\btrue\b/g, 'True')
-    .replace(/\bfalse\b/g, 'False')
-    .replace(/\bnull\b/g, 'None');
+  const pyBody = (endpoint.bodyExample || '{}').replace(
+    /"(?:\\.|[^"\\])*"|\b(true|false|null)\b/g,
+    (match, literal?: string) => {
+      if (!literal) return match;
+      if (literal === 'true') return 'True';
+      if (literal === 'false') return 'False';
+      return 'None';
+    }
+  );
   return `import requests
 
 res = requests.post(

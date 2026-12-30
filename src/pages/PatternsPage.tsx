@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Search, X, CheckCircle2, ArrowUpRight, Bookmark, Sparkles, SlidersHorizontal } from 'lucide-react';
+import { Search, X, CheckCircle2, ArrowUpRight, Bookmark, SlidersHorizontal } from 'lucide-react';
 import {
   DESIGN_PATTERNS,
   type DesignPattern,
@@ -640,8 +640,17 @@ export function PatternsPage({ search = '', onNavigate, onReplaceSearch }: Patte
                 onClick={() => {
                   setQuery('');
                   setFilter('All');
+                  if (typeof window !== 'undefined') {
+                    const params = new URLSearchParams(window.location.search);
+                    params.delete('category');
+                    params.delete('saved');
+                    const nextStr = params.toString();
+                    const nextSearch = nextStr ? `?${nextStr}` : '';
+                    if (onReplaceSearch) onReplaceSearch(nextSearch);
+                    else window.history.replaceState({}, '', `/patterns${nextSearch}`);
+                  }
                 }}
-                className="mt-4 inline-flex items-center gap-1.5 rounded-lg border hairline-rule bg-[var(--surface-subtle)] px-3.5 py-2 text-xs font-semibold text-[#5b3df5] transition-colors hover:border-[#9e8aff]/70 dark:text-[#c8bcff] dark:hover:border-[#8b73ff]/60"
+                className="mt-4 inline-flex items-center gap-1.5 rounded-lg border hairline-rule bg-[var(--surface-subtle)] px-3.5 py-2 text-xs font-semibold text-[#5b3df5] transition-colors hover:border-[#9e8aff]/70 cursor-pointer dark:text-[#c8bcff] dark:hover:border-[#8b73ff]/60"
               >
                 Show all 23 patterns
               </button>
@@ -679,7 +688,7 @@ export function PatternsPage({ search = '', onNavigate, onReplaceSearch }: Patte
                               <span>{pattern.name}</span>
                               {bookmarkedIds.has(pattern.id) && (
                                 <Bookmark
-                                  className="h-3.5 w-3.5 shrink-0 fill-blue-600 text-[#5b3df5] dark:fill-blue-400 dark:text-[#a796ff]"
+                                  className="h-3.5 w-3.5 shrink-0 fill-[#5b3df5] text-[#5b3df5] dark:fill-[#a796ff] dark:text-[#a796ff]"
                                   aria-label="Saved"
                                 />
                               )}
@@ -837,7 +846,7 @@ export function PatternsPage({ search = '', onNavigate, onReplaceSearch }: Patte
                           }}
                           className="ev-btn-primary inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2.5 text-xs font-medium cursor-pointer"
                         >
-                          <Sparkles className="h-3.5 w-3.5" />
+                          <ArrowUpRight className="h-3.5 w-3.5" />
                           <span>Open in Pattern Lab</span>
                         </button>
                       </div>

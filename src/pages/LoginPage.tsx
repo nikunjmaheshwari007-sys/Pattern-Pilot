@@ -205,7 +205,7 @@ function FamilyGlyphs() {
       <motion.div
         whileHover={{ y: -2 }}
         transition={{ type: 'spring', stiffness: 420, damping: 24 }}
-        className="text-emerald-600/80 dark:text-emerald-400/80"
+        className="text-[#6d4aff]/85 dark:text-[#b7a9ff]/85"
       >
         <svg width="20" height="20" viewBox="0 0 28 28" fill="none" stroke="currentColor" strokeWidth="1.75">
           <rect x="3" y="13" width="9" height="9" rx="2" />
@@ -219,7 +219,7 @@ function FamilyGlyphs() {
       <motion.div
         whileHover={{ y: -2 }}
         transition={{ type: 'spring', stiffness: 420, damping: 24 }}
-        className="text-blue-600/75 dark:text-blue-400/80"
+        className="text-cyan-600/85 dark:text-cyan-300/85"
       >
         <svg width="20" height="20" viewBox="0 0 28 28" fill="none" stroke="currentColor" strokeWidth="1.75">
           <circle cx="7" cy="8" r="3.5" />
@@ -234,7 +234,7 @@ function FamilyGlyphs() {
       <motion.div
         whileHover={{ y: -2 }}
         transition={{ type: 'spring', stiffness: 420, damping: 24 }}
-        className="text-amber-600/75 dark:text-amber-400/80"
+        className="text-amber-600/85 dark:text-amber-300/85"
       >
         <svg width="20" height="20" viewBox="0 0 28 28" fill="none" stroke="currentColor" strokeWidth="1.75">
           <circle cx="6" cy="14" r="3" />
