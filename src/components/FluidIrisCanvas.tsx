@@ -21,54 +21,54 @@ interface BlobNode {
 
 const VARIANT_BLOBS_DARK: Record<NonNullable<FluidIrisCanvasProps['variant']>, BlobNode[]> = {
   hero: [
-    // Deep luminous white-lavender core rising from bottom horizon
-    { baseX: 0.5, baseY: 1.06, radius: 0.62, color: [242, 238, 255], alpha: 0.92, speedX: 0.24, speedY: 0.19, ampX: 0.08, ampY: 0.05, phase: 0.0 },
-    { baseX: 0.24, baseY: 0.94, radius: 0.52, color: [130, 96, 255], alpha: 0.85, speedX: 0.31, speedY: 0.23, ampX: 0.1, ampY: 0.07, phase: 1.4 },
-    { baseX: 0.78, baseY: 0.92, radius: 0.54, color: [152, 122, 255], alpha: 0.82, speedX: 0.27, speedY: 0.21, ampX: 0.09, ampY: 0.06, phase: 2.8 },
-    { baseX: 0.42, baseY: 0.8, radius: 0.46, color: [94, 62, 232], alpha: 0.72, speedX: 0.35, speedY: 0.29, ampX: 0.11, ampY: 0.06, phase: 4.1 },
-    { baseX: 0.64, baseY: 0.74, radius: 0.42, color: [196, 178, 255], alpha: 0.56, speedX: 0.22, speedY: 0.32, ampX: 0.1, ampY: 0.07, phase: 5.2 },
-    { baseX: 0.15, baseY: 0.68, radius: 0.38, color: [68, 42, 178], alpha: 0.58, speedX: 0.19, speedY: 0.25, ampX: 0.08, ampY: 0.05, phase: 3.3 },
-    { baseX: 0.88, baseY: 0.66, radius: 0.4, color: [78, 52, 198], alpha: 0.55, speedX: 0.23, speedY: 0.28, ampX: 0.08, ampY: 0.05, phase: 0.9 },
+    // Luminous platinum-white sheen rising from obsidian bottom horizon
+    { baseX: 0.5, baseY: 1.06, radius: 0.62, color: [248, 248, 250], alpha: 0.34, speedX: 0.24, speedY: 0.19, ampX: 0.08, ampY: 0.05, phase: 0.0 },
+    { baseX: 0.24, baseY: 0.94, radius: 0.52, color: [161, 161, 170], alpha: 0.26, speedX: 0.31, speedY: 0.23, ampX: 0.1, ampY: 0.07, phase: 1.4 },
+    { baseX: 0.78, baseY: 0.92, radius: 0.54, color: [195, 195, 204], alpha: 0.24, speedX: 0.27, speedY: 0.21, ampX: 0.09, ampY: 0.06, phase: 2.8 },
+    { baseX: 0.42, baseY: 0.8, radius: 0.46, color: [113, 113, 122], alpha: 0.22, speedX: 0.35, speedY: 0.29, ampX: 0.11, ampY: 0.06, phase: 4.1 },
+    { baseX: 0.64, baseY: 0.74, radius: 0.42, color: [228, 228, 231], alpha: 0.18, speedX: 0.22, speedY: 0.32, ampX: 0.1, ampY: 0.07, phase: 5.2 },
+    { baseX: 0.15, baseY: 0.68, radius: 0.38, color: [63, 63, 70], alpha: 0.24, speedX: 0.19, speedY: 0.25, ampX: 0.08, ampY: 0.05, phase: 3.3 },
+    { baseX: 0.88, baseY: 0.66, radius: 0.4, color: [82, 82, 91], alpha: 0.2, speedX: 0.23, speedY: 0.28, ampX: 0.08, ampY: 0.05, phase: 0.9 },
   ],
   showcase: [
-    // Inverted fluid iris aurora flowing across top-left edge
-    { baseX: 0.16, baseY: -0.06, radius: 0.6, color: [240, 235, 255], alpha: 0.9, speedX: 0.26, speedY: 0.18, ampX: 0.1, ampY: 0.05, phase: 0.5 },
-    { baseX: 0.38, baseY: 0.08, radius: 0.54, color: [132, 98, 255], alpha: 0.78, speedX: 0.22, speedY: 0.24, ampX: 0.12, ampY: 0.06, phase: 1.9 },
-    { baseX: 0.06, baseY: 0.24, radius: 0.46, color: [186, 166, 255], alpha: 0.66, speedX: 0.3, speedY: 0.22, ampX: 0.08, ampY: 0.07, phase: 3.2 },
-    { baseX: 0.62, baseY: 0.0, radius: 0.48, color: [88, 56, 218], alpha: 0.62, speedX: 0.2, speedY: 0.27, ampX: 0.1, ampY: 0.05, phase: 4.6 },
-    { baseX: 0.84, baseY: 0.12, radius: 0.44, color: [62, 38, 166], alpha: 0.48, speedX: 0.18, speedY: 0.21, ampX: 0.08, ampY: 0.05, phase: 2.1 },
+    // Soft platinum mist flowing across top-left edge
+    { baseX: 0.16, baseY: -0.06, radius: 0.6, color: [244, 244, 245], alpha: 0.3, speedX: 0.26, speedY: 0.18, ampX: 0.1, ampY: 0.05, phase: 0.5 },
+    { baseX: 0.38, baseY: 0.08, radius: 0.54, color: [161, 161, 170], alpha: 0.22, speedX: 0.22, speedY: 0.24, ampX: 0.12, ampY: 0.06, phase: 1.9 },
+    { baseX: 0.06, baseY: 0.24, radius: 0.46, color: [212, 212, 216], alpha: 0.2, speedX: 0.3, speedY: 0.22, ampX: 0.08, ampY: 0.07, phase: 3.2 },
+    { baseX: 0.62, baseY: 0.0, radius: 0.48, color: [113, 113, 122], alpha: 0.18, speedX: 0.2, speedY: 0.27, ampX: 0.1, ampY: 0.05, phase: 4.6 },
+    { baseX: 0.84, baseY: 0.12, radius: 0.44, color: [63, 63, 70], alpha: 0.18, speedX: 0.18, speedY: 0.21, ampX: 0.08, ampY: 0.05, phase: 2.1 },
   ],
   closing: [
-    { baseX: 0.5, baseY: 1.12, radius: 0.66, color: [232, 224, 255], alpha: 0.86, speedX: 0.22, speedY: 0.17, ampX: 0.1, ampY: 0.04, phase: 0.2 },
-    { baseX: 0.22, baseY: 1.04, radius: 0.52, color: [112, 78, 250], alpha: 0.78, speedX: 0.29, speedY: 0.21, ampX: 0.11, ampY: 0.06, phase: 2.0 },
-    { baseX: 0.78, baseY: 1.02, radius: 0.52, color: [148, 118, 255], alpha: 0.76, speedX: 0.25, speedY: 0.23, ampX: 0.1, ampY: 0.05, phase: 3.8 },
-    { baseX: 0.52, baseY: 0.9, radius: 0.42, color: [88, 58, 224], alpha: 0.54, speedX: 0.31, speedY: 0.26, ampX: 0.12, ampY: 0.05, phase: 5.1 },
+    { baseX: 0.5, baseY: 1.12, radius: 0.66, color: [244, 244, 245], alpha: 0.3, speedX: 0.22, speedY: 0.17, ampX: 0.1, ampY: 0.04, phase: 0.2 },
+    { baseX: 0.22, baseY: 1.04, radius: 0.52, color: [161, 161, 170], alpha: 0.22, speedX: 0.29, speedY: 0.21, ampX: 0.11, ampY: 0.06, phase: 2.0 },
+    { baseX: 0.78, baseY: 1.02, radius: 0.52, color: [195, 195, 204], alpha: 0.22, speedX: 0.25, speedY: 0.23, ampX: 0.1, ampY: 0.05, phase: 3.8 },
+    { baseX: 0.52, baseY: 0.9, radius: 0.42, color: [82, 82, 91], alpha: 0.2, speedX: 0.31, speedY: 0.26, ampX: 0.12, ampY: 0.05, phase: 5.1 },
   ],
 };
 
 const VARIANT_BLOBS_LIGHT: Record<NonNullable<FluidIrisCanvasProps['variant']>, BlobNode[]> = {
   hero: [
-    // Balanced luminous velvet-iris & amethyst aurora rising gracefully across pearl canvas
-    { baseX: 0.5, baseY: 1.05, radius: 0.65, color: [104, 68, 255], alpha: 0.52, speedX: 0.26, speedY: 0.2, ampX: 0.09, ampY: 0.055, phase: 0.0 },
-    { baseX: 0.21, baseY: 0.95, radius: 0.55, color: [134, 106, 255], alpha: 0.5, speedX: 0.32, speedY: 0.24, ampX: 0.11, ampY: 0.07, phase: 1.4 },
-    { baseX: 0.81, baseY: 0.91, radius: 0.55, color: [184, 120, 252], alpha: 0.46, speedX: 0.28, speedY: 0.22, ampX: 0.1, ampY: 0.06, phase: 2.8 },
-    { baseX: 0.41, baseY: 0.8, radius: 0.47, color: [158, 128, 255], alpha: 0.4, speedX: 0.36, speedY: 0.29, ampX: 0.11, ampY: 0.06, phase: 4.1 },
-    { baseX: 0.67, baseY: 0.71, radius: 0.43, color: [96, 196, 250], alpha: 0.3, speedX: 0.23, speedY: 0.32, ampX: 0.1, ampY: 0.07, phase: 5.2 },
-    { baseX: 0.13, baseY: 0.66, radius: 0.4, color: [190, 172, 255], alpha: 0.38, speedX: 0.2, speedY: 0.26, ampX: 0.08, ampY: 0.05, phase: 3.3 },
-    { baseX: 0.89, baseY: 0.64, radius: 0.4, color: [164, 82, 246], alpha: 0.32, speedX: 0.24, speedY: 0.28, ampX: 0.08, ampY: 0.05, phase: 0.9 },
+    // Subtle neutral graphite & silver mist across crisp alabaster canvas
+    { baseX: 0.5, baseY: 1.05, radius: 0.65, color: [161, 161, 170], alpha: 0.28, speedX: 0.26, speedY: 0.2, ampX: 0.09, ampY: 0.055, phase: 0.0 },
+    { baseX: 0.21, baseY: 0.95, radius: 0.55, color: [113, 113, 122], alpha: 0.22, speedX: 0.32, speedY: 0.24, ampX: 0.11, ampY: 0.07, phase: 1.4 },
+    { baseX: 0.81, baseY: 0.91, radius: 0.55, color: [212, 212, 216], alpha: 0.32, speedX: 0.28, speedY: 0.22, ampX: 0.1, ampY: 0.06, phase: 2.8 },
+    { baseX: 0.41, baseY: 0.8, radius: 0.47, color: [161, 161, 170], alpha: 0.2, speedX: 0.36, speedY: 0.29, ampX: 0.11, ampY: 0.06, phase: 4.1 },
+    { baseX: 0.67, baseY: 0.71, radius: 0.43, color: [228, 228, 231], alpha: 0.28, speedX: 0.23, speedY: 0.32, ampX: 0.1, ampY: 0.07, phase: 5.2 },
+    { baseX: 0.13, baseY: 0.66, radius: 0.4, color: [212, 212, 216], alpha: 0.24, speedX: 0.2, speedY: 0.26, ampX: 0.08, ampY: 0.05, phase: 3.3 },
+    { baseX: 0.89, baseY: 0.64, radius: 0.4, color: [161, 161, 170], alpha: 0.18, speedX: 0.24, speedY: 0.28, ampX: 0.08, ampY: 0.05, phase: 0.9 },
   ],
   showcase: [
-    { baseX: 0.16, baseY: -0.06, radius: 0.61, color: [114, 82, 255], alpha: 0.46, speedX: 0.26, speedY: 0.19, ampX: 0.1, ampY: 0.05, phase: 0.5 },
-    { baseX: 0.38, baseY: 0.08, radius: 0.54, color: [184, 120, 252], alpha: 0.38, speedX: 0.23, speedY: 0.24, ampX: 0.11, ampY: 0.06, phase: 1.9 },
-    { baseX: 0.06, baseY: 0.24, radius: 0.46, color: [158, 128, 255], alpha: 0.35, speedX: 0.3, speedY: 0.22, ampX: 0.08, ampY: 0.07, phase: 3.2 },
-    { baseX: 0.62, baseY: 0.0, radius: 0.48, color: [96, 196, 250], alpha: 0.26, speedX: 0.2, speedY: 0.27, ampX: 0.1, ampY: 0.05, phase: 4.6 },
-    { baseX: 0.84, baseY: 0.12, radius: 0.44, color: [190, 172, 255], alpha: 0.29, speedX: 0.19, speedY: 0.22, ampX: 0.08, ampY: 0.05, phase: 2.1 },
+    { baseX: 0.16, baseY: -0.06, radius: 0.61, color: [161, 161, 170], alpha: 0.26, speedX: 0.26, speedY: 0.19, ampX: 0.1, ampY: 0.05, phase: 0.5 },
+    { baseX: 0.38, baseY: 0.08, radius: 0.54, color: [212, 212, 216], alpha: 0.28, speedX: 0.23, speedY: 0.24, ampX: 0.11, ampY: 0.06, phase: 1.9 },
+    { baseX: 0.06, baseY: 0.24, radius: 0.46, color: [113, 113, 122], alpha: 0.16, speedX: 0.3, speedY: 0.22, ampX: 0.08, ampY: 0.07, phase: 3.2 },
+    { baseX: 0.62, baseY: 0.0, radius: 0.48, color: [228, 228, 231], alpha: 0.26, speedX: 0.2, speedY: 0.27, ampX: 0.1, ampY: 0.05, phase: 4.6 },
+    { baseX: 0.84, baseY: 0.12, radius: 0.44, color: [212, 212, 216], alpha: 0.22, speedX: 0.19, speedY: 0.22, ampX: 0.08, ampY: 0.05, phase: 2.1 },
   ],
   closing: [
-    { baseX: 0.5, baseY: 1.11, radius: 0.66, color: [104, 68, 255], alpha: 0.44, speedX: 0.23, speedY: 0.18, ampX: 0.1, ampY: 0.045, phase: 0.2 },
-    { baseX: 0.22, baseY: 1.03, radius: 0.52, color: [134, 106, 255], alpha: 0.38, speedX: 0.29, speedY: 0.22, ampX: 0.11, ampY: 0.06, phase: 2.0 },
-    { baseX: 0.78, baseY: 1.01, radius: 0.52, color: [184, 120, 252], alpha: 0.38, speedX: 0.26, speedY: 0.24, ampX: 0.1, ampY: 0.05, phase: 3.8 },
-    { baseX: 0.52, baseY: 0.89, radius: 0.42, color: [96, 196, 250], alpha: 0.25, speedX: 0.31, speedY: 0.26, ampX: 0.11, ampY: 0.05, phase: 5.1 },
+    { baseX: 0.5, baseY: 1.11, radius: 0.66, color: [161, 161, 170], alpha: 0.24, speedX: 0.23, speedY: 0.18, ampX: 0.1, ampY: 0.045, phase: 0.2 },
+    { baseX: 0.22, baseY: 1.03, radius: 0.52, color: [113, 113, 122], alpha: 0.2, speedX: 0.29, speedY: 0.22, ampX: 0.11, ampY: 0.06, phase: 2.0 },
+    { baseX: 0.78, baseY: 1.01, radius: 0.52, color: [212, 212, 216], alpha: 0.28, speedX: 0.26, speedY: 0.24, ampX: 0.1, ampY: 0.05, phase: 3.8 },
+    { baseX: 0.52, baseY: 0.89, radius: 0.42, color: [228, 228, 231], alpha: 0.24, speedX: 0.31, speedY: 0.26, ampX: 0.11, ampY: 0.05, phase: 5.1 },
   ],
 };
 
@@ -79,7 +79,7 @@ const VARIANT_BLOBS_LIGHT: Record<NonNullable<FluidIrisCanvasProps['variant']>, 
  */
 export function FluidIrisCanvas({ variant = 'hero', className = '' }: FluidIrisCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const { theme } = useTheme();
+  const { theme, paletteConfig } = useTheme();
   const isDark = theme === 'dark';
 
   useLayoutEffect(() => {
@@ -92,7 +92,30 @@ export function FluidIrisCanvas({ variant = 'hero', className = '' }: FluidIrisC
       typeof window !== 'undefined' &&
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-    const blobs = (isDark ? VARIANT_BLOBS_DARK : VARIANT_BLOBS_LIGHT)[variant];
+    const acc = paletteConfig.accentRgb;
+    const deep = paletteConfig.accentDeepRgb;
+    const base = paletteConfig.baseDarkRgb;
+    const mid: [number, number, number] = [
+      Math.round((acc[0] + deep[0]) * 0.5),
+      Math.round((acc[1] + deep[1]) * 0.5),
+      Math.round((acc[2] + deep[2]) * 0.5),
+    ];
+    const dim: [number, number, number] = [
+      Math.round(deep[0] * 0.48),
+      Math.round(deep[1] * 0.48),
+      Math.round(deep[2] * 0.48),
+    ];
+
+    const blobs: BlobNode[] = (isDark ? VARIANT_BLOBS_DARK : VARIANT_BLOBS_LIGHT)[variant].map(
+      (b, idx) => {
+        if (!isDark) {
+          const lightColors: [number, number, number][] = [deep, acc, mid, deep, acc, mid, deep];
+          return { ...b, color: lightColors[idx % lightColors.length] };
+        }
+        const darkColors: [number, number, number][] = [acc, deep, mid, dim, acc, dim, deep];
+        return { ...b, color: darkColors[idx % darkColors.length] };
+      }
+    );
     let rafId = 0;
     let inView = true;
     let width = 0;
@@ -140,7 +163,7 @@ export function FluidIrisCanvas({ variant = 'hero', className = '' }: FluidIrisC
 
       // Theme-matched base fill
       ctx.globalCompositeOperation = 'source-over';
-      ctx.fillStyle = isDark ? '#020416' : '#f7f5ff';
+      ctx.fillStyle = isDark ? paletteConfig.darkCanvas : '#fafafa';
       ctx.fillRect(0, 0, width, height);
 
       // Additive luminous screen in dark mode; silky layered watercolor wash in light mode
@@ -183,15 +206,15 @@ export function FluidIrisCanvas({ variant = 'hero', className = '' }: FluidIrisC
         if (isDark) {
           grad.addColorStop(
             0.7,
-            `rgba(${Math.max(12, cr - 60)}, ${Math.max(8, cg - 55)}, ${cb}, ${(b.alpha * 0.14).toFixed(3)})`
+            `rgba(${Math.max(10, cr - 60)}, ${Math.max(10, cg - 60)}, ${Math.max(12, cb - 56)}, ${(b.alpha * 0.14).toFixed(3)})`
           );
-          grad.addColorStop(1, 'rgba(2, 4, 22, 0)');
+          grad.addColorStop(1, `rgba(${base[0]}, ${base[1]}, ${base[2]}, 0)`);
         } else {
           grad.addColorStop(
             0.74,
-            `rgba(${Math.min(255, cr + 28)}, ${Math.min(255, cg + 28)}, ${cb}, ${(b.alpha * 0.18).toFixed(3)})`
+            `rgba(${Math.min(255, cr + 28)}, ${Math.min(255, cg + 28)}, ${Math.min(255, cb + 28)}, ${(b.alpha * 0.18).toFixed(3)})`
           );
-          grad.addColorStop(1, 'rgba(247, 245, 255, 0)');
+          grad.addColorStop(1, 'rgba(250, 250, 250, 0)');
         }
 
         ctx.fillStyle = grad;
@@ -204,9 +227,9 @@ export function FluidIrisCanvas({ variant = 'hero', className = '' }: FluidIrisC
         const ry = py * height;
         const rr = maxDim * (0.28 + Math.min(0.14, pointerSpeed * 18));
         const pGrad = ctx.createRadialGradient(rx, ry, 0, rx, ry, rr);
-        pGrad.addColorStop(0, `rgba(240, 232, 255, ${(0.34 * pActive).toFixed(3)})`);
-        pGrad.addColorStop(0.42, `rgba(148, 120, 255, ${(0.18 * pActive).toFixed(3)})`);
-        pGrad.addColorStop(1, 'rgba(2, 4, 22, 0)');
+        pGrad.addColorStop(0, `rgba(${acc[0]}, ${acc[1]}, ${acc[2]}, ${(0.2 * pActive).toFixed(3)})`);
+        pGrad.addColorStop(0.42, `rgba(${deep[0]}, ${deep[1]}, ${deep[2]}, ${(0.1 * pActive).toFixed(3)})`);
+        pGrad.addColorStop(1, `rgba(${base[0]}, ${base[1]}, ${base[2]}, 0)`);
         ctx.fillStyle = pGrad;
         ctx.fillRect(0, 0, width, height);
       }
@@ -223,16 +246,15 @@ export function FluidIrisCanvas({ variant = 'hero', className = '' }: FluidIrisC
           width * (isDark ? 0.72 : 0.62)
         );
         if (isDark) {
-          rib.addColorStop(0, 'rgba(1, 3, 20, 0.96)');
-          rib.addColorStop(0.55, 'rgba(2, 4, 22, 0.72)');
-          rib.addColorStop(0.84, 'rgba(2, 4, 22, 0.18)');
-          rib.addColorStop(1, 'rgba(2, 4, 22, 0)');
+          rib.addColorStop(0, `rgba(${base[0]}, ${base[1]}, ${base[2]}, 0.96)`);
+          rib.addColorStop(0.55, `rgba(${base[0]}, ${base[1]}, ${base[2]}, 0.72)`);
+          rib.addColorStop(0.84, `rgba(${base[0]}, ${base[1]}, ${base[2]}, 0.18)`);
+          rib.addColorStop(1, `rgba(${base[0]}, ${base[1]}, ${base[2]}, 0)`);
         } else {
-          // Balanced pearl arch keeping headline crisp while letting iris aurora breathe smoothly
-          rib.addColorStop(0, 'rgba(252, 251, 255, 0.9)');
-          rib.addColorStop(0.5, 'rgba(250, 248, 255, 0.62)');
-          rib.addColorStop(0.82, 'rgba(247, 245, 255, 0.14)');
-          rib.addColorStop(1, 'rgba(247, 245, 255, 0)');
+          rib.addColorStop(0, 'rgba(255, 255, 255, 0.92)');
+          rib.addColorStop(0.5, 'rgba(250, 250, 250, 0.64)');
+          rib.addColorStop(0.82, 'rgba(250, 250, 250, 0.14)');
+          rib.addColorStop(1, 'rgba(250, 250, 250, 0)');
         }
         ctx.fillStyle = rib;
         ctx.fillRect(0, 0, width, height);
@@ -246,56 +268,53 @@ export function FluidIrisCanvas({ variant = 'hero', className = '' }: FluidIrisC
           width * 0.88
         );
         if (isDark) {
-          rib.addColorStop(0, 'rgba(2, 4, 22, 0.92)');
-          rib.addColorStop(0.52, 'rgba(2, 4, 22, 0.55)');
-          rib.addColorStop(1, 'rgba(2, 4, 22, 0)');
+          rib.addColorStop(0, `rgba(${base[0]}, ${base[1]}, ${base[2]}, 0.92)`);
+          rib.addColorStop(0.52, `rgba(${base[0]}, ${base[1]}, ${base[2]}, 0.55)`);
+          rib.addColorStop(1, `rgba(${base[0]}, ${base[1]}, ${base[2]}, 0)`);
         } else {
-          rib.addColorStop(0, 'rgba(250, 248, 255, 0.78)');
-          rib.addColorStop(0.52, 'rgba(247, 245, 255, 0.36)');
-          rib.addColorStop(1, 'rgba(247, 245, 255, 0)');
+          rib.addColorStop(0, 'rgba(250, 250, 250, 0.78)');
+          rib.addColorStop(0.52, 'rgba(250, 250, 250, 0.36)');
+          rib.addColorStop(1, 'rgba(250, 250, 250, 0)');
         }
         ctx.fillStyle = rib;
         ctx.fillRect(0, 0, width, height);
       } else {
         const rib = ctx.createLinearGradient(0, 0, 0, height * 0.72);
         if (isDark) {
-          rib.addColorStop(0, 'rgba(1, 3, 20, 0.96)');
-          rib.addColorStop(0.55, 'rgba(1, 3, 20, 0.55)');
-          rib.addColorStop(1, 'rgba(1, 3, 20, 0)');
+          rib.addColorStop(0, `rgba(${base[0]}, ${base[1]}, ${base[2]}, 0.96)`);
+          rib.addColorStop(0.55, `rgba(${base[0]}, ${base[1]}, ${base[2]}, 0.55)`);
+          rib.addColorStop(1, `rgba(${base[0]}, ${base[1]}, ${base[2]}, 0)`);
         } else {
-          rib.addColorStop(0, 'rgba(252, 251, 255, 0.84)');
-          rib.addColorStop(0.55, 'rgba(247, 245, 255, 0.42)');
-          rib.addColorStop(1, 'rgba(247, 245, 255, 0)');
+          rib.addColorStop(0, 'rgba(255, 255, 255, 0.84)');
+          rib.addColorStop(0.55, 'rgba(250, 250, 250, 0.42)');
+          rib.addColorStop(1, 'rgba(250, 250, 250, 0)');
         }
         ctx.fillStyle = rib;
         ctx.fillRect(0, 0, width, height);
       }
 
-      // Light-mode subtle liquid caustic & trailing wake painted ABOVE the pearl arch
-      // calibrated for silky, unmistakable yet understated responsiveness
+      // Light-mode subtle liquid caustic & trailing wake
       if (!isDark && pActive > 0.015) {
         const speedBoost = Math.min(0.14, pointerSpeed * 8);
 
-        // Soft trailing secondary amethyst-sky wake
         const wx = px2 * width;
         const wy = py2 * height;
         const wr = maxDim * (0.25 + speedBoost * 0.75);
         const wGrad = ctx.createRadialGradient(wx, wy, 0, wx, wy, wr);
-        wGrad.addColorStop(0, `rgba(168, 85, 247, ${(0.11 * pActive).toFixed(3)})`);
-        wGrad.addColorStop(0.48, `rgba(56, 189, 248, ${(0.06 * pActive).toFixed(3)})`);
-        wGrad.addColorStop(1, 'rgba(247, 245, 255, 0)');
+        wGrad.addColorStop(0, `rgba(113, 113, 122, ${(0.08 * pActive).toFixed(3)})`);
+        wGrad.addColorStop(0.48, `rgba(161, 161, 170, ${(0.05 * pActive).toFixed(3)})`);
+        wGrad.addColorStop(1, 'rgba(250, 250, 250, 0)');
         ctx.fillStyle = wGrad;
         ctx.fillRect(0, 0, width, height);
 
-        // Refined velvet-iris luminous cursor lens
         const rx = px * width;
         const ry = py * height;
         const rr = maxDim * (0.22 + speedBoost * 0.9);
         const pGrad = ctx.createRadialGradient(rx, ry, 0, rx, ry, rr);
-        pGrad.addColorStop(0, `rgba(104, 68, 255, ${(0.17 * pActive).toFixed(3)})`);
-        pGrad.addColorStop(0.4, `rgba(155, 114, 255, ${(0.1 * pActive).toFixed(3)})`);
-        pGrad.addColorStop(0.74, `rgba(192, 132, 252, ${(0.04 * pActive).toFixed(3)})`);
-        pGrad.addColorStop(1, 'rgba(247, 245, 255, 0)');
+        pGrad.addColorStop(0, `rgba(9, 9, 11, ${(0.08 * pActive).toFixed(3)})`);
+        pGrad.addColorStop(0.4, `rgba(82, 82, 91, ${(0.05 * pActive).toFixed(3)})`);
+        pGrad.addColorStop(0.74, `rgba(161, 161, 170, ${(0.025 * pActive).toFixed(3)})`);
+        pGrad.addColorStop(1, 'rgba(250, 250, 250, 0)');
         ctx.fillStyle = pGrad;
         ctx.fillRect(0, 0, width, height);
       }
@@ -356,7 +375,7 @@ export function FluidIrisCanvas({ variant = 'hero', className = '' }: FluidIrisC
         parent.removeEventListener('pointerleave', onPointerLeave);
       }
     };
-  }, [variant, isDark]);
+  }, [variant, isDark, paletteConfig]);
 
   return (
     <canvas

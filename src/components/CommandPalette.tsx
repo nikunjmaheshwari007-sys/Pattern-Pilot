@@ -289,7 +289,7 @@ export function CommandPalette({ open, onClose, onNavigate }: CommandPaletteProp
                           onClick={item.action}
                           className={`flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left transition-colors ${
                             isActive
-                              ? 'bg-[#f2efff] text-[#1d1450] dark:bg-[#231a54]/60 dark:text-white'
+                              ? 'bg-[#f4f4f5] text-[#18181b] dark:bg-[#1c1c20]/60 dark:text-white'
                               : 'text-neutral-700 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800/60'
                           }`}
                         >
@@ -304,7 +304,7 @@ export function CommandPalette({ open, onClose, onNavigate }: CommandPaletteProp
                               <span
                                 className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border ${
                                   isActive
-                                    ? 'border-[#d8d0ff] bg-white text-[#5b3df5] dark:border-[#4b38b3]/65 dark:bg-[#2b2066]/55 dark:text-[#c8bcff]'
+                                    ? 'border-[#e4e4e7] bg-white text-[#18181b] dark:border-[#3f3f46]/65 dark:bg-[#222226]/55 dark:text-[#d4d4d8]'
                                     : 'hairline-rule bg-[var(--surface-canvas)] text-neutral-500 dark:text-neutral-400'
                                 }`}
                               >
@@ -321,7 +321,7 @@ export function CommandPalette({ open, onClose, onNavigate }: CommandPaletteProp
                             </div>
                           </div>
                           {isActive && (
-                            <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[#5b3df5] dark:text-[#a796ff]" />
+                            <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[#18181b] dark:text-[#e4e4e7]" />
                           )}
                         </button>
                       );

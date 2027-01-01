@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#010314" />
+    <meta name="theme-color" content="#050506" />
     <meta name="robots" content="index, follow" />
     <script>
       try {
@@ -12,6 +12,7 @@
         } else {
           document.documentElement.classList.add('dark');
         }
+        document.documentElement.setAttribute('data-palette', 'gold');
       } catch (e) {}
     </script>
     <title>PatternPilot — Find the Right Design Pattern, Instantly</title>
@@ -75,13 +76,13 @@
       rel="stylesheet"
     />
   </head>
-  <body class="bg-[#f7f6fc] text-[#0c0e1f] dark:bg-[#010314] dark:text-[#ffffff] antialiased selection:bg-[#6d4aff]/25 selection:text-[#0c0e1f] dark:selection:bg-[#8b73ff]/35 dark:selection:text-white">
+  <body class="bg-[#fafafa] text-[#09090b] dark:bg-[#050506] dark:text-[#ffffff] antialiased selection:bg-[#09090b]/15 selection:text-[#09090b] dark:selection:bg-white/25 dark:selection:text-white">
     <a href="#main-content" class="skip-link">Skip to main content</a>
     <div id="root">
-      <header class="border-b border-black/8 bg-white/90 dark:border-white/[0.08] dark:bg-[#010314]/90">
+      <header class="border-b border-black/8 bg-white/90 dark:border-white/[0.08] dark:bg-[#050506]/90">
         <div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-6">
-          <a href="/" class="font-display text-lg font-semibold tracking-tight text-[#0c0e1f] dark:text-white">PatternPilot</a>
-          <nav aria-label="Primary navigation" class="flex items-center gap-6 text-sm font-medium text-neutral-600 dark:text-[#9c9eb6]">
+          <a href="/" class="font-display text-lg font-semibold tracking-tight text-[#09090b] dark:text-white">PatternPilot</a>
+          <nav aria-label="Primary navigation" class="flex items-center gap-6 text-sm font-medium text-neutral-600 dark:text-[#a1a1aa]">
             <a href="/app">Pattern Lab</a>
             <a href="/patterns">Patterns</a>
             <a href="/docs">API Docs</a>
@@ -89,19 +90,19 @@
         </div>
       </header>
       <main id="main-content" class="mx-auto max-w-6xl px-5 py-20 sm:px-6">
-        <h1 class="font-display text-4xl font-semibold tracking-tight text-[#0c0e1f] sm:text-5xl dark:text-white">
+        <h1 class="font-display text-4xl font-semibold tracking-tight text-[#09090b] sm:text-5xl dark:text-white">
           Find the right design pattern, instantly
         </h1>
-        <p class="mt-4 max-w-2xl text-base leading-relaxed text-neutral-600 sm:text-lg dark:text-[#9c9eb6]">
+        <p class="mt-4 max-w-2xl text-base leading-relaxed text-neutral-600 sm:text-lg dark:text-[#a1a1aa]">
           Identify Gang of Four patterns in your code, get recommendations from plain-English problems, spot anti-patterns, explore UML diagrams, and integrate via REST API.
         </p>
         <div class="mt-8 flex flex-wrap gap-4">
-          <a href="/app" class="rounded-full bg-[#0c0e1f] px-5 py-3 text-sm font-semibold text-white dark:bg-white dark:text-[#010314]">Open Pattern Lab</a>
+          <a href="/app" class="rounded-full bg-[#09090b] px-5 py-3 text-sm font-semibold text-white dark:bg-white dark:text-[#050506]">Open Pattern Lab</a>
           <a href="/patterns" class="rounded-full border border-black/15 px-5 py-3 text-sm font-semibold text-neutral-800 dark:border-white/15 dark:text-white">Browse all 23 patterns</a>
         </div>
       </main>
       <footer class="border-t border-black/8 py-8 dark:border-white/[0.08]">
-        <div class="mx-auto max-w-6xl px-5 text-sm text-neutral-500 sm:px-6 dark:text-[#7f82a0]">
+        <div class="mx-auto max-w-6xl px-5 text-sm text-neutral-500 sm:px-6 dark:text-[#71717a]">
           PatternPilot — Interactive Software Design Pattern Reference &amp; API
         </div>
       </footer>

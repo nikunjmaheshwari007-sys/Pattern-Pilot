@@ -89,13 +89,13 @@ export function CustomPatternCompare({
         );
       case 'summary':
         return (
-          <p className="max-w-[48ch] text-[14px] leading-[1.6] text-neutral-700 dark:text-[#dfe3ec]">
+          <p className="max-w-[48ch] text-[14px] leading-[1.6] text-neutral-700 dark:text-[#e4e4e7]">
             {pattern.summary}
           </p>
         );
       case 'whenToUse':
         return (
-          <ul className="max-w-[48ch] space-y-1.5 text-[14px] leading-[1.55] text-neutral-700 dark:text-[#d5dae6]">
+          <ul className="max-w-[48ch] space-y-1.5 text-[14px] leading-[1.55] text-neutral-700 dark:text-[#e4e4e7]">
             {pattern.whenToUse.map((item, idx) => (
               <li key={idx} className="flex items-start gap-2">
                 <span aria-hidden="true" className="mt-2 h-1 w-1 shrink-0 rounded-full bg-neutral-400 dark:bg-neutral-500" />
@@ -112,7 +112,7 @@ export function CustomPatternCompare({
         );
       case 'languageTip':
         return (
-          <p className="max-w-[48ch] text-[14px] leading-[1.6] text-[#1d1450]/90 dark:text-[#f4f1ff]/90">
+          <p className="max-w-[48ch] text-[14px] leading-[1.6] text-[#18181b]/90 dark:text-[#f4f4f5]/90">
             {PATTERN_LANGUAGE_TIPS[pattern.id]?.[selectedLang] ??
               'Use idiomatic interfaces or functions matching this language.'}
           </p>
@@ -173,7 +173,7 @@ export function CustomPatternCompare({
             })}
           </div>
         </div>
-        <p className="mt-2 max-w-[66ch] text-[15px] leading-[1.6] text-neutral-700 dark:text-[#d4d9e5]">
+        <p className="mt-2 max-w-[66ch] text-[15px] leading-[1.6] text-neutral-700 dark:text-[#e4e4e7]">
           {describeRelationship(patternA, patternB)}
         </p>
 
@@ -197,7 +197,7 @@ export function CustomPatternCompare({
             transition={{ duration: 0.28, ease: PREMIUM_EASE }}
             aria-label={`Swap ${patternA.name} and ${patternB.name}`}
             title="Swap patterns"
-            className="mx-auto flex h-10 w-10 items-center justify-center rounded-full border hairline-rule bg-[var(--surface-elevated)] text-neutral-600 transition-colors hover:border-[#6d4aff]/60 hover:text-[#5b3df5] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8b73ff] dark:text-neutral-300 dark:hover:border-[#6d4aff]/55 dark:hover:text-[#dcd5ff]"
+            className="mx-auto flex h-10 w-10 items-center justify-center rounded-full border hairline-rule bg-[var(--surface-elevated)] text-neutral-600 transition-colors hover:border-[#18181b]/60 hover:text-[#18181b] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#09090b] dark:focus-visible:ring-white dark:text-neutral-300 dark:hover:border-white/40 dark:hover:text-[#f4f4f5]"
           >
             <ArrowLeftRight className="h-4 w-4" aria-hidden="true" />
           </motion.button>
@@ -227,7 +227,7 @@ export function CustomPatternCompare({
                 onClick={() => onChangePair(combo.a, combo.b)}
                 className={`transition-colors duration-150 cursor-pointer whitespace-nowrap underline-offset-4 ${
                   isCurrent
-                    ? 'font-semibold text-[#5b3df5] underline dark:text-[#c8bcff]'
+                    ? 'font-semibold text-[#18181b] underline dark:text-[#d4d4d8]'
                     : 'text-neutral-600 hover:text-neutral-950 hover:underline dark:text-neutral-400 dark:hover:text-white'
                 }`}
               >
@@ -265,16 +265,16 @@ export function CustomPatternCompare({
                   <button
                     type="button"
                     onClick={() => onSelectPatternId(pat.id)}
-                    className="group flex min-w-0 flex-col items-start gap-1 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8b73ff] rounded-sm"
+                    className="group flex min-w-0 flex-col items-start gap-1 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#09090b] dark:focus-visible:ring-white rounded-sm"
                   >
                     <span className={`text-xs font-semibold ${catStyles.text}`}>
                       {pat.category}
                     </span>
-                    <span className="inline-flex items-center gap-1.5 font-display text-lg font-bold tracking-[-0.02em] text-neutral-950 transition-colors group-hover:text-[#5b3df5] sm:text-xl dark:text-white dark:group-hover:text-[#dcd5ff]">
+                    <span className="inline-flex items-center gap-1.5 font-display text-lg font-bold tracking-[-0.02em] text-neutral-950 transition-colors group-hover:text-[#18181b] sm:text-xl dark:text-white dark:group-hover:text-[#f4f4f5]">
                       <span>{pat.name}</span>
                       <ArrowUpRight
                         aria-hidden="true"
-                        className="h-4 w-4 text-neutral-400 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#5b3df5] dark:text-neutral-500 dark:group-hover:text-[#b4a6ff]"
+                        className="h-4 w-4 text-neutral-400 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#18181b] dark:text-neutral-500 dark:group-hover:text-[#e4e4e7]"
                       />
                     </span>
                   </button>
@@ -283,7 +283,7 @@ export function CustomPatternCompare({
                     <button
                       type="button"
                       onClick={() => onTryInWorkbench(pat.name)}
-                      className="mt-1 inline-flex shrink-0 items-center gap-1 rounded-lg border hairline-rule px-2.5 py-1.5 text-xs font-medium text-neutral-600 transition-colors hover:border-[#6d4aff]/60 hover:text-[#5b3df5] cursor-pointer whitespace-nowrap dark:text-neutral-300 dark:hover:border-[#6d4aff]/55 dark:hover:text-[#dcd5ff]"
+                      className="mt-1 inline-flex shrink-0 items-center gap-1 rounded-lg border hairline-rule px-2.5 py-1.5 text-xs font-medium text-neutral-600 transition-colors hover:border-[#18181b]/60 hover:text-[#18181b] cursor-pointer whitespace-nowrap dark:text-neutral-300 dark:hover:border-white/40 dark:hover:text-[#f4f4f5]"
                     >
                       <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
                       <span>Try</span>
@@ -311,12 +311,12 @@ export function CustomPatternCompare({
                       ? isTrapRow
                         ? 'bg-amber-500/[0.08] dark:bg-amber-400/[0.08]'
                         : isLangRow
-                          ? 'bg-[#6d4aff]/[0.08] dark:bg-[#8b73ff]/[0.1]'
-                          : 'bg-[#6d4aff]/[0.05] dark:bg-[#8b73ff]/[0.07]'
+                          ? 'bg-[#18181b]/[0.08] dark:bg-[#ffffff]/[0.1]'
+                          : 'bg-[#18181b]/[0.05] dark:bg-[#ffffff]/[0.07]'
                       : isTrapRow
                         ? 'bg-amber-500/[0.035] dark:bg-amber-400/[0.04]'
                         : isLangRow
-                          ? 'bg-[#6d4aff]/[0.03] dark:bg-[#8b73ff]/[0.045]'
+                          ? 'bg-[#18181b]/[0.03] dark:bg-[#ffffff]/[0.045]'
                           : 'even:bg-neutral-950/[0.015] dark:even:bg-white/[0.018]'
                   }`}
                 >
@@ -329,10 +329,10 @@ export function CustomPatternCompare({
                             : 'text-amber-700 dark:text-amber-300'
                           : isLangRow
                             ? isRowHovered
-                              ? 'text-[#392796] dark:text-[#dcd5ff]'
-                              : 'text-[#5b3df5] dark:text-[#c8bcff]'
+                              ? 'text-[#27272a] dark:text-[#f4f4f5]'
+                              : 'text-[#18181b] dark:text-[#d4d4d8]'
                             : isRowHovered
-                              ? 'text-[#5b3df5] dark:text-[#c8bcff]'
+                              ? 'text-[#18181b] dark:text-[#d4d4d8]'
                               : 'text-neutral-600 dark:text-neutral-400'
                       }`}
                     >

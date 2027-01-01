@@ -8,7 +8,7 @@ import { useTheme } from '../context/ThemeContext';
  */
 export function HalftoneCube({ className = '' }: { className?: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const { theme } = useTheme();
+  const { theme, paletteConfig } = useTheme();
   const isDark = theme === 'dark';
 
   useLayoutEffect(() => {
@@ -21,6 +21,8 @@ export function HalftoneCube({ className = '' }: { className?: string }) {
       typeof window !== 'undefined' &&
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
+    const [ar, ag, ab] = paletteConfig.accentRgb;
+    const [dr, dg, db] = paletteConfig.accentDeepRgb;
     let rafId = 0;
     let inView = true;
 
@@ -173,16 +175,100 @@ export function HalftoneCube({ className = '' }: { className?: string }) {
       // Soft ambient core halo behind inner cube
       const coreHalo = ctx.createRadialGradient(cx, cy, 0, cx, cy, scale * 0.95);
       if (isDark) {
-        coreHalo.addColorStop(0, `rgba(168, 146, 255, ${(0.22 + pointerBoost * 0.08).toFixed(3)})`);
-        coreHalo.addColorStop(0.5, 'rgba(109, 74, 255, 0.06)');
-        coreHalo.addColorStop(1, 'rgba(109, 74, 255, 0)');
+        coreHalo.addColorStop(0, `rgba(${ar}, ${ag}, ${ab}, ${(0.18 + pointerBoost * 0.08).toFixed(3)})`);
+        coreHalo.addColorStop(0.5, `rgba(${dr}, ${dg}, ${db}, 0.05)`);
+        coreHalo.addColorStop(1, `rgba(${dr}, ${dg}, ${db}, 0)`);
       } else {
-        coreHalo.addColorStop(0, `rgba(109, 74, 255, ${(0.2 + pointerBoost * 0.07).toFixed(3)})`);
-        coreHalo.addColorStop(0.5, 'rgba(139, 115, 255, 0.07)');
-        coreHalo.addColorStop(1, 'rgba(139, 115, 255, 0)');
+        coreHalo.addColorStop(0, `rgba(${dr}, ${dg}, ${db}, ${(0.14 + pointerBoost * 0.05).toFixed(3)})`);
+        coreHalo.addColorStop(0.5, `rgba(${ar}, ${ag}, ${ab}, 0.04)`);
+        coreHalo.addColorStop(1, `rgba(${ar}, ${ag}, ${ab}, 0)`);
       }
       ctx.fillStyle = coreHalo;
       ctx.fillRect(0, 0, w, h);
+
+      // Calibrated circular compass ring orbiting the cube, responsive to pointer angle & velocity
+      const compassOuterR = scale * (1.62 + pointerBoost * 0.045);
+      const compassInnerR = compassOuterR - 8;
+      const compassAngle = ry * 0.62 + rx * 0.28 + (prefersReduced ? 0 : t * 0.06);
+      const pointerAngle = Math.atan2(targetRx - 0.56, targetRy - 0.78);
+      const ringBaseAlpha = isDark ? 0.16 + pointerBoost * 0.1 : 0.18 + pointerBoost * 0.08;
+
+      ctx.save();
+      ctx.translate(cx, cy);
+
+      // Subtle outer & inner circular hairline tracks
+      ctx.beginPath();
+      ctx.arc(0, 0, compassOuterR, 0, Math.PI * 2);
+      ctx.strokeStyle = isDark
+        ? `rgba(${ar}, ${ag}, ${ab}, ${(ringBaseAlpha * 0.9).toFixed(3)})`
+        : `rgba(${dr}, ${dg}, ${db}, ${(ringBaseAlpha * 0.95).toFixed(3)})`;
+      ctx.lineWidth = 0.85;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(0, 0, compassInnerR, 0, Math.PI * 2);
+      ctx.strokeStyle = isDark
+        ? `rgba(${dr}, ${dg}, ${db}, ${(ringBaseAlpha * 0.55).toFixed(3)})`
+        : `rgba(${dr}, ${dg}, ${db}, ${(ringBaseAlpha * 0.5).toFixed(3)})`;
+      ctx.lineWidth = 0.6;
+      ctx.stroke();
+
+      // Rotating degree ticks & cardinal markers
+      ctx.save();
+      ctx.rotate(compassAngle);
+      const totalTicks = 48;
+      for (let i = 0; i < totalTicks; i++) {
+        const a = (i / totalTicks) * Math.PI * 2;
+        const isCardinal = i % 12 === 0;
+        const isMajor = i % 4 === 0;
+        const len = isCardinal ? 9 : isMajor ? 5.5 : 3;
+        const r0 = compassOuterR - len * 0.5;
+        const r1 = compassOuterR + len * 0.5;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * r0, Math.sin(a) * r0);
+        ctx.lineTo(Math.cos(a) * r1, Math.sin(a) * r1);
+        ctx.strokeStyle = isDark
+          ? `rgba(${ar}, ${ag}, ${ab}, ${(isCardinal ? 0.58 + pointerBoost * 0.25 : isMajor ? 0.3 : 0.14).toFixed(3)})`
+          : `rgba(${dr}, ${dg}, ${db}, ${(isCardinal ? 0.62 + pointerBoost * 0.2 : isMajor ? 0.32 : 0.15).toFixed(3)})`;
+        ctx.lineWidth = isCardinal ? 1.3 : 0.75;
+        ctx.stroke();
+
+        // Cardinal micro-diamonds
+        if (isCardinal) {
+          const dmR = compassOuterR + 10;
+          const dx = Math.cos(a) * dmR;
+          const dy = Math.sin(a) * dmR;
+          ctx.fillStyle = isDark
+            ? `rgba(${ar}, ${ag}, ${ab}, ${(0.45 + pointerBoost * 0.35).toFixed(3)})`
+            : `rgba(${dr}, ${dg}, ${db}, ${(0.5 + pointerBoost * 0.3).toFixed(3)})`;
+          ctx.save();
+          ctx.translate(dx, dy);
+          ctx.rotate(a + Math.PI / 4);
+          ctx.fillRect(-2, -2, 4, 4);
+          ctx.restore();
+        }
+      }
+      ctx.restore();
+
+      // Mouse-tracking luminous Champagne Gold heading arc & needle pip
+      const arcSpan = 0.55 + pointerBoost * 0.32;
+      ctx.beginPath();
+      ctx.arc(0, 0, compassOuterR, pointerAngle - arcSpan, pointerAngle + arcSpan);
+      ctx.strokeStyle = isDark
+        ? `rgba(${ar}, ${ag}, ${ab}, ${(0.45 + pointerBoost * 0.45).toFixed(3)})`
+        : `rgba(${dr}, ${dg}, ${db}, ${(0.52 + pointerBoost * 0.35).toFixed(3)})`;
+      ctx.lineWidth = 1.65;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+
+      const nx = Math.cos(pointerAngle) * compassOuterR;
+      const ny = Math.sin(pointerAngle) * compassOuterR;
+      ctx.beginPath();
+      ctx.arc(nx, ny, 2.3 + pointerBoost * 0.8, 0, Math.PI * 2);
+      ctx.fillStyle = isDark ? `rgba(${ar}, ${ag}, ${ab}, 0.95)` : `rgba(${dr}, ${dg}, ${db}, 0.92)`;
+      ctx.fill();
+
+      ctx.restore();
 
       const project = (x: number, y: number, z: number): [number, number, number] => {
         const x1 = x * cosY - z * sinY;
@@ -194,7 +280,9 @@ export function HalftoneCube({ className = '' }: { className?: string }) {
       };
 
       // Subtle connecting wireframe cage around inner cube
-      ctx.strokeStyle = isDark ? 'rgba(196, 184, 255, 0.16)' : 'rgba(91, 61, 245, 0.24)';
+      ctx.strokeStyle = isDark
+        ? `rgba(${ar}, ${ag}, ${ab}, 0.24)`
+        : `rgba(${dr}, ${dg}, ${db}, 0.28)`;
       ctx.lineWidth = 0.8;
       ctx.beginPath();
       for (const [a, b] of edgePairs) {
@@ -229,24 +317,24 @@ export function HalftoneCube({ className = '' }: { className?: string }) {
 
         if (isDark) {
           if (energyBoost > 0.15) {
-            ctx.fillStyle = `rgba(244, 240, 255, ${alpha.toFixed(3)})`;
+            ctx.fillStyle = `rgba(${ar}, ${ag}, ${ab}, ${alpha.toFixed(3)})`;
           } else if (p.layer === 'inner') {
-            ctx.fillStyle = `rgba(186, 168, 255, ${alpha.toFixed(3)})`;
+            ctx.fillStyle = `rgba(${Math.round(ar * 0.92)}, ${Math.round(ag * 0.92)}, ${Math.round(ab * 0.92)}, ${alpha.toFixed(3)})`;
           } else {
-            const r = Math.round(212 + depthAlpha * 42);
-            const g = Math.round(208 + depthAlpha * 44);
-            ctx.fillStyle = `rgba(${r}, ${g}, 255, ${alpha.toFixed(3)})`;
+            const mix = 0.28 + depthAlpha * 0.52;
+            const r = Math.round(dr + (ar - dr) * mix);
+            const g = Math.round(dg + (ag - dg) * mix);
+            const b = Math.round(db + (ab - db) * mix);
+            ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(3)})`;
           }
         } else {
           if (energyBoost > 0.15) {
-            ctx.fillStyle = `rgba(91, 61, 245, ${Math.min(1, alpha + 0.12).toFixed(3)})`;
+            ctx.fillStyle = `rgba(${dr}, ${dg}, ${db}, ${Math.min(1, alpha + 0.14).toFixed(3)})`;
           } else if (p.layer === 'inner') {
-            ctx.fillStyle = `rgba(109, 74, 255, ${(alpha * 0.92).toFixed(3)})`;
+            ctx.fillStyle = `rgba(39, 39, 42, ${(alpha * 0.92).toFixed(3)})`;
           } else {
-            const r = Math.round(32 + depthAlpha * 38);
-            const g = Math.round(28 + depthAlpha * 30);
-            const b = Math.round(88 + depthAlpha * 74);
-            ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${(alpha * 0.92).toFixed(3)})`;
+            const v = Math.round(24 + depthAlpha * 42);
+            ctx.fillStyle = `rgba(${v}, ${v}, ${v}, ${(alpha * 0.9).toFixed(3)})`;
           }
         }
 
@@ -272,7 +360,7 @@ export function HalftoneCube({ className = '' }: { className?: string }) {
       window.removeEventListener('pointermove', onMove);
       document.removeEventListener('pointerleave', onLeave);
     };
-  }, [isDark]);
+  }, [isDark, paletteConfig]);
 
   return (
     <canvas

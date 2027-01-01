@@ -136,9 +136,9 @@ export function PatternPicker({
         aria-expanded={open}
         aria-controls={open ? listboxId : undefined}
         onClick={() => setOpen((prev) => !prev)}
-        className={`group flex w-full items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8b73ff] ${
+        className={`group flex w-full items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#09090b] dark:focus-visible:ring-white ${
           open
-            ? 'border-[#6d4aff]/65 bg-[var(--surface-elevated)] shadow-sm dark:border-[#9e8aff]/60 dark:bg-[#0e1230]'
+            ? 'border-[#18181b]/65 bg-[var(--surface-elevated)] shadow-sm dark:border-[#e4e4e7]/60 dark:bg-[#121215]'
             : 'hairline-rule bg-[var(--surface-elevated)] hover:border-neutral-300 dark:hover:border-white/20'
         }`}
       >
@@ -167,7 +167,7 @@ export function PatternPicker({
         <ChevronDown
           aria-hidden="true"
           className={`h-4 w-4 shrink-0 text-neutral-400 transition-transform duration-200 ease-out group-hover:text-neutral-700 dark:text-neutral-500 dark:group-hover:text-neutral-200 ${
-            open ? 'rotate-180 text-[#5b3df5] dark:text-[#a796ff]' : ''
+            open ? 'rotate-180 text-[#18181b] dark:text-[#e4e4e7]' : ''
           }`}
         />
       </button>
@@ -182,7 +182,7 @@ export function PatternPicker({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -6, scale: 0.98 }}
             transition={{ duration: 0.18, ease: PREMIUM_EASE }}
-            className={`absolute top-[calc(100%+8px)] z-50 w-full min-w-[300px] max-w-[min(420px,calc(100vw-2.5rem))] overflow-hidden rounded-2xl border border-neutral-200/95 bg-white/98 shadow-[0_24px_60px_-16px_rgba(14,16,21,0.28)] backdrop-blur-xl dark:border-white/12 dark:bg-[#06081a]/98 dark:shadow-[0_28px_72px_-16px_rgba(0,0,0,0.82)] ${
+            className={`absolute top-[calc(100%+8px)] z-50 w-full min-w-[300px] max-w-[min(420px,calc(100vw-2.5rem))] overflow-hidden rounded-2xl border border-neutral-200/95 bg-white/98 shadow-[0_24px_60px_-16px_rgba(14,16,21,0.28)] backdrop-blur-xl dark:border-white/12 dark:bg-[#09090b]/98 dark:shadow-[0_28px_72px_-16px_rgba(0,0,0,0.82)] ${
               align === 'right' ? 'right-0' : 'left-0'
             }`}
           >
@@ -198,7 +198,7 @@ export function PatternPicker({
                   onKeyDown={handleSearchKeyDown}
                   placeholder="Search 23 patterns..."
                   aria-label="Search patterns"
-                  className="w-full rounded-lg border hairline-rule bg-[var(--surface-canvas)] py-2 pl-9 pr-3 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-[#8b73ff] focus:outline-none focus:ring-2 focus:ring-[#8b73ff]/20 dark:text-neutral-100 dark:placeholder:text-neutral-500"
+                  className="w-full rounded-lg border hairline-rule bg-[var(--surface-canvas)] py-2 pl-9 pr-3 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-[#09090b] dark:focus:border-white focus:outline-none focus:ring-2 focus:ring-[#09090b]/20 dark:focus:ring-white/20 dark:text-neutral-100 dark:placeholder:text-neutral-500"
                 />
               </div>
 
@@ -259,7 +259,7 @@ export function PatternPicker({
                       onClick={() => handleChoose(pattern)}
                       className={`flex w-full items-start justify-between gap-3 rounded-xl px-3 py-2.5 text-left transition-colors duration-100 cursor-pointer ${
                         isCurrent
-                          ? 'bg-[#6d4aff]/[0.1] dark:bg-[#8b73ff]/[0.16]'
+                          ? 'bg-[#18181b]/[0.1] dark:bg-[#ffffff]/[0.16]'
                           : isHighlighted
                             ? 'bg-neutral-100 dark:bg-white/[0.06]'
                             : ''
@@ -282,9 +282,9 @@ export function PatternPicker({
 
                       <span className="mt-1 shrink-0 text-neutral-400">
                         {isCurrent ? (
-                          <Check className="h-4 w-4 text-[#5b3df5] dark:text-[#a796ff]" aria-hidden="true" />
+                          <Check className="h-4 w-4 text-[#18181b] dark:text-[#e4e4e7]" aria-hidden="true" />
                         ) : isOther ? (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#5b3df5] dark:text-[#a796ff]">
+                          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#18181b] dark:text-[#e4e4e7]">
                             <ArrowLeftRight className="h-3 w-3" aria-hidden="true" />
                             <span>Swap</span>
                           </span>

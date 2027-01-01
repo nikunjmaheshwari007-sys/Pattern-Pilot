@@ -20,6 +20,7 @@ interface FamilyConfig {
   outerHalo: string;
   outerHaloLight: string;
   hairlineHex: string;
+  hairlineHexLight: string;
   activeBorder: string;
   activeBorderLight: string;
   numberClass: string;
@@ -30,75 +31,48 @@ interface FamilyConfig {
   pulseHexLight: string;
 }
 
+const DEFAULT_FAMILY_THEME = {
+  glowColor: 'rgba(var(--accent-rgb), 0.16)',
+  glowColorLight: 'rgba(var(--accent-rgb), 0.11)',
+  auraTop: 'radial-gradient(280px circle at 86% 18%, rgba(var(--accent-rgb), 0.14), transparent 68%)',
+  auraBottom: 'radial-gradient(320px circle at 50% 108%, rgba(var(--accent-deep-rgb), 0.14), transparent 68%)',
+  auraTopLight: 'radial-gradient(280px circle at 86% 18%, rgba(var(--accent-rgb), 0.09), transparent 68%)',
+  auraBottomLight: 'radial-gradient(320px circle at 50% 108%, rgba(var(--accent-deep-rgb), 0.07), transparent 68%)',
+  outerHalo: 'rgba(var(--accent-rgb), 0.16)',
+  outerHaloLight: 'rgba(var(--accent-rgb), 0.12)',
+  hairlineHex: 'linear-gradient(90deg, transparent 0%, var(--accent) 50%, transparent 100%)',
+  hairlineHexLight: 'linear-gradient(90deg, transparent 0%, var(--accent) 50%, transparent 100%)',
+  activeBorder: 'border-[rgba(var(--accent-rgb),0.45)] shadow-[0_22px_50px_-24px_rgba(var(--accent-rgb),0.26)]',
+  activeBorderLight: 'border-[rgba(var(--accent-rgb),0.42)] shadow-[0_20px_44px_-22px_rgba(var(--accent-rgb),0.2)]',
+  numberClass: 'text-[var(--accent)]',
+  motifColor: 'text-[var(--accent)]',
+  accentText: 'text-[var(--accent)]',
+  strokeHex: 'var(--accent)',
+  pulseHex: 'var(--accent)',
+  pulseHexLight: 'var(--accent)',
+};
+
 const FAMILIES: FamilyConfig[] = [
   {
     key: 'Creational',
     count: '05',
     numericCount: 5,
     examples: 'Singleton · Factory',
-    glowColor: 'rgba(139, 115, 255, 0.26)',
-    glowColorLight: 'rgba(91, 61, 245, 0.12)',
-    auraTop: 'radial-gradient(280px circle at 86% 18%, rgba(139, 115, 255, 0.24), transparent 68%)',
-    auraBottom: 'radial-gradient(320px circle at 50% 108%, rgba(109, 74, 255, 0.22), transparent 68%)',
-    auraTopLight: 'radial-gradient(280px circle at 86% 18%, rgba(109, 74, 255, 0.12), transparent 68%)',
-    auraBottomLight: 'radial-gradient(320px circle at 50% 108%, rgba(139, 115, 255, 0.1), transparent 68%)',
-    outerHalo: 'rgba(124, 92, 255, 0.22)',
-    outerHaloLight: 'rgba(91, 61, 245, 0.13)',
-    hairlineHex: 'linear-gradient(90deg, transparent 0%, #8b73ff 50%, transparent 100%)',
-    activeBorder: 'border-[#8b73ff]/50 shadow-[0_22px_50px_-24px_rgba(109,74,255,0.5)]',
-    activeBorderLight: 'border-[#6d4aff]/40 shadow-[0_20px_44px_-22px_rgba(91,61,245,0.28)]',
-    numberClass: 'text-[#6d4aff] dark:text-[#b7a9ff]',
-    motifColor: 'text-[#6d4aff] dark:text-[#b7a9ff]',
-    accentText: 'text-[#5b3df5] dark:text-[#c4b5fd]',
-    strokeHex: '#b7a9ff',
-    pulseHex: '#e2dcff',
-    pulseHexLight: '#5b3df5',
+    ...DEFAULT_FAMILY_THEME,
   },
   {
     key: 'Structural',
     count: '07',
     numericCount: 7,
     examples: 'Adapter · Facade',
-    glowColor: 'rgba(34, 211, 238, 0.24)',
-    glowColorLight: 'rgba(8, 145, 178, 0.12)',
-    auraTop: 'radial-gradient(280px circle at 86% 18%, rgba(34, 211, 238, 0.24), transparent 68%)',
-    auraBottom: 'radial-gradient(320px circle at 50% 108%, rgba(6, 182, 212, 0.2), transparent 68%)',
-    auraTopLight: 'radial-gradient(280px circle at 86% 18%, rgba(8, 145, 178, 0.12), transparent 68%)',
-    auraBottomLight: 'radial-gradient(320px circle at 50% 108%, rgba(34, 211, 238, 0.09), transparent 68%)',
-    outerHalo: 'rgba(34, 211, 238, 0.22)',
-    outerHaloLight: 'rgba(8, 145, 178, 0.13)',
-    hairlineHex: 'linear-gradient(90deg, transparent 0%, #22d3ee 50%, transparent 100%)',
-    activeBorder: 'border-cyan-400/50 shadow-[0_22px_50px_-24px_rgba(6,182,212,0.48)]',
-    activeBorderLight: 'border-cyan-500/45 shadow-[0_20px_44px_-22px_rgba(8,145,178,0.26)]',
-    numberClass: 'text-cyan-700 dark:text-cyan-300',
-    motifColor: 'text-cyan-600 dark:text-cyan-300',
-    accentText: 'text-cyan-700 dark:text-cyan-300',
-    strokeHex: '#67e8f9',
-    pulseHex: '#cffafe',
-    pulseHexLight: '#0891b2',
+    ...DEFAULT_FAMILY_THEME,
   },
   {
     key: 'Behavioral',
     count: '11',
     numericCount: 11,
     examples: 'Observer · Strategy',
-    glowColor: 'rgba(251, 191, 36, 0.22)',
-    glowColorLight: 'rgba(217, 119, 6, 0.11)',
-    auraTop: 'radial-gradient(280px circle at 86% 18%, rgba(251, 191, 36, 0.22), transparent 68%)',
-    auraBottom: 'radial-gradient(320px circle at 50% 108%, rgba(245, 158, 11, 0.18), transparent 68%)',
-    auraTopLight: 'radial-gradient(280px circle at 86% 18%, rgba(245, 158, 11, 0.12), transparent 68%)',
-    auraBottomLight: 'radial-gradient(320px circle at 50% 108%, rgba(251, 191, 36, 0.09), transparent 68%)',
-    outerHalo: 'rgba(251, 191, 36, 0.2)',
-    outerHaloLight: 'rgba(217, 119, 6, 0.12)',
-    hairlineHex: 'linear-gradient(90deg, transparent 0%, #fbbf24 50%, transparent 100%)',
-    activeBorder: 'border-amber-400/50 shadow-[0_22px_50px_-24px_rgba(245,158,11,0.44)]',
-    activeBorderLight: 'border-amber-500/45 shadow-[0_20px_44px_-22px_rgba(217,119,6,0.26)]',
-    numberClass: 'text-amber-600 dark:text-amber-300',
-    motifColor: 'text-amber-500 dark:text-amber-300',
-    accentText: 'text-amber-700 dark:text-amber-300',
-    strokeHex: '#fcd34d',
-    pulseHex: '#fef3c7',
-    pulseHexLight: '#d97706',
+    ...DEFAULT_FAMILY_THEME,
   },
 ];
 
@@ -494,7 +468,7 @@ export function PatternFamilyCards({ onNavigate }: { onNavigate: (path: string) 
                   ? isDark
                     ? family.activeBorder
                     : family.activeBorderLight
-                  : 'hover:border-[#5b3df5]/25 dark:hover:border-white/20'
+                  : 'hover:border-black/20 dark:hover:border-white/25'
               }`}
             >
               {/* Dual-layer luminous internal aurora bloom */}
@@ -519,7 +493,7 @@ export function PatternFamilyCards({ onNavigate }: { onNavigate: (path: string) 
                 animate={{ scaleX: isActive ? 1 : 0, opacity: isActive ? 1 : 0 }}
                 transition={{ duration: 0.38, ease: PREMIUM_EASE }}
                 className="pointer-events-none absolute inset-x-0 bottom-0 h-[1.5px] origin-center"
-                style={{ background: family.hairlineHex }}
+                style={{ background: isDark ? family.hairlineHex : family.hairlineHexLight }}
               />
 
               <button
@@ -528,7 +502,7 @@ export function PatternFamilyCards({ onNavigate }: { onNavigate: (path: string) 
                 onFocus={() => setActiveFamily(family.key)}
                 onBlur={() => setActiveFamily(null)}
                 onClick={() => onNavigate(`/patterns?category=${family.key}`)}
-                className="relative z-10 flex h-full min-h-[256px] w-full flex-col justify-between p-7 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#8b73ff] rounded-[inherit]"
+                className="relative z-10 flex h-full min-h-[256px] w-full flex-col justify-between p-7 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#09090b] dark:focus-visible:ring-white rounded-[inherit]"
               >
                 <div className="flex w-full items-start justify-between gap-4">
                   <motion.span
@@ -553,7 +527,7 @@ export function PatternFamilyCards({ onNavigate }: { onNavigate: (path: string) 
 
                 <div className="mt-8 w-full">
                   <div className="flex items-center justify-between gap-3">
-                    <h2 className="font-display text-[22px] font-semibold tracking-[-0.025em] text-[#0c0e1f] dark:text-white">
+                    <h2 className="font-display text-[22px] font-semibold tracking-[-0.025em] text-[#09090b] dark:text-white">
                       {family.key}
                     </h2>
                     <motion.span
@@ -563,18 +537,18 @@ export function PatternFamilyCards({ onNavigate }: { onNavigate: (path: string) 
                         opacity: isActive ? 1 : 0.65,
                       }}
                       transition={FLUID_SPRING}
-                      className={isActive ? family.accentText : 'text-[#7f829c]'}
+                      className={isActive ? family.accentText : 'text-[#71717a]'}
                     >
                       <ArrowUpRight className="h-4.5 w-4.5 shrink-0" />
                     </motion.span>
                   </div>
 
-                  <p className="mt-2 text-[13.5px] leading-relaxed text-[#4f526d] dark:text-[#b2b5ce]">
+                  <p className="mt-2 text-[13.5px] leading-relaxed text-[#52525b] dark:text-[#a1a1aa]">
                     {CATEGORY_META[family.key].description}
                   </p>
 
                   <div className="mt-5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t hairline-rule pt-3.5 text-xs">
-                    <span className="font-mono text-[11px] text-[#6d7190] dark:text-[#969ab8]">
+                    <span className="font-mono text-[11px] text-[#71717a] dark:text-[#a1a1aa]">
                       {family.examples}
                     </span>
                     <motion.span

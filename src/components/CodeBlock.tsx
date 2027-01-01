@@ -12,24 +12,24 @@ interface CodeBlockProps {
 }
 
 const TOKEN_COLORS = {
-  key: 'text-[#5b3df5] dark:text-[#c4b5fd]', // iris-lavender
-  string: 'text-[#047857] dark:text-[#6ee7b7]', // mint-emerald
-  number: 'text-[#0369a1] dark:text-[#7dd3fc]', // sky-cyan
-  literal: 'text-[#b45309] dark:text-[#fcd34d]', // amber (true/false/null/None)
-  keyword: 'text-[#7e22ce] dark:text-[#d8b4fe]', // violet-orchid
-  fn: 'text-[#1d4ed8] dark:text-[#93c5fd]', // periwinkle-blue
-  flag: 'text-[#5b3df5] dark:text-[#c4b5fd]', // curl flags / cli options
-  verb: 'text-[#0369a1] font-semibold dark:text-[#7dd3fc]', // GET / POST / curl
-  punct: 'text-[#6c7194] dark:text-[#848ab0]', // slate-iris punctuation
-  comment: 'text-[#767a99] italic dark:text-[#7d83a8]', // muted comments
-  plain: 'text-[#161830] dark:text-[#edf0ff]', // legible base text
+  key: 'text-[#2b261f] dark:text-[#f2ede3]', // warm ivory-charcoal
+  string: 'text-[#7d5f24] dark:text-[#e4cfa0]', // champagne gold
+  number: 'text-[#964f2d] dark:text-[#d9a682]', // burnished copper-bronze
+  literal: 'text-[#876a22] dark:text-[#cbb06a]', // antique brass (true/false/null/None)
+  keyword: 'text-[#7a4540] dark:text-[#d4a39c]', // smoked rose-bronze
+  fn: 'text-[#524c41] dark:text-[#d8d0c0]', // soft champagne pearl
+  flag: 'text-[#4b463d] dark:text-[#c7c0b4]', // pewter flags / cli options
+  verb: 'text-[#6e5119] font-semibold dark:text-[#f0dcb0]', // GET / POST / curl
+  punct: 'text-[#7c776e] dark:text-[#847e73]', // muted stone punctuation
+  comment: 'text-[#8a847a] italic dark:text-[#706a60]', // warm ash comments
+  plain: 'text-[#1c1a17] dark:text-[#ebe7df]', // legible warm base text
 };
 
 const LANG_ACCENT_DOT: Record<Exclude<CodeLanguage, 'auto'>, string> = {
-  json: 'bg-[#0284c7] dark:bg-[#7dd3fc]',
-  bash: 'bg-[#059669] dark:bg-[#6ee7b7]',
-  javascript: 'bg-[#d97706] dark:bg-[#fcd34d]',
-  python: 'bg-[#6d4aff] dark:bg-[#c4b5fd]',
+  json: 'bg-[#9e7a34] dark:bg-[#e4cfa0]',
+  bash: 'bg-[#8f5236] dark:bg-[#d9a682]',
+  javascript: 'bg-[#7d5f24] dark:bg-[#cbb06a]',
+  python: 'bg-[#57524a] dark:bg-[#d6d0c4]',
 };
 
 function detectLanguage(code: string, label?: string): Exclude<CodeLanguage, 'auto'> {
@@ -301,26 +301,26 @@ export function CodeBlock({
   };
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-[#dedbf2] bg-[#f7f6fc] text-[#161830] shadow-[inset_0_1px_0_rgba(255,255,255,0.8),0_10px_28px_-22px_rgba(68,52,168,0.18)] dark:border-white/[0.12] dark:bg-[#060b21] dark:text-[#edf0ff] dark:shadow-[0_12px_32px_-20px_rgba(3,5,24,0.85),inset_0_1px_0_rgba(196,181,253,0.14)]">
-      <div className="flex items-center justify-between border-b border-[#e3e0f3] bg-[#eeecf9] px-4 py-2.5 dark:border-white/[0.09] dark:bg-[#0c1230]">
+    <div className="overflow-hidden rounded-2xl border border-[#e6e1d7] bg-[#faf9f6] text-[#1c1a17] shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_10px_28px_-22px_rgba(125,95,36,0.16)] dark:border-white/[0.1] dark:bg-[#0b0a09] dark:text-[#ebe7df] dark:shadow-[0_12px_32px_-20px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(228,207,160,0.12)]">
+      <div className="flex items-center justify-between border-b border-[#e6e1d7] bg-[#f3f0ea] px-4 py-2.5 dark:border-white/[0.08] dark:bg-[#12110e]">
         <div className="flex items-center gap-2 min-w-0">
           <span
             aria-hidden="true"
-            className={`h-2 w-2 shrink-0 rounded-full ${LANG_ACCENT_DOT[resolvedLang]} opacity-85`}
+            className={`h-2 w-2 shrink-0 rounded-full ${LANG_ACCENT_DOT[resolvedLang]} opacity-90`}
           />
-          <span className="truncate font-mono text-xs text-[#4b4e6b] dark:text-[#c1c5df]">
+          <span className="truncate font-mono text-xs text-[#57524a] dark:text-[#d6d0c4]">
             {label || 'Code'}
           </span>
         </div>
         <button
           type="button"
           onClick={handleCopy}
-          className="inline-flex items-center gap-1.5 rounded-full border border-[#d5d1ea] bg-white/80 px-3 py-1 text-xs font-medium text-[#373a56] transition-colors duration-150 hover:border-[#6d4aff]/45 hover:bg-[#f2efff] hover:text-[#4c2fe0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8b73ff] whitespace-nowrap shrink-0 cursor-pointer dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-[#d4d7ec] dark:hover:border-[#8b73ff]/45 dark:hover:bg-[#8b73ff]/15 dark:hover:text-white"
+          className="inline-flex items-center gap-1.5 rounded-full border border-[#dfd9cd] bg-white/85 px-3 py-1 text-xs font-medium text-[#3f3a32] transition-colors duration-150 hover:border-[var(--accent)] hover:bg-[rgba(var(--accent-rgb),0.1)] hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] whitespace-nowrap shrink-0 cursor-pointer dark:border-white/[0.1] dark:bg-white/[0.04] dark:text-[#e6e0d4] dark:hover:border-[rgba(var(--accent-rgb),0.55)] dark:hover:bg-[rgba(var(--accent-rgb),0.14)] dark:hover:text-[var(--accent)]"
         >
           {copied ? (
             <>
-              <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
-              <span className="text-emerald-700 dark:text-emerald-300">Copied</span>
+              <Check className="h-3.5 w-3.5 text-[#7d5f24] dark:text-[#e4cfa0]" />
+              <span className="text-[#7d5f24] dark:text-[#e4cfa0]">Copied</span>
             </>
           ) : (
             <>
@@ -330,7 +330,7 @@ export function CodeBlock({
           )}
         </button>
       </div>
-      <pre className={`${maxHeightClass} overflow-auto px-5 py-4 font-mono text-[13px] leading-[1.7] text-[#161830] dark:text-[#edf0ff]`}>
+      <pre className={`${maxHeightClass} overflow-auto px-5 py-4 font-mono text-[13px] leading-[1.7] text-[#1c1a17] dark:text-[#ebe7df]`}>
         <code>{highlighted}</code>
       </pre>
     </div>

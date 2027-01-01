@@ -16,7 +16,7 @@ export function SpotlightCard({
   children,
   className = '',
   tilt = false,
-  glowColor = 'rgba(158, 138, 255, 0.16)',
+  glowColor = 'rgba(var(--accent-rgb), 0.14)',
 }: SpotlightCardProps) {
   const ref = useRef<HTMLDivElement>(null);
 
@@ -31,7 +31,7 @@ export function SpotlightCard({
   const smoothOpacity = useSpring(opacity, { stiffness: 260, damping: 32 });
 
   const surfaceGlow = useMotionTemplate`radial-gradient(420px circle at ${mouseX}px ${mouseY}px, ${glowColor}, transparent 68%)`;
-  const borderGlow = useMotionTemplate`radial-gradient(280px circle at ${mouseX}px ${mouseY}px, rgba(220, 213, 255, 0.42), transparent 70%)`;
+  const borderGlow = useMotionTemplate`radial-gradient(280px circle at ${mouseX}px ${mouseY}px, rgba(var(--accent-rgb), 0.42), transparent 70%)`;
 
   const handleMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const el = ref.current;

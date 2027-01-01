@@ -1,12 +1,11 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ArrowUpRight, Moon, Sun, Menu, X, LogOut, Clock, Bookmark, Search } from 'lucide-react';
+import { Moon, Sun, Menu, X, LogOut, Clock, Bookmark, Search } from 'lucide-react';
 import {
   AnimatePresence,
   animate,
   motion,
   useMotionValue,
   useReducedMotion,
-  useScroll,
   useSpring,
   useTransform,
 } from 'framer-motion';
@@ -95,9 +94,6 @@ export function Navbar({ currentPath, onNavigate, onOpenCommandPalette }: Navbar
   const hoverWidth = useSpring(hoverWidthRaw, { stiffness: 460, damping: 34, mass: 0.6 });
   const hoverOpacity = useSpring(hoverOpacityRaw, { stiffness: 360, damping: 32 });
 
-  // Scroll-coupled refractive progress glint inside the floating glass capsule
-  const { scrollYProgress } = useScroll();
-  const smoothProgress = useSpring(scrollYProgress, { stiffness: 260, damping: 34, mass: 0.4 });
 
   const measureLink = useCallback((path: string) => {
     const el = linkRefs.current[path];
@@ -301,14 +297,13 @@ export function Navbar({ currentPath, onNavigate, onOpenCommandPalette }: Navbar
               : 'h-16 rounded-full border border-transparent bg-transparent px-0'
           }`}
         >
-          {/* Scroll-linked refractive hairline running quietly along the bottom of the capsule */}
-          <motion.span
-            aria-hidden="true"
-            style={{ scaleX: smoothProgress, transformOrigin: '0% 50%' }}
-            className={`pointer-events-none absolute inset-x-6 bottom-0 h-[1.5px] rounded-full bg-gradient-to-r from-[#5b3df5]/0 via-[#5b3df5]/55 to-[#0891b2]/55 transition-opacity duration-300 dark:via-[#a796ff]/65 dark:to-[#22d3ee]/60 ${
-              scrolled ? 'opacity-100' : 'opacity-0'
-            }`}
-          />
+          {/* Inner clipped liquid-glass optics: curved mirror sheen, chromatic endcaps & cursor gloss */}
+          {scrolled && (
+            <div aria-hidden="true" className="frosted-bar-optics">
+              <div className="frosted-bar-mirror" />
+              <div className="frosted-bar-spot" />
+            </div>
+          )}
 
           {/* Left: Interactive geometric mark + crisp wordmark */}
           <a
@@ -316,12 +311,12 @@ export function Navbar({ currentPath, onNavigate, onOpenCommandPalette }: Navbar
             onClick={(e) => handleLinkClick(e, '/')}
             onPointerEnter={() => setLogoHovered(true)}
             onPointerLeave={() => setLogoHovered(false)}
-            className="group relative z-10 inline-flex items-center gap-2.5 text-[15.5px] font-semibold tracking-[-0.025em] text-[#0c0e1f] whitespace-nowrap shrink-0 rounded-full pl-1 pr-1.5 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8b73ff] dark:text-white"
+            className="group relative z-10 inline-flex items-center gap-2.5 text-[15.5px] font-semibold tracking-[-0.025em] text-[#09090b] whitespace-nowrap shrink-0 rounded-full pl-1 pr-1.5 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] dark:text-white"
           >
             <motion.span
               animate={logoHovered && !prefersReduced ? { scale: 1.08 } : { scale: 1 }}
               transition={NAV_SPRING}
-              className="flex h-6 w-6 items-center justify-center rounded-[7px] bg-[#0c0e1f] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.22)] transition-shadow duration-200 group-hover:shadow-[0_4px_14px_-3px_rgba(91,61,245,0.55)] dark:bg-white dark:text-[#010314] dark:group-hover:shadow-[0_4px_16px_-3px_rgba(167,150,255,0.7)]"
+              className="flex h-6 w-6 items-center justify-center rounded-[7px] bg-[#09090b] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.22)] transition-all duration-200 group-hover:bg-[var(--accent)] group-hover:text-[var(--accent-ink)] group-hover:shadow-[0_4px_16px_-3px_rgba(var(--accent-rgb),0.55)] dark:bg-white dark:text-[#070708] dark:group-hover:bg-[var(--accent)] dark:group-hover:text-[var(--accent-ink)]"
               aria-hidden="true"
             >
               <svg
@@ -346,12 +341,12 @@ export function Navbar({ currentPath, onNavigate, onOpenCommandPalette }: Navbar
                 </motion.g>
               </svg>
             </motion.span>
-            <span className="transition-colors duration-200 group-hover:text-[#4f32e6] dark:group-hover:text-[#c8bcff]">
+            <span className="transition-colors duration-200 group-hover:text-[var(--accent)]">
               PatternPilot
             </span>
           </a>
 
-          {/* Center: Optical Liquid Glass navigation rail with viscous droplet lens */}
+          {/* Center: Optical Liquid Glass navigation rail with Champagne Gold active pill */}
           <nav
             ref={navRailRef}
             aria-label="Main navigation"
@@ -359,7 +354,7 @@ export function Navbar({ currentPath, onNavigate, onOpenCommandPalette }: Navbar
             onPointerLeave={handleRailPointerLeave}
             className={`relative z-10 hidden md:flex items-center gap-0.5 rounded-full p-1 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
               scrolled
-                ? 'border border-black/[0.055] bg-black/[0.025] shadow-[inset_0_1px_2px_rgba(12,14,31,0.05)] dark:border-white/[0.075] dark:bg-white/[0.035] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.32)]'
+                ? 'border border-black/[0.06] bg-black/[0.03] shadow-[inset_0_1px_2px_rgba(9,9,11,0.05)] dark:border-white/[0.09] dark:bg-black/[0.2] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.45)]'
                 : 'liquid-glass-rail'
             }`}
           >
@@ -374,7 +369,7 @@ export function Navbar({ currentPath, onNavigate, onOpenCommandPalette }: Navbar
               className="liquid-glass-hover-lens pointer-events-none absolute top-1 bottom-1 z-[1] rounded-full"
             />
 
-            {/* Primary viscous Liquid Glass droplet lens (asymmetric leading/trailing springs + volume squish) */}
+            {/* Primary viscous Liquid Glass Champagne Gold droplet pill */}
             <motion.span
               aria-hidden="true"
               style={{
@@ -385,14 +380,14 @@ export function Navbar({ currentPath, onNavigate, onOpenCommandPalette }: Navbar
               }}
               className="liquid-glass-droplet pointer-events-none absolute top-1 bottom-1 z-[2] overflow-hidden rounded-full will-change-[left,width,transform]"
             >
-              {/* Subtle chromatic shimmer intensifies mid-glide as the droplet stretches */}
+              {/* Subtle luminous shimmer intensifies mid-glide as the droplet stretches */}
               <motion.span
                 style={{ opacity: dropTransitGlow }}
-                className="pointer-events-none absolute inset-0 rounded-full bg-gradient-to-r from-[#5b3df5]/20 via-transparent to-[#0891b2]/22 dark:from-[#a796ff]/30 dark:via-transparent dark:to-[#22d3ee]/30"
+                className="pointer-events-none absolute inset-0 rounded-full bg-gradient-to-r from-white/35 via-transparent to-white/25"
               />
 
-              {/* Curved top meniscus light reflection */}
-              <span className="pointer-events-none absolute inset-x-2 top-[1px] h-[42%] rounded-full bg-gradient-to-b from-white/70 to-transparent dark:from-white/30 dark:to-transparent" />
+              {/* Curved top meniscus liquid-glass reflection */}
+              <span className="pointer-events-none absolute inset-x-1.5 top-[1px] h-[46%] rounded-full bg-gradient-to-b from-white/55 to-transparent dark:from-white/48 dark:to-transparent" />
 
               {/* Traveling specular ribbon swept once on every tab switch */}
               <AnimatePresence>
@@ -406,9 +401,6 @@ export function Navbar({ currentPath, onNavigate, onOpenCommandPalette }: Navbar
                   />
                 )}
               </AnimatePresence>
-
-              {/* Subtle precision iris anchor hairline at bottom meniscus */}
-              <span className="pointer-events-none absolute inset-x-0 bottom-[2px] mx-auto block h-[1.5px] w-4 rounded-full bg-[#5b3df5]/80 dark:bg-[#c8bcff]/90" />
             </motion.span>
 
             {NAV_ITEMS.map((item) => {
@@ -426,12 +418,12 @@ export function Navbar({ currentPath, onNavigate, onOpenCommandPalette }: Navbar
                   onFocus={() => setHoveredPath(item.path)}
                   onBlur={() => setHoveredPath(null)}
                   aria-current={active ? 'page' : undefined}
-                  className={`relative z-10 rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-colors duration-200 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8b73ff] ${
+                  className={`relative z-10 rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-colors duration-200 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
                     active
-                      ? 'text-[#0c0e1f] font-semibold dark:text-white'
+                      ? 'text-[#070708] font-semibold'
                       : isHovered
-                        ? 'text-[#0c0e1f] dark:text-white'
-                        : 'text-neutral-600 dark:text-[#a6a9c4]'
+                        ? 'text-[var(--accent)]'
+                        : 'text-neutral-700 dark:text-[#b4b4bc]'
                   }`}
                 >
                   {item.label}
@@ -454,10 +446,10 @@ export function Navbar({ currentPath, onNavigate, onOpenCommandPalette }: Navbar
                 }}
                 aria-label={navMenuOpen ? 'Close menu' : 'Open menu'}
                 aria-expanded={navMenuOpen}
-                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border backdrop-blur-xl transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8b73ff] ${
+                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border backdrop-blur-xl transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
                   navMenuOpen
-                    ? 'border-[#5b3df5]/45 bg-[#5b3df5]/[0.12] text-[#4f32e6] shadow-[inset_0_1px_0_rgba(255,255,255,0.6),0_4px_12px_-4px_rgba(91,61,245,0.35)] dark:border-[#a796ff]/50 dark:bg-[#8b73ff]/[0.2] dark:text-[#e3dcff]'
-                    : 'border-black/[0.09] bg-white/75 text-neutral-600 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] hover:border-black/[0.16] hover:bg-white/95 hover:text-[#0c0e1f] dark:border-white/[0.12] dark:bg-white/[0.06] dark:text-[#b2b5ce] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] dark:hover:border-white/[0.24] dark:hover:bg-white/[0.12] dark:hover:text-white'
+                    ? 'border-[rgba(var(--accent-rgb),0.6)] bg-[rgba(var(--accent-rgb),0.16)] text-[var(--accent)] shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_4px_14px_-4px_rgba(var(--accent-rgb),0.45)]'
+                    : 'border-black/[0.09] bg-white/75 text-neutral-600 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] hover:border-[rgba(var(--accent-rgb),0.55)] hover:bg-[rgba(var(--accent-rgb),0.12)] hover:text-[var(--accent)] dark:border-white/[0.12] dark:bg-white/[0.06] dark:text-[#a1a1aa] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] dark:hover:border-[rgba(var(--accent-rgb),0.55)] dark:hover:bg-[rgba(var(--accent-rgb),0.16)] dark:hover:text-[var(--accent)]'
                 }`}
               >
                 <AnimatePresence mode="wait" initial={false}>
@@ -477,9 +469,9 @@ export function Navbar({ currentPath, onNavigate, onOpenCommandPalette }: Navbar
               <AnimatePresence>
                 {navMenuOpen && (
                   <motion.div
-                    initial={{ opacity: 0, y: 8, scale: 0.95 }}
+                    initial={{ opacity: 0, y: -6, scale: 0.96 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: 4, scale: 0.96 }}
+                    exit={{ opacity: 0, y: -4, scale: 0.97 }}
                     transition={{ type: 'spring', stiffness: 460, damping: 32, mass: 0.65 }}
                     style={{ transformOrigin: 'top right' }}
                     className="liquid-glass-popover absolute right-0 top-full mt-3 w-60 overflow-hidden rounded-2xl"
@@ -495,17 +487,11 @@ export function Navbar({ currentPath, onNavigate, onOpenCommandPalette }: Navbar
                             aria-current={active ? 'page' : undefined}
                             className={`flex items-center justify-between rounded-xl px-3 py-2 text-sm font-medium transition-colors ${
                               active
-                                ? 'bg-black/[0.06] text-[#0c0e1f] dark:bg-white/[0.11] dark:text-white'
-                                : 'text-neutral-600 hover:bg-black/[0.04] dark:text-[#9c9eb8] dark:hover:bg-white/[0.06]'
+                                ? 'bg-[#e4cfa0] text-[#070708] font-semibold shadow-[inset_0_1px_0_rgba(255,252,240,0.85)]'
+                                : 'text-neutral-600 hover:bg-[rgba(var(--accent-rgb),0.1)] hover:text-[var(--accent)] dark:text-[#b4b4bc] dark:hover:bg-[rgba(var(--accent-rgb),0.14)] dark:hover:text-[var(--accent)]'
                             }`}
                           >
                             <span>{item.label}</span>
-                            {active && (
-                              <span
-                                aria-hidden="true"
-                                className="h-1.5 w-1.5 rounded-full bg-[#5b3df5] dark:bg-[#a796ff]"
-                              />
-                            )}
                           </a>
                         );
                       })}
@@ -519,13 +505,13 @@ export function Navbar({ currentPath, onNavigate, onOpenCommandPalette }: Navbar
                             setNavMenuOpen(false);
                             onOpenCommandPalette();
                           }}
-                          className="flex w-full items-center justify-between gap-2.5 rounded-xl px-3 py-2 text-left text-sm text-neutral-700 transition-colors hover:bg-black/[0.045] cursor-pointer dark:text-[#e2e3f4] dark:hover:bg-white/[0.07]"
+                          className="flex w-full items-center justify-between gap-2.5 rounded-xl px-3 py-2 text-left text-sm text-neutral-700 transition-colors hover:bg-black/[0.045] cursor-pointer dark:text-[#e4e4e7] dark:hover:bg-white/[0.07]"
                         >
                           <span className="inline-flex items-center gap-2.5">
                             <Search className="h-4 w-4 text-neutral-400" />
                             <span>Quick search</span>
                           </span>
-                          <kbd className="rounded-md border hairline-rule bg-[var(--surface-subtle)]/80 px-1.5 py-0.5 font-mono text-[10px] text-neutral-500 dark:text-[#9c9eb8]">
+                          <kbd className="rounded-md border hairline-rule bg-[var(--surface-subtle)]/80 px-1.5 py-0.5 font-mono text-[10px] text-neutral-500 dark:text-[#a1a1aa]">
                             ⌘K
                           </kbd>
                         </button>
@@ -538,7 +524,7 @@ export function Navbar({ currentPath, onNavigate, onOpenCommandPalette }: Navbar
                               setNavMenuOpen(false);
                               onNavigate('/app?history=1');
                             }}
-                            className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm text-neutral-700 transition-colors hover:bg-black/[0.045] cursor-pointer dark:text-[#e2e3f4] dark:hover:bg-white/[0.07]"
+                            className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm text-neutral-700 transition-colors hover:bg-black/[0.045] cursor-pointer dark:text-[#e4e4e7] dark:hover:bg-white/[0.07]"
                           >
                             <Clock className="h-4 w-4 text-neutral-400" />
                             <span>Saved history</span>
@@ -549,7 +535,7 @@ export function Navbar({ currentPath, onNavigate, onOpenCommandPalette }: Navbar
                               setNavMenuOpen(false);
                               onNavigate('/patterns?saved=1');
                             }}
-                            className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm text-neutral-700 transition-colors hover:bg-black/[0.045] cursor-pointer dark:text-[#e2e3f4] dark:hover:bg-white/[0.07]"
+                            className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm text-neutral-700 transition-colors hover:bg-black/[0.045] cursor-pointer dark:text-[#e4e4e7] dark:hover:bg-white/[0.07]"
                           >
                             <Bookmark className="h-4 w-4 text-neutral-400" />
                             <span>Saved patterns</span>
@@ -559,7 +545,7 @@ export function Navbar({ currentPath, onNavigate, onOpenCommandPalette }: Navbar
                     </div>
 
                     <div className="p-3">
-                      <p className="mb-2 px-1 text-xs font-medium text-neutral-500 dark:text-[#7f82a0]">
+                      <p className="mb-2 px-1 text-xs font-medium text-neutral-500 dark:text-[#71717a]">
                         Appearance
                       </p>
                       <div
@@ -573,15 +559,15 @@ export function Navbar({ currentPath, onNavigate, onOpenCommandPalette }: Navbar
                           aria-pressed={theme === 'light'}
                           className={`relative flex h-7 items-center justify-center gap-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
                             theme === 'light'
-                              ? 'text-[#0c0e1f]'
-                              : 'text-neutral-500 hover:text-[#0c0e1f] dark:text-[#9c9eb8] dark:hover:text-white'
+                              ? 'text-[#09090b]'
+                              : 'text-neutral-500 hover:text-[#09090b] dark:text-[#a1a1aa] dark:hover:text-white'
                           }`}
                         >
                           {theme === 'light' && (
                             <motion.span
                               layoutId="navbar-theme-pill"
                               transition={{ type: 'spring', stiffness: 460, damping: 32 }}
-                              className="absolute inset-0 rounded-full bg-white shadow-[0_1px_3px_rgba(12,14,31,0.1),inset_0_1px_0_#fff]"
+                              className="absolute inset-0 rounded-full bg-white shadow-[0_1px_3px_rgba(9,9,11,0.1),inset_0_1px_0_#fff]"
                             />
                           )}
                           <Sun className="relative z-10 h-3 w-3" />
@@ -594,14 +580,14 @@ export function Navbar({ currentPath, onNavigate, onOpenCommandPalette }: Navbar
                           className={`relative flex h-7 items-center justify-center gap-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
                             theme === 'dark'
                               ? 'text-white'
-                              : 'text-neutral-500 hover:text-[#0c0e1f] dark:text-[#9c9eb8] dark:hover:text-white'
+                              : 'text-neutral-500 hover:text-[#09090b] dark:text-[#a1a1aa] dark:hover:text-white'
                           }`}
                         >
                           {theme === 'dark' && (
                             <motion.span
                               layoutId="navbar-theme-pill"
                               transition={{ type: 'spring', stiffness: 460, damping: 32 }}
-                              className="absolute inset-0 rounded-full bg-gradient-to-b from-white/20 to-[#5b3df5]/30 shadow-[inset_0_1px_0_rgba(255,255,255,0.28)]"
+                              className="absolute inset-0 rounded-full bg-white/18 shadow-[inset_0_1px_0_rgba(255,255,255,0.28)]"
                             />
                           )}
                           <Moon className="relative z-10 h-3 w-3" />
@@ -630,7 +616,7 @@ export function Navbar({ currentPath, onNavigate, onOpenCommandPalette }: Navbar
                       aria-expanded={accountOpen}
                       aria-label="Account menu"
                       title={displayName}
-                      className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full border border-black/[0.1] bg-[var(--surface-elevated)] shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] transition-colors hover:border-[#8b73ff] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8b73ff] dark:border-white/[0.16]"
+                      className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full border border-black/[0.1] bg-[var(--surface-elevated)] shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] transition-colors hover:border-[var(--accent)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] dark:border-white/[0.16] dark:hover:border-[var(--accent)]"
                     >
                       {user.photoURL && !avatarError ? (
                         <img
@@ -641,7 +627,7 @@ export function Navbar({ currentPath, onNavigate, onOpenCommandPalette }: Navbar
                           className="h-full w-full object-cover"
                         />
                       ) : (
-                        <span className="flex h-full w-full items-center justify-center bg-[#0c0e1f] text-[11px] font-bold text-white dark:bg-white dark:text-[#010314]">
+                        <span className="flex h-full w-full items-center justify-center bg-[#09090b] text-[11px] font-bold text-white dark:bg-white dark:text-[#050506]">
                           {initials}
                         </span>
                       )}
@@ -650,18 +636,18 @@ export function Navbar({ currentPath, onNavigate, onOpenCommandPalette }: Navbar
                     <AnimatePresence>
                       {accountOpen && (
                         <motion.div
-                          initial={{ opacity: 0, y: 8, scale: 0.95 }}
+                          initial={{ opacity: 0, y: -6, scale: 0.96 }}
                           animate={{ opacity: 1, y: 0, scale: 1 }}
-                          exit={{ opacity: 0, y: 4, scale: 0.96 }}
+                          exit={{ opacity: 0, y: -4, scale: 0.97 }}
                           transition={{ type: 'spring', stiffness: 460, damping: 32, mass: 0.65 }}
                           style={{ transformOrigin: 'top right' }}
                           className="liquid-glass-popover absolute right-0 top-full mt-3 w-60 overflow-hidden rounded-2xl"
                         >
                           <div className="border-b hairline-rule px-4 py-3">
-                            <p className="truncate text-sm font-semibold text-[#0c0e1f] dark:text-white">
+                            <p className="truncate text-sm font-semibold text-[#09090b] dark:text-white">
                               {displayName}
                             </p>
-                            <p className="truncate text-xs text-neutral-500 dark:text-[#9c9eb8]">
+                            <p className="truncate text-xs text-neutral-500 dark:text-[#a1a1aa]">
                               {user.email || user.phoneNumber}
                             </p>
                           </div>
@@ -684,26 +670,16 @@ export function Navbar({ currentPath, onNavigate, onOpenCommandPalette }: Navbar
                     </AnimatePresence>
                   </div>
                 ) : (
-                  <div className="flex items-center gap-2.5">
-                    <button
-                      type="button"
-                      onClick={() => onNavigate('/login')}
-                      className="hidden rounded-full px-2.5 py-1 text-[13px] font-medium text-neutral-600 transition-colors hover:bg-black/[0.04] hover:text-[#0c0e1f] cursor-pointer sm:inline dark:text-[#b4b6cc] dark:hover:bg-white/[0.06] dark:hover:text-white"
-                    >
-                      Log in
-                    </button>
-                    <motion.button
-                      type="button"
-                      whileHover={prefersReduced ? undefined : { y: -1 }}
-                      whileTap={{ scale: 0.96 }}
-                      transition={NAV_SPRING}
-                      onClick={() => onNavigate('/app')}
-                      className="liquid-glass-cta group inline-flex h-8 items-center gap-1 rounded-full border border-black/[0.12] bg-[#0c0e1f] pl-3.5 pr-2.5 text-[12.5px] font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_4px_12px_-4px_rgba(12,14,31,0.35)] transition-colors hover:bg-[#191c3a] cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8b73ff] dark:border-white/[0.2] dark:bg-white/[0.11] dark:text-white dark:backdrop-blur-xl dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.3),0_4px_14px_-4px_rgba(109,74,255,0.4)] dark:hover:bg-white/[0.18]"
-                    >
-                      <span className="relative z-10">Open app</span>
-                      <ArrowUpRight className="relative z-10 h-3.5 w-3.5 opacity-80 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-[1.5px] group-hover:-translate-y-[1.5px] group-hover:opacity-100" />
-                    </motion.button>
-                  </div>
+                  <motion.button
+                    type="button"
+                    whileHover={prefersReduced ? undefined : { y: -1 }}
+                    whileTap={{ scale: 0.96 }}
+                    transition={NAV_SPRING}
+                    onClick={() => onNavigate('/login')}
+                    className="liquid-glass-cta inline-flex h-8 items-center justify-center rounded-full border border-[rgba(var(--accent-rgb),0.45)] bg-[var(--accent)] px-4 text-[12.5px] font-semibold text-[var(--accent-ink)] shadow-[inset_0_1px_0_rgba(255,252,240,0.65),0_4px_14px_-4px_rgba(var(--accent-rgb),0.45)] transition-all hover:brightness-105 hover:shadow-[0_6px_18px_-4px_rgba(var(--accent-rgb),0.55)] cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                  >
+                    <span className="relative z-10">Log in</span>
+                  </motion.button>
                 )}
               </>
             )}

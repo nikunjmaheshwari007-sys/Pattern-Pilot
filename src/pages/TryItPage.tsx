@@ -145,14 +145,14 @@ function FriendlyLoader({ message }: { message: string }) {
       className="ev-panel-card p-6"
     >
       <div className="mb-5 flex items-center gap-3">
-        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#f2efff] dark:bg-[#231a54]/70">
+        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#f4f4f5] dark:bg-[#1c1c20]/70">
           <motion.div
             animate={{ rotate: 360 }}
             transition={{ repeat: Infinity, duration: 1.1, ease: 'linear' }}
-            className="h-4 w-4 rounded-full border-2 border-[#d8d0ff] border-t-[#5b3df5] dark:border-[#4b38b3]/65 dark:border-t-[#b4a6ff]"
+            className="h-4 w-4 rounded-full border-2 border-[#e4e4e7] border-t-[#18181b] dark:border-[#3f3f46]/65 dark:border-t-[#e4e4e7]"
           />
         </div>
-        <p className="font-display text-sm font-medium text-[#0c0e1f] dark:text-[#e8e9f8]">
+        <p className="font-display text-sm font-medium text-[#09090b] dark:text-[#f4f4f5]">
           {message}
         </p>
       </div>
@@ -636,10 +636,10 @@ export function TryItPage({ search = '', onNavigate, onReplaceSearch }: TryItPag
           <div>
             <AnimatedHeading
               text="Pattern Lab"
-              className="font-display text-3xl font-semibold tracking-[-0.035em] text-[#0c0e1f] sm:text-[2.25rem] dark:text-white"
+              className="font-display text-3xl font-semibold tracking-[-0.035em] text-[#09090b] sm:text-[2.25rem] dark:text-white"
             />
             <Reveal immediate delay={0.08} y={8}>
-              <p className="mt-1.5 text-sm text-[#565872] dark:text-[#9c9eb8]">
+              <p className="mt-1.5 text-sm text-[#52525b] dark:text-[#a1a1aa]">
                 Analyze snippets, get tailored pattern picks, or refactor messy logic.
               </p>
             </Reveal>
@@ -662,12 +662,12 @@ export function TryItPage({ search = '', onNavigate, onReplaceSearch }: TryItPag
             <button
               type="button"
               onClick={() => setHistoryOpen(true)}
-              className="group inline-flex h-10 items-center gap-2 rounded-xl border border-black/[0.08] bg-white px-3.5 text-sm font-medium text-[#0c0e1f] transition-all duration-150 hover:border-black/[0.15] hover:bg-[#f6f5fc] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8b73ff]/40 dark:border-white/[0.1] dark:bg-[#090d24] dark:text-[#e8e9f8] dark:hover:border-white/[0.2] dark:hover:bg-[#11163a]"
+              className="group inline-flex h-10 items-center gap-2 rounded-xl border border-black/[0.08] bg-white px-3.5 text-sm font-medium text-[#09090b] transition-all duration-150 hover:border-black/[0.15] hover:bg-[#fafafa] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#09090b]/40 dark:focus-visible:ring-white/40 dark:border-white/[0.1] dark:bg-[#0c0c0f] dark:text-[#f4f4f5] dark:hover:border-white/[0.2] dark:hover:bg-[#16161a]"
             >
-              <Clock className="h-4 w-4 text-[#7b7e98] transition-colors group-hover:text-[#5b3df5] dark:text-[#7f82a0] dark:group-hover:text-[#c8bcff]" />
+              <Clock className="h-4 w-4 text-[#71717a] transition-colors group-hover:text-[#18181b] dark:text-[#a1a1aa] dark:group-hover:text-[#d4d4d8]" />
               <span>History</span>
               {uid && historyItems.length > 0 && (
-                <span className="font-mono text-xs tabular-nums text-[#7b7e98] dark:text-[#6f7292]">
+                <span className="font-mono text-xs tabular-nums text-[#71717a] dark:text-[#71717a]">
                   {historyItems.length}
                 </span>
               )}
@@ -690,10 +690,10 @@ export function TryItPage({ search = '', onNavigate, onReplaceSearch }: TryItPag
                 type="button"
                 aria-selected={active}
                 onClick={() => setActiveTab(tab.key)}
-                className={`relative px-4 py-3 text-sm font-medium transition-colors duration-200 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8b73ff] rounded-t-lg ${
+                className={`relative px-4 py-3 text-sm font-medium transition-colors duration-200 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#09090b] dark:focus-visible:ring-white rounded-t-lg ${
                   active
-                    ? 'text-[#0c0e1f] dark:text-white'
-                    : 'text-[#6c6f8a] hover:text-[#0c0e1f] dark:text-[#7f82a0] dark:hover:text-[#e2e3f4]'
+                    ? 'text-[#09090b] dark:text-white'
+                    : 'text-[#71717a] hover:text-[#09090b] dark:text-[#a1a1aa] dark:hover:text-[#e4e4e7]'
                 }`}
               >
                 {tab.label}
@@ -701,7 +701,7 @@ export function TryItPage({ search = '', onNavigate, onReplaceSearch }: TryItPag
                   <motion.span
                     layoutId="pattern-lab-tab-underline"
                     transition={{ type: 'spring', stiffness: 460, damping: 36 }}
-                    className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-[#5b3df5] dark:bg-[#a796ff]"
+                    className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-[#18181b] dark:bg-[#e4e4e7]"
                   />
                 )}
               </button>
@@ -725,7 +725,7 @@ export function TryItPage({ search = '', onNavigate, onReplaceSearch }: TryItPag
                 <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <label
                     htmlFor="identify-code"
-                    className="text-[15px] font-semibold tracking-[-0.015em] text-[#0c0e1f] dark:text-white"
+                    className="text-[15px] font-semibold tracking-[-0.015em] text-[#09090b] dark:text-white"
                   >
                     Paste your code
                   </label>
@@ -769,16 +769,16 @@ export function TryItPage({ search = '', onNavigate, onReplaceSearch }: TryItPag
                 />
 
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-4 border-t hairline-rule pt-4">
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#6c6f8a] dark:text-[#7f82a0]">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#71717a] dark:text-[#a1a1aa]">
                     <span>Any class, function, or module</span>
                     <span aria-hidden="true" className="opacity-50">·</span>
-                    <span className="font-mono tabular-nums text-[#7b7e98] dark:text-[#6f7292]">
+                    <span className="font-mono tabular-nums text-[#71717a] dark:text-[#71717a]">
                       {identifyCode.length} / 6000
                     </span>
                   </div>
 
                   <div className="flex items-center gap-3">
-                    <span className="hidden items-center gap-1.5 text-xs text-[#7b7e98] sm:inline-flex dark:text-[#6f7292]">
+                    <span className="hidden items-center gap-1.5 text-xs text-[#71717a] sm:inline-flex dark:text-[#71717a]">
                       <kbd className="rounded-md border border-black/[0.08] bg-black/[0.03] px-1.5 py-0.5 font-mono text-[10px] dark:border-white/[0.1] dark:bg-white/[0.05]">⌘↵</kbd>
                       <span>to run</span>
                     </span>
@@ -786,7 +786,7 @@ export function TryItPage({ search = '', onNavigate, onReplaceSearch }: TryItPag
                       type="button"
                       disabled={identifyLoading || identifyCode.trim().length < 5}
                       onClick={runIdentify}
-                      className="ev-btn-primary inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8b73ff]"
+                      className="ev-btn-primary inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#09090b] dark:focus-visible:ring-white"
                     >
                       <ScanSearch className="h-4 w-4" />
                       <span>{identifyLoading ? 'Analyzing...' : 'Analyze code'}</span>
@@ -848,10 +848,10 @@ export function TryItPage({ search = '', onNavigate, onReplaceSearch }: TryItPag
                     <div className="flex flex-wrap items-start justify-between gap-4">
                       <div className="min-w-0 flex-1">
                         <CategoryLabel category={identifyResult.category} />
-                        <h2 className="mt-1.5 font-display text-2xl font-semibold tracking-[-0.025em] text-[#0c0e1f] dark:text-white">
+                        <h2 className="mt-1.5 font-display text-2xl font-semibold tracking-[-0.025em] text-[#09090b] dark:text-white">
                           {identifyResult.pattern}
                         </h2>
-                        <p className="mt-1.5 text-sm leading-relaxed text-[#565872] dark:text-[#b4b6cc]">
+                        <p className="mt-1.5 text-sm leading-relaxed text-[#52525b] dark:text-[#d4d4d8]">
                           {identifyResult.summary}
                         </p>
                       </div>
@@ -873,7 +873,7 @@ export function TryItPage({ search = '', onNavigate, onReplaceSearch }: TryItPag
                           }
                         />
                         <div className="w-full">
-                          <div className="mb-1.5 flex items-center justify-between text-xs font-medium text-[#565872] dark:text-[#9c9eb8]">
+                          <div className="mb-1.5 flex items-center justify-between text-xs font-medium text-[#52525b] dark:text-[#a1a1aa]">
                             <span className="inline-flex items-center">
                               Confidence
                               <HelpTooltip
@@ -881,7 +881,7 @@ export function TryItPage({ search = '', onNavigate, onReplaceSearch }: TryItPag
                                 explanation="How sure the AI is that your code matches this pattern, from 0% to 100%."
                               />
                             </span>
-                            <span className="font-mono font-semibold tabular-nums text-[#0c0e1f] dark:text-white">
+                            <span className="font-mono font-semibold tabular-nums text-[#09090b] dark:text-white">
                               {identifyResult.confidence}%
                             </span>
                           </div>
@@ -898,10 +898,10 @@ export function TryItPage({ search = '', onNavigate, onReplaceSearch }: TryItPag
                     </div>
 
                     <div className="mt-6 border-t hairline-rule pt-5">
-                      <h3 className="text-sm font-semibold text-[#0c0e1f] dark:text-white">
+                      <h3 className="text-sm font-semibold text-[#09090b] dark:text-white">
                         Why?
                       </h3>
-                      <p className="mt-1.5 text-sm leading-relaxed text-[#565872] dark:text-[#b4b6cc]">
+                      <p className="mt-1.5 text-sm leading-relaxed text-[#52525b] dark:text-[#d4d4d8]">
                         {identifyResult.why}
                       </p>
                     </div>
@@ -917,7 +917,7 @@ export function TryItPage({ search = '', onNavigate, onReplaceSearch }: TryItPag
                               key={idx}
                               className="flex items-start gap-2 text-sm text-neutral-600 dark:text-neutral-300"
                             >
-                              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#5b3df5] dark:text-[#a796ff]" />
+                              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#18181b] dark:text-[#e4e4e7]" />
                               <span>{clue}</span>
                             </li>
                           ))}
@@ -945,7 +945,7 @@ export function TryItPage({ search = '', onNavigate, onReplaceSearch }: TryItPag
                 <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <label
                     htmlFor="problem-input"
-                    className="text-[15px] font-semibold tracking-[-0.015em] text-[#0c0e1f] dark:text-white"
+                    className="text-[15px] font-semibold tracking-[-0.015em] text-[#09090b] dark:text-white"
                   >
                     Describe your problem in plain English
                   </label>
@@ -986,16 +986,16 @@ export function TryItPage({ search = '', onNavigate, onReplaceSearch }: TryItPag
                 />
 
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-4 border-t hairline-rule pt-4">
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#6c6f8a] dark:text-[#7f82a0]">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#71717a] dark:text-[#a1a1aa]">
                     <span>Mention what changes often or needs flexibility</span>
                     <span aria-hidden="true" className="opacity-50">·</span>
-                    <span className="font-mono tabular-nums text-[#7b7e98] dark:text-[#6f7292]">
+                    <span className="font-mono tabular-nums text-[#71717a] dark:text-[#71717a]">
                       {problemText.length} / 2000
                     </span>
                   </div>
 
                   <div className="flex items-center gap-3">
-                    <span className="hidden items-center gap-1.5 text-xs text-[#7b7e98] sm:inline-flex dark:text-[#6f7292]">
+                    <span className="hidden items-center gap-1.5 text-xs text-[#71717a] sm:inline-flex dark:text-[#71717a]">
                       <kbd className="rounded-md border border-black/[0.08] bg-black/[0.03] px-1.5 py-0.5 font-mono text-[10px] dark:border-white/[0.1] dark:bg-white/[0.05]">⌘↵</kbd>
                       <span>to run</span>
                     </span>
@@ -1003,7 +1003,7 @@ export function TryItPage({ search = '', onNavigate, onReplaceSearch }: TryItPag
                       type="button"
                       disabled={recommendLoading || problemText.trim().length < 10}
                       onClick={runRecommend}
-                      className="ev-btn-primary inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8b73ff]"
+                      className="ev-btn-primary inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#09090b] dark:focus-visible:ring-white"
                     >
                       <Compass className="h-4 w-4" />
                       <span>{recommendLoading ? 'Searching patterns...' : 'Find best pattern'}</span>
@@ -1086,29 +1086,29 @@ export function TryItPage({ search = '', onNavigate, onReplaceSearch }: TryItPag
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div>
                           <CategoryLabel category={rec.category} />
-                          <h2 className="mt-1.5 font-display text-2xl font-semibold tracking-[-0.025em] text-[#0c0e1f] dark:text-white">
+                          <h2 className="mt-1.5 font-display text-2xl font-semibold tracking-[-0.025em] text-[#09090b] dark:text-white">
                             {rec.pattern}
                           </h2>
                         </div>
-                        <span className="font-mono text-sm font-semibold tabular-nums text-[#5b3df5] dark:text-[#c8bcff]">
+                        <span className="font-mono text-sm font-semibold tabular-nums text-[#18181b] dark:text-[#d4d4d8]">
                           {Math.round(rec.fitScore)}% fit
                         </span>
                       </div>
 
                       <div className="mt-5 grid gap-4 md:grid-cols-2">
-                        <div className="rounded-xl border border-black/[0.06] bg-[#f4f3fb] p-4 dark:border-white/[0.065] dark:bg-[#020413]">
-                          <h3 className="text-xs font-semibold text-[#565872] dark:text-[#9c9eb8]">
+                        <div className="rounded-xl border border-black/[0.06] bg-[#f4f4f5] p-4 dark:border-white/[0.065] dark:bg-[#060608]">
+                          <h3 className="text-xs font-semibold text-[#52525b] dark:text-[#a1a1aa]">
                             Why it fits
                           </h3>
-                          <p className="mt-1.5 text-sm leading-relaxed text-[#2c2f48] dark:text-[#d6d8ea]">
+                          <p className="mt-1.5 text-sm leading-relaxed text-[#2e2e33] dark:text-[#e4e4e7]">
                             {rec.whyItFits}
                           </p>
                         </div>
-                        <div className="rounded-xl border border-black/[0.06] bg-[#f4f3fb] p-4 dark:border-white/[0.065] dark:bg-[#020413]">
-                          <h3 className="text-xs font-semibold text-[#565872] dark:text-[#9c9eb8]">
+                        <div className="rounded-xl border border-black/[0.06] bg-[#f4f4f5] p-4 dark:border-white/[0.065] dark:bg-[#060608]">
+                          <h3 className="text-xs font-semibold text-[#52525b] dark:text-[#a1a1aa]">
                             When not to use it
                           </h3>
-                          <p className="mt-1.5 text-sm leading-relaxed text-[#2c2f48] dark:text-[#d6d8ea]">
+                          <p className="mt-1.5 text-sm leading-relaxed text-[#2e2e33] dark:text-[#e4e4e7]">
                             {rec.whenNotToUse}
                           </p>
                         </div>
@@ -1124,7 +1124,7 @@ export function TryItPage({ search = '', onNavigate, onReplaceSearch }: TryItPag
                   ))}
 
                   {recommendResult.beginnerTip && (
-                    <div className="rounded-xl border border-[#d8d0ff] bg-[#f4f1ff]/80 px-5 py-4 text-sm text-[#2c1f75] dark:border-[#4b38b3]/60 dark:bg-[#1b1442]/45 dark:text-[#dcd5ff]">
+                    <div className="rounded-xl border border-[#e4e4e7] bg-[#f4f4f5]/80 px-5 py-4 text-sm text-[#18181b] dark:border-[#3f3f46]/60 dark:bg-[#18181b]/45 dark:text-[#f4f4f5]">
                       <strong className="font-semibold">Friendly tip: </strong>
                       {recommendResult.beginnerTip}
                     </div>
@@ -1150,7 +1150,7 @@ export function TryItPage({ search = '', onNavigate, onReplaceSearch }: TryItPag
                   <div className="flex items-center">
                     <label
                       htmlFor="messy-code"
-                      className="text-[15px] font-semibold tracking-[-0.015em] text-[#0c0e1f] dark:text-white"
+                      className="text-[15px] font-semibold tracking-[-0.015em] text-[#09090b] dark:text-white"
                     >
                       Paste messy code to review
                     </label>
@@ -1197,16 +1197,16 @@ export function TryItPage({ search = '', onNavigate, onReplaceSearch }: TryItPag
                 />
 
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-4 border-t hairline-rule pt-4">
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#6c6f8a] dark:text-[#7f82a0]">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#71717a] dark:text-[#a1a1aa]">
                     <span>Try “Messy code” from Load sample above</span>
                     <span aria-hidden="true" className="opacity-50">·</span>
-                    <span className="font-mono tabular-nums text-[#7b7e98] dark:text-[#6f7292]">
+                    <span className="font-mono tabular-nums text-[#71717a] dark:text-[#71717a]">
                       {messyCode.length} / 6000
                     </span>
                   </div>
 
                   <div className="flex items-center gap-3">
-                    <span className="hidden items-center gap-1.5 text-xs text-[#7b7e98] sm:inline-flex dark:text-[#6f7292]">
+                    <span className="hidden items-center gap-1.5 text-xs text-[#71717a] sm:inline-flex dark:text-[#71717a]">
                       <kbd className="rounded-md border border-black/[0.08] bg-black/[0.03] px-1.5 py-0.5 font-mono text-[10px] dark:border-white/[0.1] dark:bg-white/[0.05]">⌘↵</kbd>
                       <span>to run</span>
                     </span>
@@ -1214,7 +1214,7 @@ export function TryItPage({ search = '', onNavigate, onReplaceSearch }: TryItPag
                       type="button"
                       disabled={messyLoading || messyCode.trim().length < 5}
                       onClick={runAntiPatterns}
-                      className="ev-btn-primary inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8b73ff]"
+                      className="ev-btn-primary inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#09090b] dark:focus-visible:ring-white"
                     >
                       <ShieldAlert className="h-4 w-4" />
                       <span>{messyLoading ? 'Checking code...' : 'Spot bad habits'}</span>
@@ -1275,10 +1275,10 @@ export function TryItPage({ search = '', onNavigate, onReplaceSearch }: TryItPag
                   <div className="ev-panel-card p-6 sm:p-7">
                     <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                       <div>
-                        <h2 className="font-display text-xl font-semibold tracking-[-0.02em] text-[#0c0e1f] dark:text-white">
+                        <h2 className="font-display text-xl font-semibold tracking-[-0.02em] text-[#09090b] dark:text-white">
                           What we found
                         </h2>
-                        <p className="mt-1 text-sm text-[#565872] dark:text-[#b4b6cc]">
+                        <p className="mt-1 text-sm text-[#52525b] dark:text-[#d4d4d8]">
                           {messyResult.summary}
                         </p>
                       </div>
@@ -1300,7 +1300,7 @@ export function TryItPage({ search = '', onNavigate, onReplaceSearch }: TryItPag
                           type="button"
                           disabled={refactorLoading}
                           onClick={runRefactor}
-                          className="inline-flex items-center gap-2 rounded-full border border-[#c4b8ff] bg-[#f2efff] px-4 py-2 text-sm font-medium text-[#5b3df5] transition-all duration-150 hover:bg-[#e6e0ff] disabled:opacity-50 cursor-pointer whitespace-nowrap shrink-0 dark:border-[#6d4aff]/50 dark:bg-[#231a54]/60 dark:text-[#dcd5ff] dark:hover:bg-[#2d226a]/75"
+                          className="inline-flex items-center gap-2 rounded-full border border-[#d4d4d8] bg-[#f4f4f5] px-4 py-2 text-sm font-medium text-[#18181b] transition-all duration-150 hover:bg-[#e4e4e7] disabled:opacity-50 cursor-pointer whitespace-nowrap shrink-0 dark:border-white/25 dark:bg-[#1c1c20]/60 dark:text-[#f4f4f5] dark:hover:bg-[#27272a]/75"
                         >
                           <span>
                             {refactorLoading
@@ -1334,7 +1334,7 @@ export function TryItPage({ search = '', onNavigate, onReplaceSearch }: TryItPag
                             <p className="mt-1.5 text-sm text-neutral-600 dark:text-neutral-300">
                               {issue.explanation}
                             </p>
-                            <p className="mt-1 text-xs font-medium text-[#5b3df5] dark:text-[#c8bcff]">
+                            <p className="mt-1 text-xs font-medium text-[#18181b] dark:text-[#d4d4d8]">
                               Fix idea: {issue.fixHint}
                             </p>
                           </div>
@@ -1355,7 +1355,7 @@ export function TryItPage({ search = '', onNavigate, onReplaceSearch }: TryItPag
                     >
                       <div className="ev-panel-card p-6 sm:p-7">
                         <div className="flex flex-wrap items-center justify-between gap-3">
-                          <h2 className="font-display text-xl font-semibold tracking-[-0.02em] text-[#0c0e1f] dark:text-white">
+                          <h2 className="font-display text-xl font-semibold tracking-[-0.02em] text-[#09090b] dark:text-white">
                             Before & After ({refactorResult.pattern})
                           </h2>
                           <div className="flex flex-wrap items-center gap-2">
@@ -1385,15 +1385,15 @@ export function TryItPage({ search = '', onNavigate, onReplaceSearch }: TryItPag
                                     onClick={() => setRefactorView(view)}
                                     className={`relative rounded-full px-3 py-1 transition-colors cursor-pointer ${
                                       active
-                                        ? 'text-[#0c0e1f] dark:text-white'
-                                        : 'text-[#6c6f8a] hover:text-[#0c0e1f] dark:text-[#7f82a0] dark:hover:text-white'
+                                        ? 'text-[#09090b] dark:text-white'
+                                        : 'text-[#71717a] hover:text-[#09090b] dark:text-[#a1a1aa] dark:hover:text-white'
                                     }`}
                                   >
                                     {active && (
                                       <motion.span
                                         layoutId="refactor-view-pill"
                                         transition={{ type: 'spring', stiffness: 460, damping: 36 }}
-                                        className="absolute inset-0 rounded-full bg-white shadow-xs dark:bg-[#191f45]"
+                                        className="absolute inset-0 rounded-full bg-white shadow-xs dark:bg-[#222226]"
                                       />
                                     )}
                                     <span className="relative z-10">

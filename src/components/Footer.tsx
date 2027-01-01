@@ -47,7 +47,7 @@ export function Footer({ onNavigate }: FooterProps) {
   };
 
   return (
-    <footer className="border-t hairline-rule bg-[var(--surface-canvas)] dark:bg-[#010314]">
+    <footer className="border-t hairline-rule bg-[var(--surface-canvas)]">
       <div className="mx-auto max-w-6xl px-5 py-14 sm:px-6">
         <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-12">
           {/* Brand column */}
@@ -55,10 +55,10 @@ export function Footer({ onNavigate }: FooterProps) {
             <a
               href="/"
               onClick={(e) => go(e, '/')}
-              className="inline-flex items-center gap-2.5 text-[16px] font-semibold tracking-[-0.025em] text-[#0c0e1f] rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8b73ff] dark:text-white"
+              className="inline-flex items-center gap-2.5 text-[16px] font-semibold tracking-[-0.025em] text-[#09090b] rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#09090b] dark:focus-visible:ring-white dark:text-white"
             >
               <span
-                className="flex h-6 w-6 items-center justify-center rounded-md bg-[#0c0e1f] text-white dark:bg-white dark:text-[#010314]"
+                className="flex h-6 w-6 items-center justify-center rounded-md bg-[#09090b] text-white dark:bg-white dark:text-[#050506]"
                 aria-hidden="true"
               >
                 <svg
@@ -80,7 +80,7 @@ export function Footer({ onNavigate }: FooterProps) {
               <span>PatternPilot</span>
             </a>
 
-            <p className="mt-4 max-w-xs text-[13px] leading-relaxed text-[#565872] dark:text-[#7f82a0]">
+            <p className="mt-4 max-w-xs text-[13px] leading-relaxed text-[#52525b] dark:text-[#a1a1aa]">
               Design pattern analysis, comparison guides, and code blueprints across Python, Java, JavaScript, and C++.
             </p>
           </div>
@@ -89,10 +89,10 @@ export function Footer({ onNavigate }: FooterProps) {
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-7">
             {FOOTER_GROUPS.map((group) => (
               <div key={group.heading}>
-                <p className="text-[12px] font-medium tracking-tight text-[#0c0e1f] dark:text-[#e2e3f4]">
+                <p className="text-[12px] font-medium tracking-tight text-[#09090b] dark:text-[#e4e4e7]">
                   {group.heading}
                 </p>
-                <ul className="mt-3.5 space-y-2.5 text-[13px] text-[#565872] dark:text-[#7f82a0]">
+                <ul className="mt-3.5 space-y-2.5 text-[13px] text-[#52525b] dark:text-[#a1a1aa]">
                   {group.links.map((link) => (
                     <li key={link.label}>
                       {link.external ? (
@@ -100,7 +100,7 @@ export function Footer({ onNavigate }: FooterProps) {
                           href={link.path}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="transition-colors hover:text-[#0c0e1f] dark:hover:text-white"
+                          className="transition-colors hover:text-[#09090b] dark:hover:text-white"
                         >
                           {link.label}
                         </a>
@@ -108,7 +108,7 @@ export function Footer({ onNavigate }: FooterProps) {
                         <a
                           href={link.path}
                           onClick={(e) => go(e, link.path)}
-                          className="transition-colors hover:text-[#0c0e1f] dark:hover:text-white"
+                          className="transition-colors hover:text-[#09090b] dark:hover:text-white"
                         >
                           {link.label}
                         </a>
@@ -123,7 +123,7 @@ export function Footer({ onNavigate }: FooterProps) {
 
         {/* Bottom bar */}
         <div className="mt-12 flex flex-col gap-4 border-t hairline-rule pt-6 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-[12px] text-[#565872] dark:text-[#6f7292]">
+          <p className="text-[12px] text-[#52525b] dark:text-[#71717a]">
             PatternPilot · 23 GoF patterns · Built for learners and engineers
           </p>
 
@@ -139,8 +139,8 @@ export function Footer({ onNavigate }: FooterProps) {
               aria-pressed={theme === 'light'}
               className={`flex h-7 w-7 items-center justify-center rounded-full transition-colors cursor-pointer ${
                 theme === 'light'
-                  ? 'bg-white text-[#0c0e1f] shadow-xs'
-                  : 'text-[#565872] hover:text-[#0c0e1f] dark:text-[#7f82a0] dark:hover:text-white'
+                  ? 'bg-white text-[#09090b] shadow-xs'
+                  : 'text-[#52525b] hover:text-[#09090b] dark:text-[#a1a1aa] dark:hover:text-white'
               }`}
             >
               <Sun className="h-3.5 w-3.5" />
@@ -152,8 +152,8 @@ export function Footer({ onNavigate }: FooterProps) {
               aria-pressed={theme === 'dark'}
               className={`flex h-7 w-7 items-center justify-center rounded-full transition-colors cursor-pointer ${
                 theme === 'dark'
-                  ? 'bg-[#1a1f45] text-white shadow-xs'
-                  : 'text-[#565872] hover:text-[#0c0e1f] dark:text-[#7f82a0] dark:hover:text-white'
+                  ? 'bg-[#27272a] text-white shadow-xs'
+                  : 'text-[#52525b] hover:text-[#09090b] dark:text-[#a1a1aa] dark:hover:text-white'
               }`}
             >
               <Moon className="h-3.5 w-3.5" />

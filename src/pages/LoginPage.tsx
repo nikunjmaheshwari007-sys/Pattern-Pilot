@@ -129,12 +129,12 @@ const SHOWCASE_ITEMS: ShowcaseItem[] = [
 ];
 
 const TOKEN_CLASSES: Record<NonNullable<CodeToken['tone']>, string> = {
-  keyword: 'text-[#a796ff]',
-  fn: 'text-[#dcd5ff]',
+  keyword: 'text-[#e4e4e7]',
+  fn: 'text-[#f4f4f5]',
   type: 'text-amber-300',
   string: 'text-emerald-300',
-  plain: 'text-[#e8e9f8]',
-  punct: 'text-[#7f82a0]',
+  plain: 'text-[#f4f4f5]',
+  punct: 'text-[#a1a1aa]',
 };
 
 const AUTO_ADVANCE_MS = 4800;
@@ -205,7 +205,7 @@ function FamilyGlyphs() {
       <motion.div
         whileHover={{ y: -2 }}
         transition={{ type: 'spring', stiffness: 420, damping: 24 }}
-        className="text-[#6d4aff]/85 dark:text-[#b7a9ff]/85"
+        className="text-[#18181b]/85 dark:text-[#e4e4e7]/85"
       >
         <svg width="20" height="20" viewBox="0 0 28 28" fill="none" stroke="currentColor" strokeWidth="1.75">
           <rect x="3" y="13" width="9" height="9" rx="2" />
@@ -286,7 +286,7 @@ function LoginMenuButton({
         onClick={() => setOpen((v) => !v)}
         aria-label={open ? 'Close menu' : 'Open menu'}
         aria-expanded={open}
-        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border hairline-rule bg-[var(--surface-elevated)] text-neutral-700 transition-colors hover:bg-[var(--surface-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8b73ff] dark:text-[#e2e3f4]"
+        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border hairline-rule bg-[var(--surface-elevated)] text-neutral-700 transition-colors hover:bg-[var(--surface-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#09090b] dark:focus-visible:ring-white dark:text-[#e4e4e7]"
       >
         {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
       </motion.button>
@@ -327,7 +327,7 @@ function LoginMenuButton({
                 aria-pressed={theme === 'dark'}
                 className={`flex h-8 items-center justify-center gap-1.5 rounded-md text-xs font-semibold transition-colors ${
                   theme === 'dark'
-                    ? 'bg-[#1a1f45] text-white shadow-xs'
+                    ? 'bg-[#27272a] text-white shadow-xs'
                     : 'text-neutral-500 hover:text-neutral-800 dark:text-neutral-400 dark:hover:text-neutral-200'
                 }`}
               >
@@ -388,7 +388,7 @@ export function LoginPage({ onBackHome }: LoginPageProps = {}) {
   const mouseY = useMotionValue(320);
   const smoothX = useSpring(mouseX, { stiffness: 120, damping: 24 });
   const smoothY = useSpring(mouseY, { stiffness: 120, damping: 24 });
-  const spotlight = useMotionTemplate`radial-gradient(520px circle at ${smoothX}px ${smoothY}px, rgba(109, 74, 255, 0.16), rgba(139, 115, 255, 0.05) 45%, transparent 72%)`;
+  const spotlight = useMotionTemplate`radial-gradient(520px circle at ${smoothX}px ${smoothY}px, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.05) 45%, transparent 72%)`;
 
   useEffect(() => {
     const id = window.setInterval(() => {
@@ -519,12 +519,12 @@ export function LoginPage({ onBackHome }: LoginPageProps = {}) {
             <button
               type="button"
               onClick={() => onBackHome?.()}
-              className="inline-flex items-center gap-2.5 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8b73ff]"
+              className="inline-flex items-center gap-2.5 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#09090b] dark:focus-visible:ring-white"
             >
-              <span className="flex h-7 w-7 items-center justify-center rounded-md bg-[#0c0e1f] text-white dark:bg-white dark:text-[#010314]">
+              <span className="flex h-7 w-7 items-center justify-center rounded-md bg-[#09090b] text-white dark:bg-white dark:text-[#050506]">
                 <BrandGlyph size={14} />
               </span>
-              <span className="font-display text-[16px] font-semibold tracking-[-0.025em] text-[#0c0e1f] dark:text-white">
+              <span className="font-display text-[16px] font-semibold tracking-[-0.025em] text-[#09090b] dark:text-white">
                 PatternPilot
               </span>
             </button>
@@ -554,7 +554,7 @@ export function LoginPage({ onBackHome }: LoginPageProps = {}) {
                   initial={{ y: '110%', opacity: 0 }}
                   animate={{ y: 0, opacity: 1 }}
                   transition={{ duration: 0.62, delay: 0.08, ease: PREMIUM_EASE }}
-                  className="block pb-[0.06em] text-[#5b3df5] dark:text-[#b4a6ff]"
+                  className="block pb-[0.06em] text-[#18181b] dark:text-[#e4e4e7]"
                 >
                   instantly.
                 </motion.span>
@@ -582,7 +582,7 @@ export function LoginPage({ onBackHome }: LoginPageProps = {}) {
                       role="tab"
                       aria-selected={active}
                       onClick={() => setActiveIndex(idx)}
-                      className={`relative flex items-center gap-2 pb-3 pt-1 text-[13px] font-semibold tracking-tight transition-colors focus-visible:outline-none focus-visible:text-[#5b3df5] dark:focus-visible:text-[#c8bcff] ${
+                      className={`relative flex items-center gap-2 pb-3 pt-1 text-[13px] font-semibold tracking-tight transition-colors focus-visible:outline-none focus-visible:text-[#18181b] dark:focus-visible:text-[#d4d4d8] ${
                         active
                           ? 'text-neutral-950 dark:text-white'
                           : 'text-neutral-500 hover:text-neutral-800 dark:text-neutral-400 dark:hover:text-neutral-200'
@@ -605,7 +605,7 @@ export function LoginPage({ onBackHome }: LoginPageProps = {}) {
                             animate={{ scaleX: 1 }}
                             transition={{ duration: AUTO_ADVANCE_MS / 1000, ease: 'linear' }}
                             style={{ transformOrigin: '0% 50%' }}
-                            className="absolute inset-x-0 -bottom-px h-[2px] bg-[#5b3df5] dark:bg-[#9e8aff]"
+                            className="absolute inset-x-0 -bottom-px h-[2px] bg-[#18181b] dark:bg-[#e4e4e7]"
                           />
                         </>
                       )}
@@ -629,14 +629,14 @@ export function LoginPage({ onBackHome }: LoginPageProps = {}) {
                       exit={{ opacity: 0, y: -6 }}
                       transition={{ duration: 0.24, ease: PREMIUM_EASE }}
                     >
-                      <div className="relative overflow-hidden border-b hairline-rule bg-[#06081a] px-5 pb-5 pt-3.5">
+                      <div className="relative overflow-hidden border-b hairline-rule bg-[#09090b] px-5 pb-5 pt-3.5">
                         <motion.div
                           key={`scan-${current.id}`}
                           aria-hidden="true"
                           initial={{ y: '-100%', opacity: 0 }}
                           animate={{ y: '280%', opacity: [0, 0.7, 0] }}
                           transition={{ duration: 1.35, ease: 'easeInOut' }}
-                          className="pointer-events-none absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-transparent via-[#8b73ff]/20 to-transparent"
+                          className="pointer-events-none absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-transparent via-[#ffffff]/20 to-transparent"
                         />
                         <div className="mb-3.5 flex items-center justify-between border-b border-white/[0.06] pb-2.5 font-mono text-[11px] text-neutral-400">
                           <span>{current.language}</span>
@@ -668,7 +668,7 @@ export function LoginPage({ onBackHome }: LoginPageProps = {}) {
                           <div className="flex items-center gap-2 text-xs text-neutral-500 dark:text-neutral-400">
                             <span>{current.category}</span>
                             <span aria-hidden="true">·</span>
-                            <span className="font-mono tabular-nums text-[#5b3df5] dark:text-[#b4a6ff]">
+                            <span className="font-mono tabular-nums text-[#18181b] dark:text-[#e4e4e7]">
                               {current.confidence}%
                             </span>
                           </div>
@@ -681,7 +681,7 @@ export function LoginPage({ onBackHome }: LoginPageProps = {}) {
                               initial={{ width: 0 }}
                               animate={{ width: `${current.confidence}%` }}
                               transition={{ duration: 0.65, ease: PREMIUM_EASE }}
-                              className="h-full rounded-full bg-gradient-to-r from-[#5b3df5] to-[#b4a6ff]"
+                              className="h-full rounded-full bg-gradient-to-r from-[#18181b] to-[#e4e4e7]"
                             />
                           </div>
                         </div>
@@ -697,7 +697,7 @@ export function LoginPage({ onBackHome }: LoginPageProps = {}) {
                               </span>
                               <svg
                                 viewBox="0 0 120 12"
-                                className="h-3 w-full text-[#6d4aff] dark:text-[#9e8aff]"
+                                className="h-3 w-full text-[#18181b] dark:text-[#e4e4e7]"
                                 fill="none"
                                 aria-hidden="true"
                               >
@@ -751,10 +751,10 @@ export function LoginPage({ onBackHome }: LoginPageProps = {}) {
                 type="button"
                 onClick={() => setActiveIndex(idx)}
                 aria-label={`Show ${item.name}`}
-                className={`h-8 w-8 rounded-full font-mono text-[11px] tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8b73ff] ${
+                className={`h-8 w-8 rounded-full font-mono text-[11px] tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#09090b] dark:focus-visible:ring-white ${
                   idx === activeIndex
-                    ? 'bg-[#0c0e1f] text-white dark:bg-white dark:text-[#06081a]'
-                    : 'text-neutral-500 hover:bg-[var(--surface-subtle)] hover:text-[#0c0e1f] dark:text-[#9c9eb8] dark:hover:text-white'
+                    ? 'bg-[#09090b] text-white dark:bg-white dark:text-[#09090b]'
+                    : 'text-neutral-500 hover:bg-[var(--surface-subtle)] hover:text-[#09090b] dark:text-[#a1a1aa] dark:hover:text-white'
                 }`}
               >
                 {item.index}
@@ -799,7 +799,7 @@ export function LoginPage({ onBackHome }: LoginPageProps = {}) {
                 <h2 className="font-display text-xl font-bold tracking-[-0.025em] text-neutral-950 dark:text-white">
                   {mode === 'login' ? 'Sign in' : 'Create account'}
                 </h2>
-                <span className="flex h-8 w-8 items-center justify-center rounded-md bg-[#0c0e1f] text-white dark:bg-white dark:text-[#010314]">
+                <span className="flex h-8 w-8 items-center justify-center rounded-md bg-[#09090b] text-white dark:bg-white dark:text-[#050506]">
                   <BrandGlyph size={15} />
                 </span>
               </div>
@@ -822,8 +822,8 @@ export function LoginPage({ onBackHome }: LoginPageProps = {}) {
                         onClick={() => switchMode(tab)}
                         className={`relative h-9 rounded-full text-xs font-semibold transition-colors ${
                           active
-                            ? 'text-[#0c0e1f] dark:text-white'
-                            : 'text-neutral-500 hover:text-neutral-800 dark:text-[#9c9eb8] dark:hover:text-white'
+                            ? 'text-[#09090b] dark:text-white'
+                            : 'text-neutral-500 hover:text-neutral-800 dark:text-[#a1a1aa] dark:hover:text-white'
                         }`}
                       >
                         {active && (
@@ -871,7 +871,7 @@ export function LoginPage({ onBackHome }: LoginPageProps = {}) {
                               clearError();
                               setNameInput(e.target.value);
                             }}
-                            className="h-11 w-full rounded-lg border border-neutral-200 bg-[var(--surface-canvas)] pl-9 pr-3 text-sm text-[#0c0e1f] placeholder:text-neutral-400 focus:border-[#8b73ff] focus:outline-none focus:ring-2 focus:ring-[#8b73ff]/20 dark:border-white/10 dark:bg-[#0c0f28]/70 dark:text-white"
+                            className="h-11 w-full rounded-lg border border-neutral-200 bg-[var(--surface-canvas)] pl-9 pr-3 text-sm text-[#09090b] placeholder:text-neutral-400 focus:border-[#09090b] dark:focus:border-white focus:outline-none focus:ring-2 focus:ring-[#09090b]/20 dark:focus:ring-white/20 dark:border-white/10 dark:bg-[#0f0f12]/70 dark:text-white"
                           />
                         </div>
                       </motion.div>
@@ -897,7 +897,7 @@ export function LoginPage({ onBackHome }: LoginPageProps = {}) {
                           clearError();
                           setEmailInput(e.target.value);
                         }}
-                        className="h-11 w-full rounded-lg border border-neutral-200 bg-[var(--surface-canvas)] pl-9 pr-3 text-sm text-[#0c0e1f] placeholder:text-neutral-400 focus:border-[#8b73ff] focus:outline-none focus:ring-2 focus:ring-[#8b73ff]/20 dark:border-white/10 dark:bg-[#0c0f28]/70 dark:text-white"
+                        className="h-11 w-full rounded-lg border border-neutral-200 bg-[var(--surface-canvas)] pl-9 pr-3 text-sm text-[#09090b] placeholder:text-neutral-400 focus:border-[#09090b] dark:focus:border-white focus:outline-none focus:ring-2 focus:ring-[#09090b]/20 dark:focus:ring-white/20 dark:border-white/10 dark:bg-[#0f0f12]/70 dark:text-white"
                       />
                     </div>
                   </div>
@@ -922,7 +922,7 @@ export function LoginPage({ onBackHome }: LoginPageProps = {}) {
                           clearError();
                           setPasswordInput(e.target.value);
                         }}
-                        className="h-11 w-full rounded-lg border border-neutral-200 bg-[var(--surface-canvas)] pl-9 pr-10 text-sm text-[#0c0e1f] placeholder:text-neutral-400 focus:border-[#8b73ff] focus:outline-none focus:ring-2 focus:ring-[#8b73ff]/20 dark:border-white/10 dark:bg-[#0c0f28]/70 dark:text-white"
+                        className="h-11 w-full rounded-lg border border-neutral-200 bg-[var(--surface-canvas)] pl-9 pr-10 text-sm text-[#09090b] placeholder:text-neutral-400 focus:border-[#09090b] dark:focus:border-white focus:outline-none focus:ring-2 focus:ring-[#09090b]/20 dark:focus:ring-white/20 dark:border-white/10 dark:bg-[#0f0f12]/70 dark:text-white"
                       />
                       <button
                         type="button"
@@ -981,7 +981,7 @@ export function LoginPage({ onBackHome }: LoginPageProps = {}) {
                               clearError();
                               setConfirmPasswordInput(e.target.value);
                             }}
-                            className="h-11 w-full rounded-lg border border-neutral-200 bg-[var(--surface-canvas)] pl-9 pr-3 text-sm text-[#0c0e1f] placeholder:text-neutral-400 focus:border-[#8b73ff] focus:outline-none focus:ring-2 focus:ring-[#8b73ff]/20 dark:border-white/10 dark:bg-[#0c0f28]/70 dark:text-white"
+                            className="h-11 w-full rounded-lg border border-neutral-200 bg-[var(--surface-canvas)] pl-9 pr-3 text-sm text-[#09090b] placeholder:text-neutral-400 focus:border-[#09090b] dark:focus:border-white focus:outline-none focus:ring-2 focus:ring-[#09090b]/20 dark:focus:ring-white/20 dark:border-white/10 dark:bg-[#0f0f12]/70 dark:text-white"
                           />
                         </div>
                       </motion.div>
@@ -1000,7 +1000,7 @@ export function LoginPage({ onBackHome }: LoginPageProps = {}) {
                         <button
                           type="button"
                           onClick={() => switchMode('register', 'name')}
-                          className="mt-1.5 inline-flex items-center gap-1 font-semibold text-[#5b3df5] underline underline-offset-2 transition-colors hover:text-[#3e22c8] dark:text-[#b4a6ff] dark:hover:text-white"
+                          className="mt-1.5 inline-flex items-center gap-1 font-semibold text-[#18181b] underline underline-offset-2 transition-colors hover:text-[#18181b] dark:text-[#e4e4e7] dark:hover:text-white"
                         >
                           <span>Create account with this email</span>
                           <ArrowRight className="h-3 w-3" />
@@ -1010,7 +1010,7 @@ export function LoginPage({ onBackHome }: LoginPageProps = {}) {
                         <button
                           type="button"
                           onClick={() => switchMode('login', 'password')}
-                          className="mt-1.5 inline-flex items-center gap-1 font-semibold text-[#5b3df5] underline underline-offset-2 transition-colors hover:text-[#3e22c8] dark:text-[#b4a6ff] dark:hover:text-white"
+                          className="mt-1.5 inline-flex items-center gap-1 font-semibold text-[#18181b] underline underline-offset-2 transition-colors hover:text-[#18181b] dark:text-[#e4e4e7] dark:hover:text-white"
                         >
                           <span>Sign in instead</span>
                           <ArrowRight className="h-3 w-3" />
@@ -1023,7 +1023,7 @@ export function LoginPage({ onBackHome }: LoginPageProps = {}) {
                     type="submit"
                     disabled={authBusy}
                     whileTap={{ scale: 0.985 }}
-                    className="group relative flex h-11 w-full items-center justify-center gap-2 overflow-hidden rounded-full bg-[#0c0e1f] text-sm font-medium text-white transition-all hover:opacity-92 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8b73ff] focus-visible:ring-offset-2 disabled:opacity-60 dark:bg-white dark:text-[#06081a]"
+                    className="group relative flex h-11 w-full items-center justify-center gap-2 overflow-hidden rounded-full bg-[#09090b] text-sm font-medium text-white transition-all hover:opacity-92 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#09090b] dark:focus-visible:ring-white focus-visible:ring-offset-2 disabled:opacity-60 dark:bg-white dark:text-[#09090b]"
                   >
                     <span
                       aria-hidden="true"
@@ -1058,7 +1058,7 @@ export function LoginPage({ onBackHome }: LoginPageProps = {}) {
                     clearError();
                     void signInWithGoogle();
                   }}
-                  className="flex h-11 w-full items-center justify-center gap-2.5 rounded-full border border-neutral-200 bg-[var(--surface-elevated)] text-sm font-medium text-[#0c0e1f] transition-colors hover:bg-[var(--surface-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8b73ff] disabled:opacity-60 dark:border-white/12 dark:text-white"
+                  className="flex h-11 w-full items-center justify-center gap-2.5 rounded-full border border-neutral-200 bg-[var(--surface-elevated)] text-sm font-medium text-[#09090b] transition-colors hover:bg-[var(--surface-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#09090b] dark:focus-visible:ring-white disabled:opacity-60 dark:border-white/12 dark:text-white"
                 >
                   <GoogleIcon />
                   <span>Continue with Google</span>

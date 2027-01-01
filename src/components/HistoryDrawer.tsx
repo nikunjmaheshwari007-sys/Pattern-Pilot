@@ -112,7 +112,7 @@ export function HistoryDrawer({
             <div className="min-h-full p-6 sm:p-7">
               <div className="flex items-start justify-between gap-4 border-b hairline-rule pb-5">
                 <div>
-                  <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#5b3df5] dark:text-[#a796ff]">
+                  <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#18181b] dark:text-[#e4e4e7]">
                     <Clock className="h-3.5 w-3.5" />
                     <span>Personal workspace</span>
                   </div>
@@ -145,7 +145,7 @@ export function HistoryDrawer({
                     type="button"
                     disabled={authBusy}
                     onClick={onSignIn}
-                    className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#0c0e1f] px-5 py-2.5 text-sm font-medium text-white transition-opacity hover:opacity-88 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8b73ff] dark:bg-white dark:text-[#06081a]"
+                    className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#09090b] px-5 py-2.5 text-sm font-medium text-white transition-opacity hover:opacity-88 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#09090b] dark:focus-visible:ring-white dark:bg-white dark:text-[#09090b]"
                   >
                     <LogIn className="h-4 w-4" />
                     <span>Sign in</span>
@@ -164,8 +164,8 @@ export function HistoryDrawer({
                             onClick={() => setFilterKind(k)}
                             className={`rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
                               active
-                                ? 'bg-[#0c0e1f] text-white dark:bg-white dark:text-[#06081a]'
-                                : 'bg-[var(--surface-subtle)] text-[#565872] hover:text-[#0c0e1f] dark:text-[#9c9eb8] dark:hover:text-white'
+                                ? 'bg-[#09090b] text-white dark:bg-white dark:text-[#09090b]'
+                                : 'bg-[var(--surface-subtle)] text-[#52525b] hover:text-[#09090b] dark:text-[#a1a1aa] dark:hover:text-white'
                             }`}
                           >
                             {k === 'all' ? `All (${items.length})` : KIND_META[k].label}
@@ -206,7 +206,7 @@ export function HistoryDrawer({
                         <button
                           type="button"
                           onClick={() => setFilterKind('all')}
-                          className="mt-4 inline-flex items-center rounded-full border hairline-rule bg-[var(--surface-subtle)] px-3.5 py-1.5 text-xs font-medium text-[#5b3df5] transition-colors hover:border-[#8b73ff]/40 dark:text-[#a796ff] dark:hover:border-[#8b73ff]/40"
+                          className="mt-4 inline-flex items-center rounded-full border hairline-rule bg-[var(--surface-subtle)] px-3.5 py-1.5 text-xs font-medium text-[#18181b] transition-colors hover:border-[#09090b]/40 dark:hover:border-white/40 dark:text-[#e4e4e7] dark:hover:border-[#ffffff]/40"
                         >
                           Show all ({items.length})
                         </button>
@@ -220,7 +220,7 @@ export function HistoryDrawer({
                         return (
                           <div
                             key={item.id}
-                            className="group bg-[var(--surface-elevated)] p-4 transition-colors hover:bg-neutral-50 dark:hover:bg-[#0c0f28]"
+                            className="group bg-[var(--surface-elevated)] p-4 transition-colors hover:bg-neutral-50 dark:hover:bg-[#0f0f12]"
                           >
                             <div className="flex items-start justify-between gap-3">
                               <button
@@ -229,17 +229,17 @@ export function HistoryDrawer({
                                   onSelect(item);
                                   onClose();
                                 }}
-                                className="min-w-0 flex-1 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8b73ff] rounded-md"
+                                className="min-w-0 flex-1 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#09090b] dark:focus-visible:ring-white rounded-md"
                               >
-                                <div className="flex flex-wrap items-center gap-2 text-xs text-neutral-500 dark:text-[#9c9eb8]">
-                                  <span className="inline-flex items-center gap-1 font-semibold text-[#5b3df5] dark:text-[#a796ff]">
+                                <div className="flex flex-wrap items-center gap-2 text-xs text-neutral-500 dark:text-[#a1a1aa]">
+                                  <span className="inline-flex items-center gap-1 font-semibold text-[#18181b] dark:text-[#e4e4e7]">
                                     <Icon className="h-3 w-3" />
                                     {meta.label}
                                   </span>
                                   <span>· {item.language}</span>
                                   <span>· {formatDate(item)}</span>
                                 </div>
-                                <p className="mt-1 truncate font-display text-sm font-semibold text-[#0c0e1f] group-hover:text-[#5b3df5] dark:text-white dark:group-hover:text-[#c8bcff]">
+                                <p className="mt-1 truncate font-display text-sm font-semibold text-[#09090b] group-hover:text-[#18181b] dark:text-white dark:group-hover:text-[#d4d4d8]">
                                   {item.title}
                                 </p>
                                 {item.resultCategory && (

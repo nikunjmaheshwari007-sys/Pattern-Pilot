@@ -80,7 +80,7 @@ export function HelpTooltip({ label, explanation }: HelpTooltipProps) {
         onClick={() => setPinned((prev) => !prev)}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
-        className="ml-1.5 inline-flex h-5 w-5 items-center justify-center rounded-full text-neutral-400 transition-colors hover:text-[#5b3df5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8b73ff] dark:text-neutral-500 dark:hover:text-[#c8bcff]"
+        className="ml-1.5 inline-flex h-5 w-5 items-center justify-center rounded-full text-neutral-400 transition-colors hover:text-[#18181b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#09090b] dark:focus-visible:ring-white dark:text-neutral-500 dark:hover:text-[#d4d4d8]"
       >
         <HelpCircle className="h-3.5 w-3.5" />
       </button>
@@ -93,9 +93,9 @@ export function HelpTooltip({ label, explanation }: HelpTooltipProps) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 3, scale: 0.97 }}
             transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-            className={`absolute bottom-full z-40 mb-2 w-60 max-w-[calc(100vw-2rem)] rounded-xl border border-black/[0.08] bg-white px-3.5 py-2.5 text-left text-xs font-normal leading-relaxed text-[#565872] shadow-xl backdrop-blur-xl dark:border-white/[0.12] dark:bg-[#0c102d]/95 dark:text-[#b4b6cc] ${positionClass}`}
+            className={`absolute bottom-full z-40 mb-2 w-60 max-w-[calc(100vw-2rem)] rounded-xl border border-black/[0.08] bg-white px-3.5 py-2.5 text-left text-xs font-normal leading-relaxed text-[#52525b] shadow-xl backdrop-blur-xl dark:border-white/[0.12] dark:bg-[#101013]/95 dark:text-[#d4d4d8] ${positionClass}`}
           >
-            <strong className="mb-0.5 block font-semibold text-[#0c0e1f] dark:text-white">
+            <strong className="mb-0.5 block font-semibold text-[#09090b] dark:text-white">
               {label}
             </strong>
             {explanation}

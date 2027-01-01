@@ -61,11 +61,79 @@ export function MermaidDiagram({ chart, title = 'Pattern structure diagram' }: M
       try {
         const mermaidModule = await import('mermaid');
         const mermaid = mermaidModule.default;
+        const isDark = theme === 'dark';
         mermaid.initialize({
           startOnLoad: false,
           securityLevel: 'strict',
-          theme: theme === 'dark' ? 'dark' : 'default',
+          theme: 'base',
           fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif',
+          themeVariables: isDark
+            ? {
+                darkMode: true,
+                background: '#070708',
+                primaryColor: '#15120e',
+                primaryTextColor: '#f5f0e6',
+                primaryBorderColor: '#e4cfa0',
+                secondaryColor: '#1e1912',
+                secondaryTextColor: '#e8e0d0',
+                secondaryBorderColor: '#b89352',
+                tertiaryColor: '#100e0b',
+                tertiaryTextColor: '#d9d0c0',
+                tertiaryBorderColor: '#7d6338',
+                lineColor: '#c9aa6b',
+                textColor: '#efe9dc',
+                mainBkg: '#15120e',
+                nodeBkg: '#15120e',
+                nodeBorder: '#e4cfa0',
+                clusterBkg: '#0f0d0a',
+                clusterBorder: '#8c6d39',
+                titleColor: '#f5f0e6',
+                edgeLabelBackground: '#0b0a09',
+                classText: '#efe9dc',
+                labelColor: '#efe9dc',
+                actorBkg: '#15120e',
+                actorBorder: '#e4cfa0',
+                actorTextColor: '#f5f0e6',
+                actorLineColor: '#b89352',
+                signalColor: '#e4cfa0',
+                signalTextColor: '#efe9dc',
+                noteBkgColor: '#1c1710',
+                noteBorderColor: '#b89352',
+                noteTextColor: '#f2e8cf',
+              }
+            : {
+                darkMode: false,
+                background: '#faf9f6',
+                primaryColor: '#ffffff',
+                primaryTextColor: '#1c1914',
+                primaryBorderColor: '#9e7a34',
+                secondaryColor: '#f5efe2',
+                secondaryTextColor: '#2c2519',
+                secondaryBorderColor: '#b89352',
+                tertiaryColor: '#f4f1ea',
+                tertiaryTextColor: '#3f382c',
+                tertiaryBorderColor: '#cbb079',
+                lineColor: '#8d6c2c',
+                textColor: '#231e16',
+                mainBkg: '#ffffff',
+                nodeBkg: '#ffffff',
+                nodeBorder: '#9e7a34',
+                clusterBkg: '#f7f4ee',
+                clusterBorder: '#c4a66a',
+                titleColor: '#1c1914',
+                edgeLabelBackground: '#faf9f6',
+                classText: '#231e16',
+                labelColor: '#231e16',
+                actorBkg: '#ffffff',
+                actorBorder: '#9e7a34',
+                actorTextColor: '#1c1914',
+                actorLineColor: '#a6823b',
+                signalColor: '#7d5f24',
+                signalTextColor: '#231e16',
+                noteBkgColor: '#f8f2e4',
+                noteBorderColor: '#b89352',
+                noteTextColor: '#3b2e13',
+              },
         });
 
         const { svg: rendered } = await mermaid.render(renderId, cleaned);
@@ -182,7 +250,7 @@ export function MermaidDiagram({ chart, title = 'Pattern structure diagram' }: M
               className="flex h-7 w-7 items-center justify-center rounded-md text-neutral-600 transition-colors hover:bg-[var(--surface-elevated)] hover:text-neutral-950 dark:text-neutral-300 dark:hover:text-white"
             >
               {copied ? (
-                <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                <Check className="h-3.5 w-3.5 text-[#7d5f24] dark:text-[#e4cfa0]" />
               ) : (
                 <Copy className="h-3.5 w-3.5" />
               )}
@@ -199,7 +267,7 @@ export function MermaidDiagram({ chart, title = 'Pattern structure diagram' }: M
           </div>
         </div>
 
-        <div className="overflow-auto rounded-xl bg-neutral-50 p-4 dark:bg-[#010314]">
+        <div className="overflow-auto rounded-xl bg-[#faf9f6] p-4 dark:bg-[#070708]">
           <div
             style={{
               width: `${Math.round(zoom * 100)}%`,
@@ -279,7 +347,7 @@ export function MermaidDiagram({ chart, title = 'Pattern structure diagram' }: M
                       </button>
                     </div>
                   </div>
-                  <div className="flex-1 overflow-auto bg-neutral-50 p-6 sm:p-10 dark:bg-[#010314]">
+                  <div className="flex-1 overflow-auto bg-[#faf9f6] p-6 sm:p-10 dark:bg-[#070708]">
                     <div
                       style={{
                         width: `${Math.round(zoom * 100)}%`,

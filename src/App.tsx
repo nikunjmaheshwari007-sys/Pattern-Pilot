@@ -8,7 +8,7 @@ import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { CommandPalette } from './components/CommandPalette';
 import { WorkspaceLoader } from './components/WorkspaceLoader';
-import { PREMIUM_EASE, ScrollProgressBar } from './components/MotionPrimitives';
+import { PREMIUM_EASE } from './components/MotionPrimitives';
 import { HomePage } from './pages/HomePage';
 import { TryItPage } from './pages/TryItPage';
 import { DocsPage } from './pages/DocsPage';
@@ -141,7 +141,6 @@ function AppShell() {
         </AnimatePresence>
       ) : (
         <div className="flex min-h-screen flex-col bg-[var(--surface-canvas)] text-[var(--ink-primary)] transition-colors duration-300">
-          <ScrollProgressBar />
           <Navbar
             currentPath={currentPath}
             onNavigate={navigate}
